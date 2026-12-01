@@ -1,2 +1,39 @@
 # isaaclab-franka-ppo
 基于 Isaac Lab 的 Franka 机械臂策略训练、鲁棒性评测与部署验证
+
+在 Isaac Lab 的 Franka Reach 任务上研究动作变化率惩罚对末端到达率、到达时间和关节速度的影响。用相同初始关节姿态和目标位姿比较策略，随后评测控制延迟并验证独立 ONNX 推理。
+
+## 从新服务器开始
+
+在仓库根目录运行以下命令，记录新服务器的 GPU、内存、磁盘和系统版本。每次体检单独生成一份记录。
+
+```bash
+bash scripts/check_server.sh
+```
+
+项目选用 Isaac Lab v2.3.2、Isaac Sim 5.1.0、Python 3.11 和 RSL-RL。安装、10 次迭代冒烟训练及显式重载 checkpoint 的命令见[实施手册](docs/implementation-plan.md)。
+
+## 阶段与验收
+
+| 阶段 | 验收证据 | 当前进度 |
+|---|---|---|
+| I01 环境与基线 | 新机体检、训练日志、checkpoint 哈希与重载记录 | 体检脚本已准备，新机训练待执行 |
+| I02 固定目标评测 | 固定用例、逐步轨迹、位置到达判定测试 | 已规划 |
+| I03 PPO 奖励消融 | 三个训练种子的配对差值及实际训练配置 | 已规划 |
+| I04 鲁棒性 | 延迟、编码器噪声、质量扰动和仿真护栏记录 | 已规划 |
+| I05 部署验证 | ONNX 数值一致性、P99、MuJoCo 闭环对照 | 已规划 |
+| I06 交接 | 独立复跑记录、版本和失败复盘 | 已规划 |
+
+## 提交实验结果
+
+每次运行在对应的 `evidence/i01/` 至 `evidence/i06/` 下使用独立运行目录，保存实际命令、有效配置、精简日志、指标与模型哈希。更新上表时附上对应记录的相对链接。大型权重可作为 Release 附件，结果目录保留下载位置和校验值。
+
+体检脚本结束时会打印本次记录路径。完成 I01 后，在仓库根目录检查本阶段的文件，再提交到当前分支：
+
+```bash
+git status --short -- evidence/i01 README.md
+git add -- evidence/i01 README.md
+git diff --cached --stat
+git commit -m "Record I01 server checks and Franka baseline evidence"
+git push -u origin HEAD
+```

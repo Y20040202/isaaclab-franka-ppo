@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Isaac Lab runs and model weights
+/external/
+/outputs/
+/logs/
+.venv/
+*.pt
+*.pth
+*.ckpt
+!/evidence/**/*.log
