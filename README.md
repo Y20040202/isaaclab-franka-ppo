@@ -5,19 +5,21 @@
 
 ## 从新服务器开始
 
-在仓库根目录运行以下命令，记录新服务器的 GPU、内存、磁盘和系统版本。每次体检单独生成一份记录。
+在新服务器仓库根目录执行。已有对应环境的服务器可以跳过安装步骤。
 
 ```bash
-bash scripts/check_server.sh
+bash scripts/check_server.sh &&
+bash scripts/setup_i01.sh &&
+bash scripts/run_i01.sh
 ```
 
-项目选用 Isaac Lab v2.3.2、Isaac Sim 5.1.0、Python 3.11 和 RSL-RL。安装、10 次迭代冒烟训练及显式重载 checkpoint 的命令见[实施手册](docs/implementation-plan.md)。
+安装阶段复用名为 `franka232` 的 Conda 环境，使用 Isaac Lab v2.3.2、Isaac Sim 5.1.0 和 Python 3.11。首次运行如出现 NVIDIA 许可提示，请在终端阅读并选择。每次训练在独立目录完成 10 次迭代，用本轮末次 checkpoint 在一个环境回放 60 个控制步。成功时打印 `I01 smoke completed` 和视频路径。配置、哈希和日志保存在 `evidence/i01/`，权重保存在 `outputs/`。详见[实施手册](docs/implementation-plan.md)。
 
 ## 阶段与验收
 
 | 阶段 | 验收证据 | 当前进度 |
 |---|---|---|
-| I01 环境与基线 | 新机体检、训练日志、checkpoint 哈希与重载记录 | 体检脚本已准备，新机训练待执行 |
+| I01 环境与基线 | 新机体检、训练日志、checkpoint 哈希与重载记录 | 体检、安装、训练与回放脚本已准备，新机实跑待验收 |
 | I02 固定目标评测 | 固定用例、逐步轨迹、位置到达判定测试 | 已规划 |
 | I03 PPO 奖励消融 | 三个训练种子的配对差值及实际训练配置 | 已规划 |
 | I04 鲁棒性 | 延迟、编码器噪声、质量扰动和仿真护栏记录 | 已规划 |

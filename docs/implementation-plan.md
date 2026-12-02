@@ -19,93 +19,33 @@
 
 ## I01　在新服务器从零跑通
 
-### 1. 登录新服务器，在用户目录建项目并做体检
+### 1. 体检并安装
 
-以下是可以直接运行的 Bash。登录地址使用新实例控制台给出的地址。若挂载了持久化数据盘，可以把 ROOT 改成数据盘中的项目路径，后续终端统一设置同一值。
-
-```bash
-export ROOT="$HOME/embodied_internship/isaaclab-franka-ppo"
-mkdir -p "$ROOT"/{external,configs,src,scripts,tests,evidence/i01,releases}
-cd "$ROOT"
-{
-  cat /etc/os-release
-  uname -m
-  nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
-  free -h
-  df -h "$ROOT"
-  command -v git
-  command -v conda || true
-} 2>&1 | tee "$ROOT/evidence/i01/server-check.log"
-```
-
-核对 x86_64、GPU 可见、项目盘空间及驱动兼容性。建议项目盘至少留 100 GB 给依赖、缓存和实验。检查平台是否会在关机时回收系统盘，把证据和权重放在持久化位置。若没有 Conda，优先启用服务器镜像已有环境管理器，或按 Miniforge 官方安装说明为当前用户安装，重新登录后确认 `conda info --base` 有输出。GPU 不可见时先查实例是否挂载 GPU、镜像是否包含驱动。
-
-### 2. 安装固定组合
-
-首次安装在 Bash 中整块运行。下面按全新环境命名。若网络中断，定位日志里的最后一个成功步骤，从失败步骤继续，已有环境直接激活。
+在新服务器的项目仓库根目录执行。体检打印 GPU 型号、驱动、显存、系统内存和项目盘空间。建议为依赖、缓存和实验预留约 100 GB 空间，确认关机后模型和日志会保留。
 
 ```bash
-(
-  set -eo pipefail
-  export ROOT="${ROOT:-$HOME/embodied_internship/isaaclab-franka-ppo}"
-  source "$(conda info --base)/etc/profile.d/conda.sh"
-  conda create -y -n franka232 python=3.11 pip
-  conda activate franka232
-  python -m pip install --upgrade pip
-  python -m pip install torch==2.7.0 torchvision==0.22.0 \
-    --index-url https://download.pytorch.org/whl/cu128
-  python -m pip install 'isaacsim[all,extscache]==5.1.0' \
-    --extra-index-url https://pypi.nvidia.com
-  git clone --branch v2.3.2 --depth 1 \
-    https://github.com/isaac-sim/IsaacLab.git "$ROOT/external/IsaacLab"
-  cd "$ROOT/external/IsaacLab"
-  ./isaaclab.sh --install rsl-rl
-  python -c 'import torch; assert torch.cuda.is_available(); print(torch.__version__, torch.version.cuda, torch.cuda.get_device_name(0))'
-  git rev-parse HEAD > "$ROOT/evidence/i01/isaaclab-commit.txt"
-  python -m pip freeze > "$ROOT/evidence/i01/pip-freeze.txt"
-)
+bash scripts/check_server.sh &&
+bash scripts/setup_i01.sh
 ```
 
-### 3. 跑通 10 次迭代，再重载自己的检查点
+安装脚本自动查找 Conda，使用或创建 `franka232` 环境，先验证 PyTorch 的 CUDA 设备，再安装 Isaac Sim 5.1.0 和 Isaac Lab v2.3.2。每次安装的输出均保存到单独的 `setup-*/setup.log`。网络中断后可重新执行安装脚本。若终端提示找不到 Conda，在当前用户启用镜像提供的 Conda 或安装 Miniforge 后重试；若 CUDA 检查失败，先核对实例 GPU 分配和驱动。
+
+### 2. 完成训练和独立进程回放
 
 ```bash
-(
-  set -eo pipefail
-  export ROOT="${ROOT:-$HOME/embodied_internship/isaaclab-franka-ppo}"
-  source "$(conda info --base)/etc/profile.d/conda.sh"
-  conda activate franka232
-  cd "$ROOT/external/IsaacLab"
-  ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py \
-    --task Isaac-Reach-Franka-v0 --headless --num_envs 32 \
-    --max_iterations 10 --seed 1000 --run_name i01_smoke \
-    agent.save_interval=10 agent.logger=tensorboard \
-    2>&1 | tee "$ROOT/evidence/i01/train.log"
-  find "$PWD/logs" -type f -path '*i01_smoke*/model_*.pt' | sort -V
-)
+bash scripts/run_i01.sh
 ```
 
-回放前核对目标 run 的时间和模型文件。新开终端按下方进入项目。回放示例默认取最近一个 i01_smoke 训练目录中的最后一个 checkpoint，先看打印出的路径。官方 play 持续运行时，观察模型成功加载并开始步进后可按 Ctrl+C 停止。回放通过不代表策略已经达到精度要求。
+训练使用 32 个环境、种子 1000、10 次 PPO 迭代。RSL-RL 从 0 计数，脚本在本轮单独的输出目录查找末次 `model_9.pt`，将项目和 Isaac Lab 提交、实际训练命令、依赖列表、有效配置与模型哈希写到终端打印的 `I01 run` 目录。回放进程校验 checkpoint 后运行一个环境并录制 60 个控制步；视频与回放日志保存在本次尝试的子目录。回放使用相机渲染，首次运行可能需要下载资产。10 轮用于验证训练与重载，位置到达率在 I02 中测量。
+
+### 3. 回放失败时复用本轮 checkpoint
+
+训练和校验文件已写完时，可单独重试回放。从终端复制本轮 `I01 run` 后的目录路径，在以下提示处粘贴。每次尝试使用独立的日志和视频目录。
 
 ```bash
-export ROOT="${ROOT:-$HOME/embodied_internship/isaaclab-franka-ppo}"
-source "$(conda info --base)/etc/profile.d/conda.sh"
-conda activate franka232
-cd "$ROOT/external/IsaacLab"
-(
-  set -eo pipefail
-  run_dir="$(find "$PWD/logs" -type d -name '*i01_smoke' | sort | tail -1)"
-  test -n "$run_dir"
-  checkpoint="$(find "$run_dir" -maxdepth 1 -name 'model_*.pt' | sort -V | tail -1)"
-  test -f "$checkpoint"
-  echo "$checkpoint" | tee "$ROOT/evidence/i01/checkpoint-path.txt"
-  sha256sum "$checkpoint" > "$ROOT/evidence/i01/checkpoint.sha256"
-  ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/play.py \
-    --task Isaac-Reach-Franka-Play-v0 --headless --num_envs 1 \
-    --checkpoint "$checkpoint" 2>&1 | tee "$ROOT/evidence/i01/play.log"
-)
+read -r -p '请粘贴本轮 I01 run 目录并回车：' run_dir
+bash scripts/run_i01.sh replay "$run_dir"
 ```
-
-保存当前 run 的 env/agent 配置、吞吐、迭代耗时。后续实验预算用实测迭代时间估算，单独预留启动、评测和失败重跑时间。下次登录只需设置 ROOT、激活环境、切换目录。
 
 ## I02　先写一个能抓出错误的评测器
 
