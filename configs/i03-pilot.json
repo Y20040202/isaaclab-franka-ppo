@@ -1,0 +1,11 @@
+{
+  "seed": 1000,
+  "num_envs": 256,
+  "num_steps_per_env": 24,
+  "max_iterations": 300,
+  "joint_vel_weight": -0.0001,
+  "action_rate_weights": {
+    "A": 0.0,
+    "B": -0.001
+  }
+}
