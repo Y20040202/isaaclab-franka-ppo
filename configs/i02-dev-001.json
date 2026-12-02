@@ -1,0 +1,7 @@
+{
+  "case_id": "dev-001",
+  "seed": 1000,
+  "initial_arm_joint_pos_rad": [0.0, -0.569, 0.0, -2.810, 0.0, 3.037, 0.741],
+  "target_pos_base_m": [0.50, 0.10, 0.40],
+  "target_rpy_base_rad": [0.0, 3.141592653589793, 0.0]
+}

@@ -1,0 +1,219 @@
+"""Evaluate a Franka Reach checkpoint at a fixed start and target."""
+
+import argparse
+import csv
+import hashlib
+import json
+import math
+import os
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+from statistics import fmean
+
+ROOT = Path(__file__).resolve().parents[1]
+TASK = "Isaac-Reach-Franka-Play-v0"
+ARM_JOINTS = [f"panda_joint{i}" for i in range(1, 8)]
+HORIZON_S = 5.0
+POSITION_LIMIT_M = 0.020
+HOLD_STEPS = 10
+
+
+def summarize(rows, planned_steps, control_dt):
+    """Score sampled positions after each control step."""
+    first_reach = None
+    streak = max_streak = 0
+    for row in rows:
+        if row["position_error_m"] <= POSITION_LIMIT_M:
+            streak += 1
+            max_streak = max(max_streak, streak)
+            if streak == HOLD_STEPS and first_reach is None:
+                first_reach = row["sim_time_s"]
+        else:
+            streak = 0
+
+    full_window = len(rows) == planned_steps
+    reached = full_window and first_reach is not None
+    final_errors = [row["position_error_m"] for row in rows[-math.ceil(1.0 / control_dt):]]
+    return {
+        "planned_steps": planned_steps,
+        "recorded_steps": len(rows),
+        "control_dt_s": control_dt,
+        "position_limit_mm": 1000 * POSITION_LIMIT_M,
+        "hold_steps_required": HOLD_STEPS,
+        "longest_hold_steps": max_streak,
+        "reached": reached,
+        "time_to_reach_s": first_reach if reached else None,
+        "min_position_error_mm": 1000 * min(row["position_error_m"] for row in rows) if rows else None,
+        "final_1s_mean_position_error_mm": 1000 * fmean(final_errors) if full_window else None,
+    }
+
+
+def reset_case_joints(env, env_ids, arm_positions_rad):
+    robot = env.scene["robot"]
+    arm_ids, _ = robot.find_joints(ARM_JOINTS, preserve_order=True)
+    positions = robot.data.default_joint_pos[env_ids].clone()
+    positions[:, arm_ids] = positions.new_tensor(arm_positions_rad)
+    robot.write_joint_state_to_sim(positions, positions.new_zeros(positions.shape), env_ids=env_ids)
+
+
+def evaluate(case, checkpoint, run_dir):
+    # Initialize Omniverse before importing extensions that need a running app.
+    from isaaclab.app import AppLauncher
+
+    os.environ.update(ENABLE_CAMERAS="0", LIVESTREAM="0")
+    app = AppLauncher(headless=True, experience="isaaclab.python.headless.kit").app
+    try:
+        return rollout(case, checkpoint, run_dir)
+    finally:
+        app.close()
+
+
+def rollout(case, checkpoint, run_dir):
+    import gymnasium as gym
+    import torch
+    from rsl_rl.runners import OnPolicyRunner
+
+    import isaaclab_tasks  # noqa: F401
+    from isaaclab.utils.math import quat_error_magnitude, quat_from_euler_xyz, subtract_frame_transforms
+    from isaaclab_rl.rsl_rl import RslRlVecEnvWrapper
+    from isaaclab_tasks.utils.parse_cfg import load_cfg_from_registry, parse_env_cfg
+
+    env_cfg = parse_env_cfg(TASK, device="cuda:0", num_envs=1)
+    env_cfg.seed = case["seed"]
+    env_cfg.log_dir = str(run_dir)
+    env_cfg.observations.policy.enable_corruption = False
+    # Keep the trained policy's nominal joint references when changing the reset state.
+    reset = env_cfg.events.reset_robot_joints
+    reset.func = reset_case_joints
+    reset.params = {"arm_positions_rad": case["initial_arm_joint_pos_rad"]}
+    command = env_cfg.commands.ee_pose
+    command.debug_vis = False
+    command.resampling_time_range = (HORIZON_S + 1.0,) * 2
+    for field, value in zip(("pos_x", "pos_y", "pos_z"), case["target_pos_base_m"], strict=True):
+        setattr(command.ranges, field, (value, value))
+    for field, value in zip(("roll", "pitch", "yaw"), case["target_rpy_base_rad"], strict=True):
+        setattr(command.ranges, field, (value, value))
+    agent_cfg = load_cfg_from_registry(TASK, "rsl_rl_cfg_entry_point")
+    agent_cfg.seed = case["seed"]
+
+    env = gym.make(TASK, cfg=env_cfg)
+    try:
+        wrapped = RslRlVecEnvWrapper(env, clip_actions=agent_cfg.clip_actions)
+        sim = wrapped.unwrapped
+        robot = sim.scene["robot"]
+        (hand,), _ = robot.find_bodies("panda_hand")
+        arm_ids, _ = robot.find_joints(ARM_JOINTS, preserve_order=True)
+        arm_action = sim.action_manager.get_term("arm_action")
+        action_joint_names = arm_action.IO_descriptor.joint_names
+        action_order = [action_joint_names.index(name) for name in ARM_JOINTS]
+        dt = sim.step_dt
+        planned_steps = math.ceil(HORIZON_S / dt)
+        if planned_steps >= sim.max_episode_length:
+            raise RuntimeError("Episode timeout must exceed the full evaluation window.")
+        runner = OnPolicyRunner(wrapped, agent_cfg.to_dict(), log_dir=None, device=sim.device)
+        runner.load(str(checkpoint), load_optimizer=False)
+        policy = runner.get_inference_policy(device=sim.device)
+
+        start_pos = robot.data.joint_pos[0, arm_ids].tolist()
+        start_vel = robot.data.joint_vel[0, arm_ids].tolist()
+        if any(abs(a - b) > 1e-6 for a, b in zip(start_pos, case["initial_arm_joint_pos_rad"], strict=True)):
+            raise RuntimeError(f"Initial joint positions differ from the case: {start_pos}")
+        if any(abs(v) > 1e-6 for v in start_vel):
+            raise RuntimeError(f"Initial joint velocities differ from zero: {start_vel}")
+        target = sim.command_manager.get_command("ee_pose").clone()
+        if math.dist(target[0, :3].tolist(), case["target_pos_base_m"]) > 1e-6:
+            raise RuntimeError(f"Configured and observed target positions differ: {target}")
+        angles = target.new_tensor([case["target_rpy_base_rad"]])
+        desired_quat = quat_from_euler_xyz(*angles.unbind(dim=1))
+        if quat_error_magnitude(target[:, 3:7], desired_quat).item() > 1e-5:
+            raise RuntimeError(f"Configured and observed target orientations differ: {target}")
+        print(f"Loaded checkpoint: {checkpoint}", flush=True)
+        print(f"Case {case['case_id']}: start {start_pos}, target {target[0].tolist()}", flush=True)
+
+        fields = [
+            "step", "sim_time_s", "position_error_m", "orientation_error_rad",
+            *(f"{name}_{axis}_base_m" for name in ("ee", "target") for axis in "xyz"),
+            *(f"{name}_{axis}_base" for name in ("ee", "target") for axis in "qw qx qy qz".split()),
+            *(f"{name}_{i}" for name in ("joint_pos_rad", "joint_vel_rad_s", "policy_action", "joint_target_rad")
+              for i in range(1, 8)),
+        ]
+        rows = []
+        terminated_step = None
+        with torch.inference_mode():
+            obs = wrapped.get_observations()
+            for step in range(1, planned_steps + 1):
+                actions = policy(obs)
+                obs, _, dones, _ = wrapped.step(actions)
+                if dones[0].item():
+                    # Isaac Lab auto-resets on done. Exclude that step's reset state.
+                    terminated_step = step
+                    break
+                if not torch.equal(target, sim.command_manager.get_command("ee_pose")):
+                    raise RuntimeError(f"Target changed during evaluation at step {step}.")
+                position, quaternion = subtract_frame_transforms(
+                    robot.data.root_pos_w, robot.data.root_quat_w,
+                    robot.data.body_pos_w[:, hand], robot.data.body_quat_w[:, hand],
+                )
+                ee_pos, goal_pos = position[0].tolist(), target[0, :3].tolist()
+                values = [
+                    step, step * dt, math.dist(ee_pos, goal_pos),
+                    quat_error_magnitude(quaternion, target[:, 3:7]).item(),
+                    *ee_pos, *goal_pos, *quaternion[0].tolist(), *target[0, 3:7].tolist(),
+                    *robot.data.joint_pos[0, arm_ids].tolist(), *robot.data.joint_vel[0, arm_ids].tolist(),
+                    *actions[0, action_order].tolist(), *arm_action.processed_actions[0, action_order].tolist(),
+                ]
+                if not all(map(math.isfinite, values)):
+                    raise RuntimeError(f"Non-finite state or command at step {step}.")
+                rows.append(dict(zip(fields, values, strict=True)))
+
+        with (run_dir / "trajectory.csv").open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(rows)
+        return {
+            **summarize(rows, planned_steps, dt),
+            "terminated_early_at_step": terminated_step,
+            "initial_joint_pos_rad": start_pos,
+            "initial_joint_vel_rad_s": start_vel,
+            "joint_names": ARM_JOINTS,
+            "observed_target_base_xyz_wxyz": target[0].tolist(),
+        }
+    finally:
+        env.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument("--case", type=Path, default=ROOT / "configs/i02-dev-001.json")
+    args = parser.parse_args()
+    checkpoint = args.checkpoint.resolve(strict=True)
+    with checkpoint.open("rb") as stream:
+        checksum = hashlib.file_digest(stream, "sha256").hexdigest()
+    case_bytes = args.case.read_bytes()
+    case = json.loads(case_bytes)
+
+    evidence = ROOT / "evidence/i02"
+    evidence.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    run = Path(tempfile.mkdtemp(prefix=f"fixed-{stamp}-", dir=evidence))
+    print(f"I02 run: {run}", flush=True)
+    result = {
+        "case": case,
+        "case_sha256": hashlib.sha256(case_bytes).hexdigest(),
+        "checkpoint": str(checkpoint),
+        "checkpoint_sha256": checksum,
+        "task": TASK,
+        **evaluate(case, checkpoint, run),
+    }
+    (run / "summary.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+    print(json.dumps({key: result[key] for key in (
+        "recorded_steps", "reached", "longest_hold_steps", "time_to_reach_s",
+        "min_position_error_mm", "final_1s_mean_position_error_mm",
+    )}, indent=2))
+    print(f"I02 case completed: {run / 'summary.json'}")
+
+
+if __name__ == "__main__":
+    main()

@@ -60,6 +60,23 @@ bash scripts/run_i01.sh replay-trace "$run_dir"
 
 ## I02　先写一个能抓出错误的评测器
 
+### 首个开发用例
+
+激活 `franka232` 后，在项目根目录使用 I01 已校验权重复测：
+
+```bash
+run=evidence/i01/smoke-20261202T121617Z-C27f3k
+sha256sum --check "$run/checkpoint.sha256" &&
+python -u scripts/evaluate_i02.py --checkpoint "$(cat "$run/checkpoint-path.txt")"
+```
+
+默认用例 `configs/i02-dev-001.json` 固定七个关节的初始角、零初始速度和基坐标系下的末端目标 `(0.50, 0.10, 0.40) m`。脚本记录 5 秒闭环轨迹。每次输出独立的 `evidence/i02/fixed-*/trajectory.csv` 和 `summary.json`。误差由同一基坐标系下的目标和 `panda_hand` 原点计算，连续 10 次采样落在 20 mm 内（含边界）记为到达，时间取满足第 10 次采样的时刻。若回合提前结束，保留此前的轨迹并按失败计；自动重置后的状态不纳入这次用例。相同权重和用例可以从新进程复制运行。
+
+```bash
+python -m unittest discover -s tests
+```
+
+
 1. 在 configs 中保存独立的开发目标集和最终测试集。先手工选择一个可达目标、一个已知起点，做通单回合，再固定 30 组测试用例。每行记录 case_id、初始七关节位置与速度、目标位置与四元数、参考系。按任务可达范围和约定姿态生成，预先检查可达性，不因模型失败而删例。测试集在最终验收前冻结并保存哈希。
 2. 读上游 reach_env_cfg.py、config/franka/joint_pos_env_cfg.py 和 config/franka/agents/rsl_rl_ppo_cfg.py，分别回答“观察量是什么、动作控制哪组关节、奖励追踪哪个刚体、每次更新收多少步”。在自己的项目写评测脚本，保留上游版本。
 3. 评测时重置机器人，写入固定初态和目标，刷新模拟与策略观测，核对第一帧实际命令。用确定性 actor 推理，关掉非本轮设计的观测噪声。确保目标在 5 秒内恒定，回合超时晚于测量窗口。遇提前结束单独记录，防止把下一局自动重置后的帧接进来。
