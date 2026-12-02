@@ -247,7 +247,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--case", type=Path, default=ROOT / "configs/i02-dev-001.json")
-    parser.add_argument("--recover-run", type=Path, help="Rebuild a missing summary from a complete trajectory.")
+    outputs = parser.add_mutually_exclusive_group()
+    outputs.add_argument("--recover-run", type=Path, help="Rebuild a missing summary from a complete trajectory.")
+    outputs.add_argument("--output-dir", type=Path, help="Write a new evaluation to this directory.")
     args = parser.parse_args()
     checkpoint = args.checkpoint.resolve(strict=True)
     with checkpoint.open("rb") as stream:
@@ -269,10 +271,14 @@ def main():
         write_summary(run, {**provenance, **recover_result(run, case)})
         return
 
-    evidence = ROOT / "evidence/i02"
-    evidence.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    run = Path(tempfile.mkdtemp(prefix=f"fixed-{stamp}-", dir=evidence))
+    if args.output_dir is not None:
+        run = args.output_dir.resolve()
+        run.mkdir(parents=True)
+    else:
+        evidence = ROOT / "evidence/i02"
+        evidence.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        run = Path(tempfile.mkdtemp(prefix=f"fixed-{stamp}-", dir=evidence))
     print(f"I02 run: {run}", flush=True)
     evaluate(case, checkpoint, run, provenance)
 

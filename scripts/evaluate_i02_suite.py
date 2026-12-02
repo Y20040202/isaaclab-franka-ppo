@@ -1,0 +1,112 @@
+"""Run fixed Franka Reach cases with one verified checkpoint and a fresh app per case."""
+
+import argparse
+import csv
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+METRIC_FIELDS = (
+    "recorded_steps", "planned_steps", "reached", "time_to_reach_s",
+    "longest_hold_steps", "min_position_error_mm", "final_1s_mean_position_error_mm",
+)
+EPISODE_FIELDS = ("case_id", "target_x_m", "target_y_m", "target_z_m", *METRIC_FIELDS, "summary_path")
+
+
+def load_cases(suite, selected_ids):
+    cases = [{**suite["common"], **goal} for goal in suite["goals"]]
+    ids = [case["case_id"] for case in cases]
+    if len(ids) != len(set(ids)) or not all(re.fullmatch("[a-zA-Z0-9_-]+", name) for name in ids):
+        raise ValueError("The suite must have unique case IDs using letters, digits, '-' or '_'.")
+    missing = set(selected_ids) - set(ids)
+    if missing:
+        raise ValueError(f"Unknown case IDs: {', '.join(sorted(missing))}")
+    return [case for case in cases if not selected_ids or case["case_id"] in selected_ids]
+
+
+def evaluate_case(case, checkpoint, checksum, run):
+    cid = case["case_id"]
+    config = run / "inputs" / f"{cid}.json"
+    config_bytes = (json.dumps(case, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    config.write_bytes(config_bytes)
+    output = run / "cases" / cid
+    log_path = run / "logs" / f"{cid}.log"
+    command = [
+        sys.executable, "-u", str(ROOT / "scripts/evaluate_i02.py"),
+        "--checkpoint", str(checkpoint), "--case", str(config), "--output-dir", str(output),
+    ]
+    with log_path.open("wb") as log:
+        process = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
+    result_path = output / "summary.json"
+    if process.returncode or not result_path.is_file():
+        raise RuntimeError(f"Case {cid} did not complete (exit {process.returncode}). See {log_path}")
+    result = json.loads(result_path.read_text())
+    if result["case_sha256"] != hashlib.sha256(config_bytes).hexdigest() or result["checkpoint_sha256"] != checksum:
+        raise RuntimeError(f"Case or checkpoint changed during evaluation. See {result_path}")
+    x, y, z = case["target_pos_base_m"]
+    return {
+        "case_id": cid, "target_x_m": x, "target_y_m": y, "target_z_m": z,
+        **{key: result[key] for key in METRIC_FIELDS},
+        "summary_path": str(result_path.relative_to(run)),
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument("--suite", type=Path, default=ROOT / "configs/i02-holdout-v1.json")
+    parser.add_argument("--case-id", nargs="+", default=[], help="Run a listed subset for a batch check.")
+    args = parser.parse_args()
+
+    checkpoint = args.checkpoint.resolve(strict=True)
+    with checkpoint.open("rb") as model:
+        checksum = hashlib.file_digest(model, "sha256").hexdigest()
+    suite_bytes = args.suite.read_bytes()
+    suite = json.loads(suite_bytes)
+    cases = load_cases(suite, args.case_id)
+    if not cases:
+        parser.error("At least one evaluation case is required.")
+    evidence = ROOT / "evidence/i02"
+    evidence.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    run = Path(tempfile.mkdtemp(prefix=f"suite-{stamp}-", dir=evidence))
+    for folder in ("inputs", "cases", "logs"):
+        (run / folder).mkdir()
+    (run / "suite.json").write_bytes(suite_bytes)
+    print(f"I02 suite: {run}", flush=True)
+
+    rows = []
+    with (run / "episodes.csv").open("w", newline="") as output:
+        table = csv.DictWriter(output, fieldnames=EPISODE_FIELDS)
+        table.writeheader()
+        for index, case in enumerate(cases, start=1):
+            print(f"[{index}/{len(cases)}] {case['case_id']} target={case['target_pos_base_m']}", flush=True)
+            row = evaluate_case(case, checkpoint, checksum, run)
+            rows.append(row)
+            table.writerow(row)
+            output.flush()
+            print(f"  reached={row['reached']}, min_error_mm={row['min_position_error_mm']}", flush=True)
+
+    successes = sum(row["reached"] for row in rows)
+    summary = {
+        "suite_id": suite["suite_id"],
+        "suite_sha256": hashlib.sha256(suite_bytes).hexdigest(),
+        "checkpoint_sha256": checksum,
+        "case_ids": [row["case_id"] for row in rows],
+        "evaluated": len(rows),
+        "full_windows": sum(row["recorded_steps"] == row["planned_steps"] for row in rows),
+        "reached": successes,
+        "position_success_rate": successes / len(rows),
+    }
+    (run / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
+    print(f"I02 suite completed: {successes}/{len(rows)} reached. {run / 'summary.json'}")
+
+
+if __name__ == "__main__":
+    main()

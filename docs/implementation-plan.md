@@ -86,6 +86,21 @@ python -m unittest discover -s tests
 
 **验收样例**　刚好连续 9 步在阈内应失败，第 10 步应通过；中间越界应重新计数；同一局在平移世界原点后基坐标误差相同；同一目标贯穿全窗。用手算和单测验证，再用同一模型同一用例复跑比较，记录可容许的数值误差。
 
+### 批量评测
+
+[固定目标清单](../configs/i02-holdout-v1.json)使用 5 个 X、3 个 Y 和 2 个 Z 位置，覆盖 30 个目标。所有用例共用开发用例的初始关节角和姿态约定。位置与姿态的[静态逆解检查](../evidence/i02/holdout-v1-kinematic-check.json)使用 Panda 几何和关节限位，策略表现由 Isaac Lab 的闭环轨迹给出。
+
+先抽查三个目标，确认同一权重可以逐个评测，然后用完整清单比较 I03 的正式策略。
+
+```bash
+i01=evidence/i01/smoke-20261202T121617Z-C27f3k
+sha256sum --check "$i01/checkpoint.sha256" &&
+python -u scripts/evaluate_i02_suite.py --checkpoint "$(cat "$i01/checkpoint-path.txt")" \
+  --case-id hold-001 hold-015 hold-030
+```
+
+每个目标使用独立仿真进程，沿用单用例的 5 秒窗口、20 mm 与连续 10 步判定。批次目录保存目标清单、检查点哈希、每轮轨迹和 `episodes.csv`。省略 `--case-id` 时评测全部 30 个目标。
+
 ## I03　做出可归因的 PPO 改进
 
 1. 把公共配置、A 和 B 的差异配置分开。A 的动作变化率惩罚权重设为 0；B 初选固定 −0.001。两组均关闭 action_rate 和 joint_vel 的课程调度，固定相同的关节速度惩罚，例如 −0.0001。检查实际生效的 reward manager 权重，记录训练初、中、末三个采样点。

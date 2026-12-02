@@ -14,5 +14,15 @@
   "longest_hold_steps": 0,
   "time_to_reach_s": null,
   "min_position_error_mm": 158.80153944753005,
-  "final_1s_mean_position_error_mm": 225.96126356220674
+  "final_1s_mean_position_error_mm": 225.96126356220674,
+  "repeat": {
+    "i02_run": "fixed-20261202T132200Z-zpc7u9vh",
+    "result_source": "Server output from evaluation with automatic summary save",
+    "recorded_steps": 150,
+    "reached": false,
+    "longest_hold_steps": 0,
+    "time_to_reach_s": null,
+    "min_position_error_mm": 158.80153944753005,
+    "final_1s_mean_position_error_mm": 225.96126356220674
+  }
 }
