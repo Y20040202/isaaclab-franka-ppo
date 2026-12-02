@@ -47,6 +47,17 @@ read -r -p '请粘贴本轮 I01 run 目录并回车：' run_dir
 bash scripts/run_i01.sh replay "$run_dir"
 ```
 
+### 4. RTX 渲染初始化崩溃时回放仿真轨迹
+
+如果训练已生成并校验 `model_9.pt`，而带相机的回放进程在 `librtx.scenedb.plugin.so` 崩溃，复用该轮 `I01 run` 目录执行轨迹回放。
+
+```bash
+read -r -p '请粘贴本轮 I01 run 目录并回车：' run_dir
+bash scripts/run_i01.sh replay-trace "$run_dir"
+```
+
+脚本在单独的无相机进程中验证同一份权重，记录 60 个仿真控制步的连杆坐标、目标位置、原始策略动作与末端误差。输出保存在 `trace-*/rollout.csv`。随后离线编码 `trace-*/replay-trace.mp4`，用两个正交视图显示连杆原点与目标。终端打印 `I01 trace replay completed:` 时，轨迹和示意视频均已生成。
+
 ## I02　先写一个能抓出错误的评测器
 
 1. 在 configs 中保存独立的开发目标集和最终测试集。先手工选择一个可达目标、一个已知起点，做通单回合，再固定 30 组测试用例。每行记录 case_id、初始七关节位置与速度、目标位置与四元数、参考系。按任务可达范围和约定姿态生成，预先检查可达性，不因模型失败而删例。测试集在最终验收前冻结并保存哈希。

@@ -42,15 +42,30 @@ if [[ $# == 0 ]]; then
   cp "$(dirname "$checkpoint")"/params/{env,agent}.yaml "$run/"
   realpath --relative-to="$root" "$checkpoint" > "$run/checkpoint-path.txt"
   (cd "$root" && sha256sum "$(cat "$run/checkpoint-path.txt")") > "$run/checkpoint.sha256"
-elif [[ $# == 2 && $1 == replay ]]; then
+elif [[ $# == 2 && ( $1 == replay || $1 == replay-trace ) ]]; then
   run="$(cd "$2" && pwd)"
 else
-  echo "Usage: bash scripts/run_i01.sh [replay RUN_DIRECTORY]" >&2
+  echo "Usage: bash scripts/run_i01.sh [replay|replay-trace RUN_DIRECTORY]" >&2
   exit 2
 fi
 cd "$root"
 sha256sum --check "$run/checkpoint.sha256"
 checkpoint="$root/$(cat "$run/checkpoint-path.txt")"
+
+if [[ "${1:-}" == replay-trace ]]; then
+  attempt="$(mktemp -d "$run/trace-XXXXXX")"
+  echo "Replay log: $attempt/play.log"
+  ENABLE_CAMERAS=0 LIVESTREAM=0 "$lab/isaaclab.sh" -p "$root/scripts/replay_i01_trace.py" \
+    "$checkpoint" "$attempt/rollout.csv" 2>&1 | tee "$attempt/play.log"
+  if [[ ! -s "$attempt/rollout.csv" ]]; then
+    echo "Physics replay did not produce a complete rollout.csv." >&2
+    exit 1
+  fi
+  python "$root/scripts/render_i01_trace.py" "$attempt/rollout.csv" "$attempt/replay-trace.mp4"
+  echo "I01 trace replay completed: $attempt/replay-trace.mp4"
+  exit 0
+fi
+
 attempt="$(mktemp -d "$run/replay-XXXXXX")"
 # The upstream player writes videos and exports beside its input checkpoint.
 # A separate directory prevents a retry from reusing an earlier video.
