@@ -41,7 +41,9 @@ echo "Setup log: $logdir/setup.log"
   printf '%s\n' 'setuptools==80.9.0' > "$logdir/flatdict-build.txt"
   python -m pip install --build-constraint "$logdir/flatdict-build.txt" 'flatdict==4.0.1'
   python -c 'from importlib.metadata import version; print("flatdict:", version("flatdict"))'
+  python -m pip install --only-binary=tensordict "torch==2.7.0+cu128" "tensordict==0.8.3"
   ./isaaclab.sh --install rsl-rl
   python -c 'from importlib.metadata import version; print({n:version(n) for n in ("isaaclab","isaacsim","rsl-rl-lib","torch")})'
+  python -c 'from rsl_rl.runners import DistillationRunner, OnPolicyRunner; from importlib.metadata import version; print("RSL-RL runners import OK; tensordict:", version("tensordict"))'
   echo "I01 environment ready."
 ) 2>&1 | tee "$logdir/setup.log"
