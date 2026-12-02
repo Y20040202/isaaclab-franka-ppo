@@ -49,6 +49,65 @@ def summarize(rows, planned_steps, control_dt):
     }
 
 
+def recover_result(run_dir, case):
+    """Rebuild position metrics from a complete fixed-target trajectory."""
+    trace = run_dir / "trajectory.csv"
+    rows = []
+    saved_target = None
+    with trace.open(newline="") as stream:
+        for step, row in enumerate(csv.DictReader(stream), start=1):
+            time_s = float(row["sim_time_s"])
+            target = [float(row[f"target_{key}_base_m"]) for key in "xyz"]
+            target += [float(row[f"target_{key}_base"]) for key in ("qw", "qx", "qy", "qz")]
+            position = [float(row[f"ee_{key}_base_m"]) for key in "xyz"]
+            error = math.dist(position, target[:3])
+            logged_error = float(row["position_error_m"])
+            if step == 1:
+                control_dt = time_s
+                saved_target = target
+                if math.dist(target[:3], case["target_pos_base_m"]) > 1e-6:
+                    raise ValueError("Recorded target does not match the selected case.")
+            if not (
+                all(map(math.isfinite, [time_s, error, *target]))
+                and time_s > 0
+                and int(row["step"]) == step
+                and math.isclose(time_s, step * control_dt, abs_tol=1e-9)
+                and target == saved_target
+                and math.isclose(error, logged_error, abs_tol=1e-9)
+            ):
+                raise ValueError(f"Inconsistent trajectory at step {step}.")
+            rows.append({"sim_time_s": time_s, "position_error_m": error})
+
+    if not rows:
+        raise ValueError(f"No control steps recorded in {trace}.")
+    planned_steps = math.ceil(HORIZON_S / control_dt)
+    if len(rows) != planned_steps:
+        raise ValueError(f"Trajectory is incomplete: expected {planned_steps} steps, found {len(rows)}.")
+
+    return {
+        **summarize(rows, planned_steps, control_dt),
+        "result_source": "trajectory_recovery",
+        "trajectory_file": trace.name,
+        "terminated_early_at_step": None,
+        "joint_names": ARM_JOINTS,
+        "observed_target_base_xyz_wxyz": saved_target,
+    }
+
+
+def write_summary(run_dir, result):
+    """Publish the result before the simulator can terminate the process."""
+    path = run_dir / "summary.json"
+    with tempfile.TemporaryDirectory(prefix=".summary-", dir=run_dir) as staging:
+        temporary = Path(staging) / "summary.json"
+        temporary.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+        os.link(temporary, path)
+    print(json.dumps({key: result[key] for key in (
+        "recorded_steps", "reached", "longest_hold_steps", "time_to_reach_s",
+        "min_position_error_mm", "final_1s_mean_position_error_mm",
+    )}, indent=2), flush=True)
+    print(f"I02 case completed: {path}", flush=True)
+
+
 def reset_case_joints(env, env_ids, arm_positions_rad):
     robot = env.scene["robot"]
     arm_ids, _ = robot.find_joints(ARM_JOINTS, preserve_order=True)
@@ -57,19 +116,19 @@ def reset_case_joints(env, env_ids, arm_positions_rad):
     robot.write_joint_state_to_sim(positions, positions.new_zeros(positions.shape), env_ids=env_ids)
 
 
-def evaluate(case, checkpoint, run_dir):
+def evaluate(case, checkpoint, run_dir, provenance):
     # Initialize Omniverse before importing extensions that need a running app.
     from isaaclab.app import AppLauncher
 
     os.environ.update(ENABLE_CAMERAS="0", LIVESTREAM="0")
     app = AppLauncher(headless=True, experience="isaaclab.python.headless.kit").app
     try:
-        return rollout(case, checkpoint, run_dir)
+        rollout(case, checkpoint, run_dir, provenance)
     finally:
         app.close()
 
 
-def rollout(case, checkpoint, run_dir):
+def rollout(case, checkpoint, run_dir, provenance):
     import gymnasium as gym
     import torch
     from rsl_rl.runners import OnPolicyRunner
@@ -171,14 +230,15 @@ def rollout(case, checkpoint, run_dir):
             writer = csv.DictWriter(stream, fieldnames=fields)
             writer.writeheader()
             writer.writerows(rows)
-        return {
+        write_summary(run_dir, {
+            **provenance,
             **summarize(rows, planned_steps, dt),
             "terminated_early_at_step": terminated_step,
             "initial_joint_pos_rad": start_pos,
             "initial_joint_vel_rad_s": start_vel,
             "joint_names": ARM_JOINTS,
             "observed_target_base_xyz_wxyz": target[0].tolist(),
-        }
+        })
     finally:
         env.close()
 
@@ -187,6 +247,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--case", type=Path, default=ROOT / "configs/i02-dev-001.json")
+    parser.add_argument("--recover-run", type=Path, help="Rebuild a missing summary from a complete trajectory.")
     args = parser.parse_args()
     checkpoint = args.checkpoint.resolve(strict=True)
     with checkpoint.open("rb") as stream:
@@ -194,25 +255,26 @@ def main():
     case_bytes = args.case.read_bytes()
     case = json.loads(case_bytes)
 
-    evidence = ROOT / "evidence/i02"
-    evidence.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    run = Path(tempfile.mkdtemp(prefix=f"fixed-{stamp}-", dir=evidence))
-    print(f"I02 run: {run}", flush=True)
-    result = {
+    provenance = {
         "case": case,
         "case_sha256": hashlib.sha256(case_bytes).hexdigest(),
         "checkpoint": str(checkpoint),
         "checkpoint_sha256": checksum,
         "task": TASK,
-        **evaluate(case, checkpoint, run),
     }
-    (run / "summary.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
-    print(json.dumps({key: result[key] for key in (
-        "recorded_steps", "reached", "longest_hold_steps", "time_to_reach_s",
-        "min_position_error_mm", "final_1s_mean_position_error_mm",
-    )}, indent=2))
-    print(f"I02 case completed: {run / 'summary.json'}")
+    if args.recover_run is not None:
+        run = args.recover_run.resolve(strict=True)
+        if (run / "summary.json").exists():
+            parser.error(f"Summary already exists: {run / 'summary.json'}")
+        write_summary(run, {**provenance, **recover_result(run, case)})
+        return
+
+    evidence = ROOT / "evidence/i02"
+    evidence.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    run = Path(tempfile.mkdtemp(prefix=f"fixed-{stamp}-", dir=evidence))
+    print(f"I02 run: {run}", flush=True)
+    evaluate(case, checkpoint, run, provenance)
 
 
 if __name__ == "__main__":
