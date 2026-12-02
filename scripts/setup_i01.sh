@@ -22,7 +22,7 @@ echo "Setup log: $logdir/setup.log"
 (
   set -e
   if ! conda activate franka232 2>/dev/null; then
-    conda create -y -n franka232 python=3.11 pip
+    conda create -y -n franka232 --override-channels -c conda-forge python=3.11 pip
     conda activate franka232
   fi
   python -c 'import sys; assert sys.version_info[:2] == (3, 11), sys.version'
