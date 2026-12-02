@@ -1,0 +1,38 @@
+{
+  "run": "pilot-20261202T134650Z-4np81ha6",
+  "source": "Reported server summary",
+  "case_id": "dev-001",
+  "seed": 1000,
+  "max_iterations": 300,
+  "training_env_steps_per_group": 1843200,
+  "groups": {
+    "A": {
+      "action_rate_weight": 0.0,
+      "training_wall_time_s": 170.37593226900026,
+      "checkpoint": "outputs/pilot-20261202T134650Z-4np81ha6/A/logs/rsl_rl/franka_reach/2026-12-02_21-46-59_i03_A/model_299.pt",
+      "recorded_steps": 150,
+      "planned_steps": 150,
+      "reached": false,
+      "time_to_reach_s": null,
+      "min_position_error_mm": 68.33741345999489,
+      "final_1s_mean_position_error_mm": 83.01333715973995,
+      "mean_policy_action_delta_l2": 2.93037289311335,
+      "mean_joint_target_delta_l2_rad": 1.4651864511183963,
+      "joint_velocity_rms_rad_s": 1.675665821870667
+    },
+    "B": {
+      "action_rate_weight": -0.001,
+      "training_wall_time_s": 170.7056338980001,
+      "checkpoint": "outputs/pilot-20261202T134650Z-4np81ha6/B/logs/rsl_rl/franka_reach/2026-12-02_21-50-07_i03_B/model_299.pt",
+      "recorded_steps": 150,
+      "planned_steps": 150,
+      "reached": false,
+      "time_to_reach_s": null,
+      "min_position_error_mm": 27.832117067553906,
+      "final_1s_mean_position_error_mm": 27.850302124193806,
+      "mean_policy_action_delta_l2": 0.092011433995377,
+      "mean_joint_target_delta_l2_rad": 0.04600571734284076,
+      "joint_velocity_rms_rad_s": 0.6660351025011492
+    }
+  }
+}

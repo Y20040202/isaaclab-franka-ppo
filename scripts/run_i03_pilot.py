@@ -1,5 +1,6 @@
 """Train two Franka PPO policies with matched budgets and evaluate one development case."""
 
+import argparse
 import csv
 import hashlib
 import json
@@ -156,10 +157,17 @@ def run_group(group, weight, config, case, evidence, work):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--max-iterations", type=int, help="Use this iteration budget for both groups.")
+    args = parser.parse_args()
+    if args.max_iterations is not None and args.max_iterations < 1:
+        parser.error("--max-iterations must be positive.")
     config_path = ROOT / "configs/i03-pilot.json"
     if not TRAIN.is_file():
         raise SystemExit(f"Isaac Lab training entry missing: {TRAIN}")
     config = json.loads(config_path.read_text())
+    if args.max_iterations is not None:
+        config["max_iterations"] = args.max_iterations
     evidence = ROOT / "evidence/i03"
     evidence.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -167,7 +175,7 @@ def main():
     work = ROOT / "outputs" / run.name
     case = run / "dev-001.json"
     shutil.copyfile(ROOT / "configs/i02-dev-001.json", case)
-    shutil.copyfile(config_path, run / config_path.name)
+    write_json(run / config_path.name, config)
     write_json(run / "revisions.json", {
         name: subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=path, text=True).strip()
         for name, path in {"project": ROOT, "IsaacLab": LAB}.items()
@@ -180,6 +188,7 @@ def main():
     summary = {
         "case_id": "dev-001",
         "seed": config["seed"],
+        "max_iterations": config["max_iterations"],
         "training_env_steps_per_group": config["num_envs"] * config["num_steps_per_env"] * config["max_iterations"],
         "groups": results,
     }
