@@ -26,7 +26,7 @@ echo "Setup log: $logdir/setup.log"
     conda activate franka232
   fi
   python -c 'import sys; assert sys.version_info[:2] == (3, 11), sys.version'
-  python -m pip install --upgrade pip
+  python -m pip install --upgrade "pip>=25.3"
   python -m pip install torch==2.7.0 torchvision==0.22.0 --index-url https://download.pytorch.org/whl/cu128
   python -c 'import torch; assert torch.cuda.is_available(), "Torch CUDA unavailable"; print(torch.cuda.get_device_name(0))'
   python -m pip install 'isaacsim[all,extscache]==5.1.0' --extra-index-url https://pypi.nvidia.com
@@ -37,6 +37,10 @@ echo "Setup log: $logdir/setup.log"
   head_sha="$(git rev-parse HEAD)"
   tag_sha="$(git rev-parse 'refs/tags/v2.3.2^{commit}')"
   [[ "$head_sha" == "$tag_sha" ]] || { echo "Expected Isaac Lab v2.3.2 in $lab"; exit 1; }
+  # flatdict 4.0.1 imports pkg_resources during its source build.
+  printf '%s\n' 'setuptools==80.9.0' > "$logdir/flatdict-build.txt"
+  python -m pip install --build-constraint "$logdir/flatdict-build.txt" 'flatdict==4.0.1'
+  python -c 'from importlib.metadata import version; print("flatdict:", version("flatdict"))'
   ./isaaclab.sh --install rsl-rl
   python -c 'from importlib.metadata import version; print({n:version(n) for n in ("isaaclab","isaacsim","rsl-rl-lib","torch")})'
   echo "I01 environment ready."
