@@ -212,6 +212,24 @@ python -u scripts/evaluate_i03_pair.py --seed 1000 \
 
 每个种子输出一份 30 行 `pairs.csv`，含同一目标的 A 与 C 结果。到达数使用全部用例，末秒误差与动作变化的配对差使用双方完整回合，到达时间差使用双方都到达的用例。后两组训练用 `python -u scripts/run_i03_pilot.py --formal-seed 1001` 与 `--formal-seed 1002`。每个多组训练目录包含其 A 和 C，可作为该种子配对命令的两个来源。
 
+[种子 1000 的正式结果](../evidence/i03/formal-v1/seed-1000.json)已完成 30 对回合。A 到达 11 个目标，C 到达 1 个，双方共同到达 0 个。C 的平均动作变化量下降 50.2%，末秒平均误差增加 15.62 mm。A 有 8 个失败目标进入过 20 mm 范围，C 的 29 个失败目标的最小误差均超过 20 mm。
+
+在相同配置下补齐剩余种子。续跑使用本次训练完成消息中打印的路径：
+
+```bash
+(
+  set -eo pipefail
+  for seed in 1001 1002; do
+    log="$(mktemp -t "franka-i03-${seed}-XXXXXX")"
+    python -u scripts/run_i03_pilot.py --formal-seed "$seed" | tee "$log"
+    run="$(awk '/^I03 pilot completed: / {sub(/^I03 pilot completed: /,""); sub(/[/]summary[.]json$/,""); print}' "$log")"
+    test -f "$run/summary.json"
+    python -u scripts/evaluate_i03_pair.py --seed "$seed" --a-run "$run" --c-run "$run"
+  done
+)
+```
+
+
 ## I04　把鲁棒性和护栏变成可执行测试
 
 | 顺序 | 实现与控制变量 | 指标与验收 |
