@@ -7,5 +7,6 @@
   "action_rate_weights": {
     "A": 0.0,
     "B": -0.001
-  }
+  },
+  "position_tracking_weight": -0.2
 }

@@ -21,6 +21,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 LAB = ROOT / "external/IsaacLab"
 TRAIN = LAB / "scripts/reinforcement_learning/rsl_rl/train.py"
+POSITION_TERM = "end_effector_position_tracking"
+DEFAULT_POSITION_WEIGHT = -0.2
 POSITION_FIELDS = (
     "recorded_steps", "planned_steps", "reached", "time_to_reach_s",
     "min_position_error_mm", "final_1s_mean_position_error_mm",
@@ -70,6 +72,7 @@ def check_training_config(evidence, config, weight):
         "max_iterations": int(yaml_node(agent, "max_iterations").value),
         "seed": int(yaml_node(agent, "seed").value),
         "joint_vel_weight": float(yaml_node(env, "rewards", "joint_vel", "weight").value),
+        "position_tracking_weight": float(yaml_node(env, "rewards", POSITION_TERM, "weight").value),
         "action_rate_weight": float(yaml_node(env, "rewards", "action_rate", "weight").value),
     }
     expected = {key: config[key] for key in effective if key != "action_rate_weight"}
@@ -115,9 +118,14 @@ def run_group(group, weight, config, case, evidence, work):
         "env.curriculum.action_rate=null", "env.curriculum.joint_vel=null",
         f"env.rewards.joint_vel.weight={config['joint_vel_weight']}",
         f"env.rewards.action_rate.weight={weight}",
+        f"env.rewards.{POSITION_TERM}.weight={config['position_tracking_weight']}",
     ]
     write_json(evidence / "train-command.json", command)
-    print(f"I03 {group}: training with action_rate weight {weight}", flush=True)
+    print(
+        f"I03 {group}: training with action_rate={weight}, "
+        f"position_tracking={config['position_tracking_weight']}",
+        flush=True,
+    )
     elapsed = run_logged(command, work, evidence / "train.log")
     index = config["max_iterations"] - 1
     checkpoints = list(work.glob(f"logs/rsl_rl/*/*_{run_name}/model_{index}.pt"))
@@ -147,6 +155,7 @@ def run_group(group, weight, config, case, evidence, work):
         raise RuntimeError(f"Incomplete development evaluation. See {summary_file}")
     result = {
         "action_rate_weight": weight,
+        "position_tracking_weight": config["position_tracking_weight"],
         "training_wall_time_s": elapsed,
         "checkpoint": str(checkpoint.relative_to(ROOT)),
         **{key: summary[key] for key in POSITION_FIELDS},
@@ -160,17 +169,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     budget = parser.add_mutually_exclusive_group()
     budget.add_argument("--max-iterations", type=int, help="Use this iteration budget for both groups.")
-    budget.add_argument("--reference-run", type=Path, help="Inherit the budget and case from a completed A/B pilot.")
-    parser.add_argument("--candidate-weight", type=float, help="Train only C with this action_rate weight.")
+    budget.add_argument("--reference-run", type=Path, help="Inherit the budget and case from a completed pilot.")
+    candidate = parser.add_mutually_exclusive_group()
+    candidate.add_argument("--candidate-weight", type=float, help="Train C with this action_rate weight.")
+    candidate.add_argument("--position-tracking-weight", type=float, help="Train D with stronger position tracking.")
     args = parser.parse_args()
     if args.max_iterations is not None and args.max_iterations < 1:
         parser.error("--max-iterations must be positive.")
-    if (args.reference_run is None) != (args.candidate_weight is None):
-        parser.error("--reference-run and --candidate-weight must be supplied together.")
-    if args.candidate_weight is not None and (
-        not math.isfinite(args.candidate_weight) or args.candidate_weight >= 0
-    ):
-        parser.error("--candidate-weight must be finite and negative.")
+    candidate_weight = args.candidate_weight if args.candidate_weight is not None else args.position_tracking_weight
+    if (args.reference_run is None) != (candidate_weight is None):
+        parser.error("A candidate weight and --reference-run must be supplied together.")
+    if candidate_weight is not None and (not math.isfinite(candidate_weight) or candidate_weight >= 0):
+        parser.error("The candidate weight must be finite and negative.")
     if not TRAIN.is_file():
         raise SystemExit(f"Isaac Lab training entry missing: {TRAIN}")
 
@@ -187,22 +197,28 @@ def main():
         case_source = reference / "dev-001.json"
         summary_path = reference / "summary.json"
         original = json.loads(summary_path.read_text())
-        if set(original["groups"]) != {"A", "B"}:
-            parser.error("The reference run must contain a complete A/B comparison.")
+        reference_groups = ("A", "B") if args.candidate_weight is not None else ("C",)
+        if set(original["groups"]) != set(reference_groups):
+            parser.error(f"The reference run must contain completed results for {', '.join(reference_groups)}.")
         reference_revision = json.loads((reference / "revisions.json").read_text())["IsaacLab"]
         if revisions["IsaacLab"] != reference_revision:
             parser.error("The Isaac Lab revision differs from the reference run.")
         saved_config = json.loads(config_path.read_text())
+        saved_position_weight = saved_config.get("position_tracking_weight", DEFAULT_POSITION_WEIGHT)
         case_checksum = sha256(case_source)
-        for group in ("A", "B"):
-            summary_file = reference / group / "evaluation/summary.json"
+        for group in reference_groups:
+            group_dir = reference / group
+            summary_file = group_dir / "evaluation/summary.json"
             if json.loads(summary_file.read_text())["case_sha256"] != case_checksum:
                 parser.error(f"The copied development case differs from reference group {group}.")
-            effective = json.loads((reference / group / "effective-config.json").read_text())
+            effective = json.loads((group_dir / "effective-config.json").read_text())
+            env = yaml.compose((group_dir / "env.yaml").read_text())
+            position_weight = float(yaml_node(env, "rewards", POSITION_TERM, "weight").value)
             shared = ("num_envs", "num_steps_per_env", "max_iterations", "seed", "joint_vel_weight")
             if (
                 any(effective[key] != saved_config[key] for key in shared)
                 or effective["action_rate_weight"] != saved_config["action_rate_weights"][group]
+                or position_weight != saved_position_weight
                 or any(effective["curriculum_enabled"].values())
             ):
                 parser.error(f"The saved design differs from the effective settings for reference group {group}.")
@@ -212,12 +228,18 @@ def main():
         }
 
     config = json.loads(config_path.read_text())
+    config.setdefault("position_tracking_weight", DEFAULT_POSITION_WEIGHT)
     if args.max_iterations is not None:
         config["max_iterations"] = args.max_iterations
     if args.candidate_weight is not None:
         if args.candidate_weight in config["action_rate_weights"].values():
             parser.error("The candidate weight already exists in the reference run.")
         config["action_rate_weights"] = {"C": args.candidate_weight}
+    if args.position_tracking_weight is not None:
+        if args.position_tracking_weight >= config["position_tracking_weight"]:
+            parser.error("D requires a stronger position tracking penalty than C.")
+        config["position_tracking_weight"] = args.position_tracking_weight
+        config["action_rate_weights"] = {"D": config["action_rate_weights"]["C"]}
     evidence = ROOT / "evidence/i03"
     evidence.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
