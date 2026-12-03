@@ -1,0 +1,85 @@
+{
+  "case_id": "dev-001",
+  "seed": 1000,
+  "max_iterations": 600,
+  "run": "pilot-20261202T135733Z-aos7hkts",
+  "source": "Reported server trajectory analysis",
+  "departure_margin_above_closest_mm": 20,
+  "groups": {
+    "A": {
+      "action_rate_weight": 0,
+      "checkpoint_sha256": "69f0bbc6fa0d03084b140aaea953c3d152624245cff3d9f9a5dbd919cd457ecd",
+      "trajectory_sha256": "c57bea2152fbe9838a545b12a7cbab688d78df35b5272f88fbf77946c9bc7fec",
+      "reached": true,
+      "closest": {
+        "step": 61,
+        "time_s": 2.033333333333333,
+        "position_error_mm": 6.076160193478726,
+        "signed_error_xyz_mm": [
+          0.9729266166687012,
+          0.838935375213623,
+          5.938798189163208
+        ]
+      },
+      "last": {
+        "step": 150,
+        "time_s": 5,
+        "position_error_mm": 13.676622409729442,
+        "signed_error_xyz_mm": [
+          -0.6707310676574707,
+          1.580953598022461,
+          13.568371534347534
+        ]
+      },
+      "final_1s_mean_position_error_mm": 11.721122605148674,
+      "mean_policy_action_delta_l2": 2.3813907431146424,
+      "final_1s_joint_velocity_rms_rad_s": 1.5357080863105517,
+      "departure_threshold_mm": 26.076160193478728,
+      "sustained_departure": null
+    },
+    "B": {
+      "action_rate_weight": -0.001,
+      "checkpoint_sha256": "1762b9b45f549b2f8f15515134ef7fda938b30fbe4b8863a4a5b87295fa7afb1",
+      "trajectory_sha256": "d915dd3ca0f3d987195ca8c4ebb5af7b0f276b626f7430b1dc0191aa80df4d51",
+      "reached": false,
+      "closest": {
+        "step": 9,
+        "time_s": 0.3,
+        "position_error_mm": 27.807610801810366,
+        "signed_error_xyz_mm": [
+          24.516284465789795,
+          -12.619100511074066,
+          3.60184907913208
+        ]
+      },
+      "last": {
+        "step": 150,
+        "time_s": 5,
+        "position_error_mm": 176.15832439503367,
+        "signed_error_xyz_mm": [
+          129.31621074676514,
+          32.969020307064056,
+          114.98746275901794
+        ]
+      },
+      "final_1s_mean_position_error_mm": 176.15804884108255,
+      "mean_policy_action_delta_l2": 0.08162179432563815,
+      "final_1s_joint_velocity_rms_rad_s": 0.06150424868298127,
+      "departure_threshold_mm": 47.80761080181037,
+      "sustained_departure": {
+        "step": 12,
+        "time_s": 0.4,
+        "position_error_mm": 53.16040980920169,
+        "signed_error_xyz_mm": [
+          49.0114688873291,
+          6.932742893695831,
+          -19.386649131774902
+        ],
+        "largest_action_delta_since_closest": {
+          "time_s": 0.36666666666666664,
+          "l2": 0.14185723655614133
+        }
+      }
+    }
+  }
+}

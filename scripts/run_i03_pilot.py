@@ -1,4 +1,4 @@
-"""Train two Franka PPO policies with matched budgets and evaluate one development case."""
+"""Train matching Franka PPO policies and evaluate one fixed development case."""
 
 import argparse
 import csv
@@ -158,35 +158,83 @@ def run_group(group, weight, config, case, evidence, work):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--max-iterations", type=int, help="Use this iteration budget for both groups.")
+    budget = parser.add_mutually_exclusive_group()
+    budget.add_argument("--max-iterations", type=int, help="Use this iteration budget for both groups.")
+    budget.add_argument("--reference-run", type=Path, help="Inherit the budget and case from a completed A/B pilot.")
+    parser.add_argument("--candidate-weight", type=float, help="Train only C with this action_rate weight.")
     args = parser.parse_args()
     if args.max_iterations is not None and args.max_iterations < 1:
         parser.error("--max-iterations must be positive.")
-    config_path = ROOT / "configs/i03-pilot.json"
+    if (args.reference_run is None) != (args.candidate_weight is None):
+        parser.error("--reference-run and --candidate-weight must be supplied together.")
+    if args.candidate_weight is not None and (
+        not math.isfinite(args.candidate_weight) or args.candidate_weight >= 0
+    ):
+        parser.error("--candidate-weight must be finite and negative.")
     if not TRAIN.is_file():
         raise SystemExit(f"Isaac Lab training entry missing: {TRAIN}")
+
+    revisions = {
+        name: subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=path, text=True).strip()
+        for name, path in {"project": ROOT, "IsaacLab": LAB}.items()
+    }
+    config_path = ROOT / "configs/i03-pilot.json"
+    case_source = ROOT / "configs/i02-dev-001.json"
+    reference_metadata = {}
+    if args.reference_run is not None:
+        reference = args.reference_run.resolve(strict=True)
+        config_path = reference / config_path.name
+        case_source = reference / "dev-001.json"
+        summary_path = reference / "summary.json"
+        original = json.loads(summary_path.read_text())
+        if set(original["groups"]) != {"A", "B"}:
+            parser.error("The reference run must contain a complete A/B comparison.")
+        reference_revision = json.loads((reference / "revisions.json").read_text())["IsaacLab"]
+        if revisions["IsaacLab"] != reference_revision:
+            parser.error("The Isaac Lab revision differs from the reference run.")
+        saved_config = json.loads(config_path.read_text())
+        case_checksum = sha256(case_source)
+        for group in ("A", "B"):
+            summary_file = reference / group / "evaluation/summary.json"
+            if json.loads(summary_file.read_text())["case_sha256"] != case_checksum:
+                parser.error(f"The copied development case differs from reference group {group}.")
+            effective = json.loads((reference / group / "effective-config.json").read_text())
+            shared = ("num_envs", "num_steps_per_env", "max_iterations", "seed", "joint_vel_weight")
+            if (
+                any(effective[key] != saved_config[key] for key in shared)
+                or effective["action_rate_weight"] != saved_config["action_rate_weights"][group]
+                or any(effective["curriculum_enabled"].values())
+            ):
+                parser.error(f"The saved design differs from the effective settings for reference group {group}.")
+        reference_metadata = {
+            "reference_run": reference.name,
+            "reference_summary_sha256": sha256(summary_path),
+        }
+
     config = json.loads(config_path.read_text())
     if args.max_iterations is not None:
         config["max_iterations"] = args.max_iterations
+    if args.candidate_weight is not None:
+        if args.candidate_weight in config["action_rate_weights"].values():
+            parser.error("The candidate weight already exists in the reference run.")
+        config["action_rate_weights"] = {"C": args.candidate_weight}
     evidence = ROOT / "evidence/i03"
     evidence.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run = Path(tempfile.mkdtemp(prefix=f"pilot-{stamp}-", dir=evidence))
     work = ROOT / "outputs" / run.name
     case = run / "dev-001.json"
-    shutil.copyfile(ROOT / "configs/i02-dev-001.json", case)
+    shutil.copyfile(case_source, case)
     write_json(run / config_path.name, config)
-    write_json(run / "revisions.json", {
-        name: subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=path, text=True).strip()
-        for name, path in {"project": ROOT, "IsaacLab": LAB}.items()
-    })
+    write_json(run / "revisions.json", revisions)
     print(f"I03 pilot: {run}", flush=True)
     results = {
         group: run_group(group, weight, config, case, run / group, work / group)
         for group, weight in config["action_rate_weights"].items()
     }
     summary = {
-        "case_id": "dev-001",
+        **reference_metadata,
+        "case_id": json.loads(case.read_text())["case_id"],
         "seed": config["seed"],
         "max_iterations": config["max_iterations"],
         "training_env_steps_per_group": config["num_envs"] * config["num_steps_per_env"] * config["max_iterations"],
