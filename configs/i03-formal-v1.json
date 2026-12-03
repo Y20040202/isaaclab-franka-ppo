@@ -1,0 +1,22 @@
+{
+  "design_id": "i03-formal-v1",
+  "seeds": [
+    1000,
+    1001,
+    1002
+  ],
+  "training": {
+    "num_envs": 256,
+    "num_steps_per_env": 24,
+    "max_iterations": 600,
+    "position_tracking_weight": -0.2,
+    "joint_vel_weight": -0.0001,
+    "action_rate_weights": {
+      "A": 0.0,
+      "C": -0.0003
+    }
+  },
+  "holdout_suite": "configs/i02-holdout-v1.json",
+  "holdout_sha256": "de432556d4561dba0259fcaeaa3516d12345e72cae983bf78995c285c723deb9",
+  "checkpoint_selection": "final_iteration"
+}

@@ -1,0 +1,164 @@
+{
+  "suite_id": "franka-reach-development-v1",
+  "seed": 1000,
+  "max_iterations": 600,
+  "case_ids": [
+    "dev-001",
+    "dev-002",
+    "dev-003",
+    "dev-004",
+    "dev-005"
+  ],
+  "source": "Reported server batch outputs",
+  "full_windows_per_group": 5,
+  "groups": {
+    "A": {
+      "suite_run": "suite-20261203T112141Z-p2vahs96",
+      "evaluated": 5,
+      "reached": 2,
+      "full_window_means": {
+        "final_1s_mean_position_error_mm": 23.281577987892014,
+        "mean_policy_action_delta_l2": 2.4817807163363463,
+        "joint_velocity_rms_rad_s": 1.5744832537095372
+      },
+      "cases": [
+        {
+          "case_id": "dev-001",
+          "reached": true,
+          "min_position_error_mm": 6.076160193478726
+        },
+        {
+          "case_id": "dev-002",
+          "reached": false,
+          "min_position_error_mm": 12.475941117661202
+        },
+        {
+          "case_id": "dev-003",
+          "reached": false,
+          "min_position_error_mm": 21.08923542139201
+        },
+        {
+          "case_id": "dev-004",
+          "reached": false,
+          "min_position_error_mm": 15.425982407497232
+        },
+        {
+          "case_id": "dev-005",
+          "reached": true,
+          "min_position_error_mm": 2.8177434033150752
+        }
+      ]
+    },
+    "B": {
+      "suite_run": "suite-20261203T112305Z-06kxgk77",
+      "evaluated": 5,
+      "reached": 0,
+      "full_window_means": {
+        "final_1s_mean_position_error_mm": 163.15422213889696,
+        "mean_policy_action_delta_l2": 0.08183889421017254,
+        "joint_velocity_rms_rad_s": 0.6937306985646083
+      },
+      "cases": [
+        {
+          "case_id": "dev-001",
+          "reached": false,
+          "min_position_error_mm": 27.807610801810366
+        },
+        {
+          "case_id": "dev-002",
+          "reached": false,
+          "min_position_error_mm": 99.38950054534195
+        },
+        {
+          "case_id": "dev-003",
+          "reached": false,
+          "min_position_error_mm": 58.26101990711506
+        },
+        {
+          "case_id": "dev-004",
+          "reached": false,
+          "min_position_error_mm": 83.69014698508416
+        },
+        {
+          "case_id": "dev-005",
+          "reached": false,
+          "min_position_error_mm": 7.780827559534123
+        }
+      ]
+    },
+    "C": {
+      "suite_run": "suite-20261203T112427Z-uqdbf4ab",
+      "evaluated": 5,
+      "reached": 0,
+      "full_window_means": {
+        "final_1s_mean_position_error_mm": 50.71645512854653,
+        "mean_policy_action_delta_l2": 1.3380411472596365,
+        "joint_velocity_rms_rad_s": 1.4363284634156799
+      },
+      "cases": [
+        {
+          "case_id": "dev-001",
+          "reached": false,
+          "min_position_error_mm": 45.558534067978556
+        },
+        {
+          "case_id": "dev-002",
+          "reached": false,
+          "min_position_error_mm": 65.51808287055125
+        },
+        {
+          "case_id": "dev-003",
+          "reached": false,
+          "min_position_error_mm": 36.796924970460005
+        },
+        {
+          "case_id": "dev-004",
+          "reached": false,
+          "min_position_error_mm": 36.34483458271167
+        },
+        {
+          "case_id": "dev-005",
+          "reached": false,
+          "min_position_error_mm": 33.23058758064413
+        }
+      ]
+    },
+    "D": {
+      "suite_run": "suite-20261203T112552Z-4nibwi1e",
+      "evaluated": 5,
+      "reached": 0,
+      "full_window_means": {
+        "final_1s_mean_position_error_mm": 49.58035185723374,
+        "mean_policy_action_delta_l2": 0.141745212955725,
+        "joint_velocity_rms_rad_s": 0.6237192493590861
+      },
+      "cases": [
+        {
+          "case_id": "dev-001",
+          "reached": false,
+          "min_position_error_mm": 25.356640898729207
+        },
+        {
+          "case_id": "dev-002",
+          "reached": false,
+          "min_position_error_mm": 36.90187419598861
+        },
+        {
+          "case_id": "dev-003",
+          "reached": false,
+          "min_position_error_mm": 29.93840761281027
+        },
+        {
+          "case_id": "dev-004",
+          "reached": false,
+          "min_position_error_mm": 31.769763672411464
+        },
+        {
+          "case_id": "dev-005",
+          "reached": false,
+          "min_position_error_mm": 36.994476417898234
+        }
+      ]
+    }
+  }
+}

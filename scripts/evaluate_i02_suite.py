@@ -64,6 +64,7 @@ def main():
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--suite", type=Path, default=ROOT / "configs/i02-holdout-v1.json")
     parser.add_argument("--case-id", nargs="+", default=[], help="Run a listed subset for a batch check.")
+    parser.add_argument("--output-dir", type=Path, help="Write the suite to a new directory.")
     args = parser.parse_args()
 
     checkpoint = args.checkpoint.resolve(strict=True)
@@ -74,10 +75,14 @@ def main():
     cases = load_cases(suite, args.case_id)
     if not cases:
         parser.error("At least one evaluation case is required.")
-    evidence = ROOT / "evidence/i02"
-    evidence.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    run = Path(tempfile.mkdtemp(prefix=f"suite-{stamp}-", dir=evidence))
+    if args.output_dir is not None:
+        run = args.output_dir.resolve()
+        run.mkdir(parents=True)
+    else:
+        evidence = ROOT / "evidence/i02"
+        evidence.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        run = Path(tempfile.mkdtemp(prefix=f"suite-{stamp}-", dir=evidence))
     for folder in ("inputs", "cases", "logs"):
         (run / folder).mkdir()
     (run / "suite.json").write_bytes(suite_bytes)

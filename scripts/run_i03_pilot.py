@@ -151,6 +151,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     budget = parser.add_mutually_exclusive_group()
     budget.add_argument("--max-iterations", type=int, help="Use this iteration budget for both groups.")
+    budget.add_argument("--formal-seed", type=int, help="Train a paired A/C seed using the frozen formal design.")
     budget.add_argument("--reference-run", type=Path, help="Inherit the budget and case from a completed pilot.")
     candidate = parser.add_mutually_exclusive_group()
     candidate.add_argument("--candidate-weight", type=float, help="Train C with this action_rate weight.")
@@ -210,6 +211,14 @@ def main():
         }
 
     config = json.loads(config_path.read_text())
+    formal_design = None
+    if args.formal_seed is not None:
+        formal_path = ROOT / "configs/i03-formal-v1.json"
+        formal_design = json.loads(formal_path.read_text())
+        if args.formal_seed not in formal_design["seeds"]:
+            parser.error(f"Expected a frozen training seed from {formal_design['seeds']}.")
+        config = {**formal_design["training"], "seed": args.formal_seed}
+        reference_metadata["design_id"] = formal_design["design_id"]
     config.setdefault("position_tracking_weight", DEFAULT_POSITION_WEIGHT)
     if args.max_iterations is not None:
         config["max_iterations"] = args.max_iterations
@@ -230,6 +239,8 @@ def main():
     case = run / "dev-001.json"
     shutil.copyfile(case_source, case)
     write_json(run / config_path.name, config)
+    if formal_design is not None:
+        shutil.copyfile(formal_path, run / formal_path.name)
     write_json(run / "revisions.json", revisions)
     print(f"I03 pilot: {run}", flush=True)
     results = {
