@@ -10,11 +10,13 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from statistics import fmean
 
 ROOT = Path(__file__).resolve().parents[1]
 METRIC_FIELDS = (
     "recorded_steps", "planned_steps", "reached", "time_to_reach_s",
     "longest_hold_steps", "min_position_error_mm", "final_1s_mean_position_error_mm",
+    "mean_policy_action_delta_l2", "mean_joint_target_delta_l2_rad", "joint_velocity_rms_rad_s",
 )
 EPISODE_FIELDS = ("case_id", "target_x_m", "target_y_m", "target_z_m", *METRIC_FIELDS, "summary_path")
 
@@ -94,17 +96,24 @@ def main():
             print(f"  reached={row['reached']}, min_error_mm={row['min_position_error_mm']}", flush=True)
 
     successes = sum(row["reached"] for row in rows)
+    complete = [row for row in rows if row["recorded_steps"] == row["planned_steps"]]
+    means = {}
+    for key in ("final_1s_mean_position_error_mm", "mean_policy_action_delta_l2", "joint_velocity_rms_rad_s"):
+        values = [row[key] for row in complete if row[key] is not None]
+        means[key] = fmean(values) if values else None
     summary = {
         "suite_id": suite["suite_id"],
         "suite_sha256": hashlib.sha256(suite_bytes).hexdigest(),
         "checkpoint_sha256": checksum,
         "case_ids": [row["case_id"] for row in rows],
         "evaluated": len(rows),
-        "full_windows": sum(row["recorded_steps"] == row["planned_steps"] for row in rows),
+        "full_windows": len(complete),
+        "full_window_means": means,
         "reached": successes,
         "position_success_rate": successes / len(rows),
     }
     (run / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
+    print(json.dumps({"full_windows": len(complete), "full_window_means": means}))
     print(f"I02 suite completed: {successes}/{len(rows)} reached. {run / 'summary.json'}")
 
 

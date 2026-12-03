@@ -1,6 +1,6 @@
 # Franka 机械臂 PPO 训练、鲁棒性评测与跨引擎验证实施手册
 
-适用范围为 Ubuntu x86_64、RTX 4090 与 Franka Reach 仿真。2026 年 12 月 3 日更新。I01 已完成 GPU 训练和轨迹回放。I02 已完成单用例复验、三目标批量试跑和 30 个固定目标的静态逆解检查。I03 已完成单种子 300 与 600 轮对照，600 轮轨迹已复盘，较轻动作惩罚 C 已实测，当前准备位置精度对照。
+适用范围为 Ubuntu x86_64、RTX 4090 与 Franka Reach 仿真。2026 年 12 月 3 日更新。I01 已完成 GPU 训练和轨迹回放。I02 已完成单用例复验、三目标批量试跑和 30 个固定目标的静态逆解检查。I03 已完成单种子 300 与 600 轮对照，600 轮轨迹已复盘，较轻动作惩罚 C 已实测，位置跟踪组 D 已实测，当前检验结果能否覆盖更多开发目标。
 
 ## 交付目标与优先级
 
@@ -157,6 +157,33 @@ python -u scripts/run_i03_pilot.py \
 ```
 
 C 与 D 用于检查提高位置误差代价后的变化。A 的末秒误差和动作变化量用于评估候选策略的精度和平滑度。
+
+[600 轮 D 实测](../evidence/i03/dev-001-pilot-600-D.json)中，最小误差由 C 的 45.56 mm 降至 25.36 mm，末秒误差由 47.34 mm 变为 50.21 mm，动作变化量由 1.3800 降至 0.1250。这个开发目标上仍只有 A 达到 20 mm、连续 10 步的标准。
+
+### 核对多个开发目标
+
+用 [5 个开发目标](../configs/i03-development-v1.json)复评现有 A、B、C、D 检查点。每组目标统一初态、姿态、5 秒评测窗和指标判定。开发目标与 30 项正式目标无重叠。对照每组的成功数、末秒平均误差及动作变化量，再检查同一目标上收益是否一致。批量汇总的均值使用有完整 150 步记录的回合，逐用例到达表保留全部回合。
+
+5 个目标已通过 [静态 Panda 逆解检查](../evidence/i03/development-v1-kinematic-check.json)。在项目根目录与 `franka232` 环境执行：
+
+```bash
+(
+  set -e
+  ab=evidence/i03/pilot-20261202T135733Z-aos7hkts
+  c=evidence/i03/pilot-20261203T105228Z-8d3gcjbb
+  d=evidence/i03/pilot-20261203T110455Z-naqna91r
+  for item in "A:$ab" "B:$ab" "C:$c" "D:$d"; do
+    group="${item%%:*}"
+    result="${item#*:}/$group"
+    printf '\n%s\n' "I03 development check: $group"
+    sha256sum --check "$result/checkpoint.sha256"
+    python -u scripts/evaluate_i02_suite.py \
+      --suite configs/i03-development-v1.json \
+      --checkpoint "$(cat "$result/checkpoint-path.txt")"
+  done
+)
+```
+
 
 
 

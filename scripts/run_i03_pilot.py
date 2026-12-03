@@ -1,7 +1,6 @@
 """Train matching Franka PPO policies and evaluate one fixed development case."""
 
 import argparse
-import csv
 import hashlib
 import json
 import math
@@ -14,7 +13,6 @@ import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from statistics import fmean
 
 import yaml
 
@@ -23,9 +21,10 @@ LAB = ROOT / "external/IsaacLab"
 TRAIN = LAB / "scripts/reinforcement_learning/rsl_rl/train.py"
 POSITION_TERM = "end_effector_position_tracking"
 DEFAULT_POSITION_WEIGHT = -0.2
-POSITION_FIELDS = (
+EVALUATION_FIELDS = (
     "recorded_steps", "planned_steps", "reached", "time_to_reach_s",
     "min_position_error_mm", "final_1s_mean_position_error_mm",
+    "mean_policy_action_delta_l2", "mean_joint_target_delta_l2_rad", "joint_velocity_rms_rad_s",
 )
 
 
@@ -89,22 +88,6 @@ def check_training_config(evidence, config, weight):
         raise RuntimeError(f"Resolved training config differs from the pilot design. See {evidence}")
 
 
-def summarize_motion(trajectory):
-    with trajectory.open(newline="") as stream:
-        rows = list(csv.DictReader(stream))
-    if len(rows) < 2:
-        raise ValueError(f"Expected at least two recorded control steps in {trajectory}.")
-    actions = [[float(row[f"policy_action_{i}"]) for i in range(1, 8)] for row in rows]
-    joint_targets = [[float(row[f"joint_target_rad_{i}"]) for i in range(1, 8)] for row in rows]
-    return {
-        "mean_policy_action_delta_l2": fmean(math.dist(a, b) for a, b in zip(actions, actions[1:])),
-        "mean_joint_target_delta_l2_rad": fmean(math.dist(a, b) for a, b in zip(joint_targets, joint_targets[1:])),
-        "joint_velocity_rms_rad_s": math.sqrt(fmean(
-            float(row[f"joint_vel_rad_s_{i}"]) ** 2 for row in rows for i in range(1, 8)
-        )),
-    }
-
-
 def run_group(group, weight, config, case, evidence, work):
     evidence.mkdir()
     work.mkdir(parents=True)
@@ -158,8 +141,7 @@ def run_group(group, weight, config, case, evidence, work):
         "position_tracking_weight": config["position_tracking_weight"],
         "training_wall_time_s": elapsed,
         "checkpoint": str(checkpoint.relative_to(ROOT)),
-        **{key: summary[key] for key in POSITION_FIELDS},
-        **summarize_motion(evaluation / "trajectory.csv"),
+        **{key: summary[key] for key in EVALUATION_FIELDS},
     }
     write_json(evidence / "result.json", result)
     return result

@@ -49,6 +49,23 @@ def summarize(rows, planned_steps, control_dt):
     }
 
 
+def summarize_motion(rows):
+    """Measure changes between adjacent commands and RMS measured joint speed."""
+    fields = ("policy_action", "joint_target_rad")
+    actions, targets = (
+        [[row[f"{field}_{i}"] for i in range(1, 8)] for row in rows] for field in fields
+    )
+    return {
+        "mean_policy_action_delta_l2": fmean(math.dist(a, b) for a, b in zip(actions, actions[1:]))
+        if len(actions) > 1 else None,
+        "mean_joint_target_delta_l2_rad": fmean(math.dist(a, b) for a, b in zip(targets, targets[1:]))
+        if len(targets) > 1 else None,
+        "joint_velocity_rms_rad_s": math.sqrt(fmean(
+            row[f"joint_vel_rad_s_{i}"] ** 2 for row in rows for i in range(1, 8)
+        )) if rows else None,
+    }
+
+
 def recover_result(run_dir, case):
     """Rebuild position metrics from a complete fixed-target trajectory."""
     trace = run_dir / "trajectory.csv"
@@ -233,6 +250,7 @@ def rollout(case, checkpoint, run_dir, provenance):
         write_summary(run_dir, {
             **provenance,
             **summarize(rows, planned_steps, dt),
+            **summarize_motion(rows),
             "terminated_early_at_step": terminated_step,
             "initial_joint_pos_rad": start_pos,
             "initial_joint_vel_rad_s": start_vel,

@@ -1,0 +1,33 @@
+{
+  "scope": "Static Panda hand-frame inverse kinematics with joint limits",
+  "model": "https://github.com/google-deepmind/mujoco_menagerie/blob/79a68d43c43bf2a2b281495be4c0fe7759506db2/franka_emika_panda/panda.xml",
+  "suite_sha256": "6b34531320d427c42cb94d621d971b2e9202164461c782885d59058907899a6b",
+  "checked_cases": 5,
+  "results": [
+    {
+      "case_id": "dev-001",
+      "position_residual_mm": 3.131309734512461e-07,
+      "orientation_residual_rad": 2.729594087898827e-09
+    },
+    {
+      "case_id": "dev-002",
+      "position_residual_mm": 4.009821568848317e-07,
+      "orientation_residual_rad": 1.2491195159771476e-08
+    },
+    {
+      "case_id": "dev-003",
+      "position_residual_mm": 3.100509757630431e-10,
+      "orientation_residual_rad": 1.1710387316125467e-12
+    },
+    {
+      "case_id": "dev-004",
+      "position_residual_mm": 5.35502388485793e-08,
+      "orientation_residual_rad": 2.8509146950145274e-10
+    },
+    {
+      "case_id": "dev-005",
+      "position_residual_mm": 1.8090451052218849e-09,
+      "orientation_residual_rad": 8.853694199788231e-12
+    }
+  ]
+}

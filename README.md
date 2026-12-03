@@ -21,7 +21,7 @@ bash scripts/run_i01.sh
 |---|---|---|
 | I01 环境与基线 | 新机体检、训练日志、checkpoint 哈希与重载记录 | RTX 4090 完成 10 次迭代（7,680 环境步），检查点校验及 60 步轨迹回放通过 |
 | I02 固定目标评测 | 固定用例、逐步轨迹、位置到达判定测试 | [首个开发用例已实测 150 步](evidence/i02/dev-001-i01-smoke.json)，重复实测指标一致，[三目标批量实测完成](evidence/i02/holdout-v1-pilot.json) |
-| I03 PPO 奖励消融 | 三个训练种子的配对差值及实际训练配置 | 单种子 A/B 已完成 [300 轮](evidence/i03/dev-001-pilot-300.json)与 [600 轮](evidence/i03/dev-001-pilot-600.json)，[600 轮轨迹复盘已完成](evidence/i03/dev-001-pilot-600-trajectory-analysis.json)，[较轻惩罚 C 已实测](evidence/i03/dev-001-pilot-600-C.json)，待比较位置跟踪 |
+| I03 PPO 奖励消融 | 三个训练种子的配对差值及实际训练配置 | 单种子 A/B 已完成 [300 轮](evidence/i03/dev-001-pilot-300.json)与 [600 轮](evidence/i03/dev-001-pilot-600.json)，[600 轮轨迹复盘已完成](evidence/i03/dev-001-pilot-600-trajectory-analysis.json)，[较轻惩罚 C 已实测](evidence/i03/dev-001-pilot-600-C.json)，[位置跟踪 D 已实测](evidence/i03/dev-001-pilot-600-D.json)，待多开发目标核对 |
 | I04 鲁棒性 | 延迟、编码器噪声、质量扰动和仿真护栏记录 | 已规划 |
 | I05 部署验证 | ONNX 数值一致性、P99、MuJoCo 闭环对照 | 已规划 |
 | I06 交接 | 独立复跑记录、版本和失败复盘 | 已规划 |
