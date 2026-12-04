@@ -254,7 +254,9 @@ A 的对应开发评测在 `evidence/i03/budget-seed1001-QxE7nA/model-599`。E �
 
 中间权重 −0.06 在种子 1001 和同五个开发目标上到达 2/5，末秒平均位置误差为 41.18 mm，姿态误差约 20.27°。相比 −0.03，`dev-004` 的连续保持由 10 步增至 33 步，末秒位置误差由 37.20 mm 降到 17.04 mm。`dev-001` 从连续 122 步变为全程未进入 20 mm。两者说明需要按目标检查位置和姿态的取舍。[−0.06 逐目标实测](../evidence/i03/orientation-probe-1001-minus-0.06.json)
 
-将 −0.06 作为下一轮开发候选，在种子 1000、1002 上沿用各自 A 的训练设置和预算。对照固定五个开发目标，记录每个种子内的到达数、末秒位置与姿态误差，并检查单目标是否持续保持。脚本会校验 A 的权重与已保存的开发结果，缺少开发评测时复用 A 的权重补跑。输出中的 E 是当前候选，训练配置记录实际权重。
+−0.06 已在种子 1000、1001、1002 上完成 15 对开发回合。A 和 E 都到达 2/15，共同到达 0 次。种子 1000 的两个成功用例属于 A，种子 1001 的两个属于 E。末秒平均位置误差从 78.19 mm 变为 76.31 mm，配对差在三个种子上分别为 +96.75、−61.85、−40.53 mm。末秒平均姿态误差由约 12.43° 增至 19.82°，三个种子均增加。保留 E 作奖励取舍的开发证据。I04 单用例接线验证沿用种子 1000 的 A。[三种子开发结果](../evidence/i03/orientation-weight-minus-0.06-development.json)
+
+可用以下命令复跑种子 1000、1002。脚本会校验 A 的权重与已保存的开发结果，缺少开发评测时复用 A 的权重补跑。输出中的 E 是当前候选，训练配置记录实际权重。
 
 ```bash
 bash scripts/run_i03_orientation_probe.sh -0.06 1000 &&
@@ -272,23 +274,10 @@ bash scripts/run_i03_orientation_probe.sh -0.06 1002
 ```bash
 cd "$HOME/embodied_internship/isaaclab-franka-ppo" &&
 git pull --ff-only &&
-(
-  set -e
-  ref=evidence/i03/pilot-20261202T135733Z-aos7hkts/A
-  sha256sum --check "$ref/checkpoint.sha256"
-  checkpoint="$(cat "$ref/checkpoint-path.txt")"
-  mkdir -p evidence/i04
-  out="$(mktemp -d "$PWD/evidence/i04/delay-dev001-XXXXXX")"
-  for delay in 0 1 2; do
-    python -u scripts/evaluate_i02.py --checkpoint "$checkpoint" \
-      --case configs/i02-dev-001.json --delay-steps "$delay" \
-      --output-dir "$out/delay-$delay"
-  done
-  printf 'I04 delay outputs: %s\n' "$out"
-)
+bash scripts/run_i04_delay_smoke.sh
 ```
 
-`trajectory.csv` 逐步记录 `policy_action_*`（策略当前输出）、`applied_action_*`（环境接收的动作，含包装器裁剪）和 `joint_target_rad_*`（映射后的关节目标）。1 和 2 步条件下，前 1 或 2 条关节目标保持初始位置，随后环境按顺序执行缓存命令。比较各组的 `summary.json` 前先核对轨迹偏移和 0 步条件。该开发目标用于检查接线与日志，正式延迟结论使用冻结目标组。
+`trajectory.csv` 逐步记录 `policy_action_*`（策略当前输出）、`applied_action_*`（环境接收的动作，含包装器裁剪）和 `joint_target_rad_*`（映射后的关节目标）。1 和 2 步条件下，前 1 或 2 条关节目标保持初始位置，随后环境按顺序执行缓存命令。脚本按各条件内的时间轴逐动作校验偏移，输出 `delay-verification.json`。再以 0 步的到达结果核对历史基线。该开发目标用于检查接线与日志，正式延迟结论使用冻结目标组。
 
 | 顺序 | 实现与控制变量 | 指标与验收 |
 |---|---|---|

@@ -293,6 +293,7 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps):
             **summarize_motion(rows),
             "delay_steps": delay_steps,
             "delay_ms": 1000 * delay_steps * dt,
+            "action_clip": agent_cfg.clip_actions,
             "terminated_early_at_step": terminated_step,
             "initial_joint_pos_rad": start_pos,
             "initial_joint_vel_rad_s": start_vel,
