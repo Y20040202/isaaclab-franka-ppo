@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LAB = ROOT / "external/IsaacLab"
 TRAIN = LAB / "scripts/reinforcement_learning/rsl_rl/train.py"
 POSITION_TERM = "end_effector_position_tracking"
+ORIENTATION_TERM = "end_effector_orientation_tracking"
 DEFAULT_POSITION_WEIGHT = -0.2
 EVALUATION_FIELDS = (
     "recorded_steps", "planned_steps", "reached", "time_to_reach_s",
@@ -74,6 +75,8 @@ def check_training_config(evidence, config, weight):
         "position_tracking_weight": float(yaml_node(env, "rewards", POSITION_TERM, "weight").value),
         "action_rate_weight": float(yaml_node(env, "rewards", "action_rate", "weight").value),
     }
+    if "orientation_tracking_weight" in config:
+        effective["orientation_tracking_weight"] = float(yaml_node(env, "rewards", ORIENTATION_TERM, "weight").value)
     expected = {key: config[key] for key in effective if key != "action_rate_weight"}
     expected["action_rate_weight"] = weight
     environment_seed = int(yaml_node(env, "seed").value)
@@ -103,6 +106,8 @@ def run_group(group, weight, config, case, evidence, work):
         f"env.rewards.action_rate.weight={weight}",
         f"env.rewards.{POSITION_TERM}.weight={config['position_tracking_weight']}",
     ]
+    if "orientation_tracking_weight" in config:
+        command.append(f"env.rewards.{ORIENTATION_TERM}.weight={config['orientation_tracking_weight']}")
     write_json(evidence / "train-command.json", command)
     print(
         f"I03 {group}: training with action_rate={weight}, "
@@ -143,6 +148,8 @@ def run_group(group, weight, config, case, evidence, work):
         "checkpoint": str(checkpoint.relative_to(ROOT)),
         **{key: summary[key] for key in EVALUATION_FIELDS},
     }
+    if "orientation_tracking_weight" in config:
+        result["orientation_tracking_weight"] = config["orientation_tracking_weight"]
     write_json(evidence / "result.json", result)
     return result
 
@@ -156,13 +163,17 @@ def main():
     candidate = parser.add_mutually_exclusive_group()
     candidate.add_argument("--candidate-weight", type=float, help="Train C with this action_rate weight.")
     candidate.add_argument("--position-tracking-weight", type=float, help="Train D with stronger position tracking.")
+    candidate.add_argument("--orientation-tracking-weight", type=float,
+                           help="Train E from scratch with A's settings and a weaker orientation penalty.")
     args = parser.parse_args()
     if args.max_iterations is not None and args.max_iterations < 1:
         parser.error("--max-iterations must be positive.")
-    candidate_weight = args.candidate_weight if args.candidate_weight is not None else args.position_tracking_weight
-    if (args.reference_run is None) != (candidate_weight is None):
+    requested_weight = next((weight for weight in (
+        args.candidate_weight, args.position_tracking_weight, args.orientation_tracking_weight,
+    ) if weight is not None), None)
+    if (args.reference_run is None) != (requested_weight is None):
         parser.error("A candidate weight and --reference-run must be supplied together.")
-    if candidate_weight is not None and (not math.isfinite(candidate_weight) or candidate_weight >= 0):
+    if requested_weight is not None and (not math.isfinite(requested_weight) or requested_weight >= 0):
         parser.error("The candidate weight must be finite and negative.")
     if not TRAIN.is_file():
         raise SystemExit(f"Isaac Lab training entry missing: {TRAIN}")
@@ -180,9 +191,14 @@ def main():
         case_source = reference / "dev-001.json"
         summary_path = reference / "summary.json"
         original = json.loads(summary_path.read_text())
-        reference_groups = ("A", "B") if args.candidate_weight is not None else ("C",)
-        if set(original["groups"]) != set(reference_groups):
-            parser.error(f"The reference run must contain completed results for {', '.join(reference_groups)}.")
+        if args.orientation_tracking_weight is not None:
+            if "A" not in original["groups"]:
+                parser.error("E requires a reference run containing completed results for A.")
+            reference_groups = ("A",)
+        else:
+            reference_groups = ("A", "B") if args.candidate_weight is not None else ("C",)
+            if set(original["groups"]) != set(reference_groups):
+                parser.error(f"The reference run must contain completed results for {', '.join(reference_groups)}.")
         reference_revision = json.loads((reference / "revisions.json").read_text())["IsaacLab"]
         if revisions["IsaacLab"] != reference_revision:
             parser.error("The Isaac Lab revision differs from the reference run.")
@@ -209,6 +225,12 @@ def main():
             "reference_run": reference.name,
             "reference_summary_sha256": sha256(summary_path),
         }
+        if args.orientation_tracking_weight is not None:
+            baseline_env = yaml.compose((reference / "A" / "env.yaml").read_text())
+            baseline_orientation = float(yaml_node(baseline_env, "rewards", ORIENTATION_TERM, "weight").value)
+            if args.orientation_tracking_weight <= baseline_orientation:
+                parser.error(f"E requires a weaker orientation penalty than A ({baseline_orientation:g}).")
+            reference_metadata["reference_orientation_tracking_weight"] = baseline_orientation
 
     config = json.loads(config_path.read_text())
     formal_design = None
@@ -231,6 +253,9 @@ def main():
             parser.error("D requires a stronger position tracking penalty than C.")
         config["position_tracking_weight"] = args.position_tracking_weight
         config["action_rate_weights"] = {"D": config["action_rate_weights"]["C"]}
+    if args.orientation_tracking_weight is not None:
+        config["orientation_tracking_weight"] = args.orientation_tracking_weight
+        config["action_rate_weights"] = {"E": config["action_rate_weights"]["A"]}
     evidence = ROOT / "evidence/i03"
     evidence.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
