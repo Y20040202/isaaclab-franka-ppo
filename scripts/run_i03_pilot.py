@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LAB = ROOT / "external/IsaacLab"
 TRAIN = LAB / "scripts/reinforcement_learning/rsl_rl/train.py"
 POSITION_TERM = "end_effector_position_tracking"
+FINE_POSITION_TERM = "end_effector_position_tracking_fine_grained"
 ORIENTATION_TERM = "end_effector_orientation_tracking"
 DEFAULT_POSITION_WEIGHT = -0.2
 EVALUATION_FIELDS = (
@@ -77,6 +78,8 @@ def check_training_config(evidence, config, weight):
     }
     if "orientation_tracking_weight" in config:
         effective["orientation_tracking_weight"] = float(yaml_node(env, "rewards", ORIENTATION_TERM, "weight").value)
+    if "fine_position_std_m" in config:
+        effective["fine_position_std_m"] = float(yaml_node(env, "rewards", FINE_POSITION_TERM, "params", "std").value)
     expected = {key: config[key] for key in effective if key != "action_rate_weight"}
     expected["action_rate_weight"] = weight
     environment_seed = int(yaml_node(env, "seed").value)
@@ -108,6 +111,8 @@ def train_group(group, weight, config, evidence, work):
     ]
     if "orientation_tracking_weight" in config:
         command.append(f"env.rewards.{ORIENTATION_TERM}.weight={config['orientation_tracking_weight']}")
+    if "fine_position_std_m" in config:
+        command.append(f"env.rewards.{FINE_POSITION_TERM}.params.std={config['fine_position_std_m']}")
     write_json(evidence / "train-command.json", command)
     print(
         f"I03 {group}: training with action_rate={weight}, "

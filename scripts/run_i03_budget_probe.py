@@ -1,4 +1,4 @@
-"""Train a longer A baseline and compare checkpoint performance on the development suite."""
+"""Probe a longer budget or a finer position reward against A on the development suite."""
 
 import argparse
 import csv
@@ -13,7 +13,7 @@ from statistics import fmean
 import yaml
 
 from evaluate_i03_pair import check_checkpoint
-from run_i03_pilot import LAB, ORIENTATION_TERM, ROOT, sha256, train_group, write_json, yaml_node
+from run_i03_pilot import FINE_POSITION_TERM, LAB, ORIENTATION_TERM, ROOT, sha256, train_group, write_json, yaml_node
 
 DESIGN = ROOT / "configs/i03-formal-v1.json"
 SUITE = ROOT / "configs/i03-development-v1.json"
@@ -21,7 +21,7 @@ MAX_ITERATIONS = 1500
 INTERMEDIATE_INDEX = 1000
 
 
-def train(seed):
+def train(seed, fine_position_std_m=None):
     design = json.loads(DESIGN.read_text())
     archived = json.loads((ROOT / f"evidence/i03/formal-v1/seed-{seed}.json").read_text())
     reference = ROOT / "evidence/i03" / archived["references"]["A"]
@@ -32,22 +32,35 @@ def train(seed):
 
     baseline_env = yaml.compose((reference / "A/env.yaml").read_text())
     orientation = float(yaml_node(baseline_env, "rewards", ORIENTATION_TERM, "weight").value)
-    config = {
-        **design["training"], "seed": seed, "max_iterations": MAX_ITERATIONS,
-        "orientation_tracking_weight": orientation,
-    }
+    config = {**design["training"], "seed": seed, "orientation_tracking_weight": orientation}
+    if fine_position_std_m is None:
+        mode = "budget"
+        config["max_iterations"] = MAX_ITERATIONS
+        final_label = "extended-1499"
+    else:
+        mode = "precision"
+        original_std = float(yaml_node(baseline_env, "rewards", FINE_POSITION_TERM, "params", "std").value)
+        if not 0 < fine_position_std_m < original_std:
+            raise ValueError(f"The finer position reward needs 0 < std < {original_std:g} m.")
+        config["fine_position_std_m"] = fine_position_std_m
+        final_label = "precision-599"
     parent = ROOT / "evidence/i03"
     parent.mkdir(parents=True, exist_ok=True)
-    run = Path(tempfile.mkdtemp(prefix=f"budget-seed{seed}-1500-", dir=parent))
-    print(f"I03 budget run: {run}", flush=True)
+    run = Path(tempfile.mkdtemp(prefix=f"{mode}-seed{seed}-{config['max_iterations']}-", dir=parent))
+    print(f"I03 {mode} run: {run}", flush=True)
     write_json(run / "training-config.json", config)
     final, final_hash, elapsed = train_group(
         "A", config["action_rate_weights"]["A"], config, run / "A", ROOT / "outputs" / run.name / "A",
     )
-    middle = final.with_name(f"model_{INTERMEDIATE_INDEX}.pt")
-    if not middle.is_file() or middle.stat().st_size == 0:
-        raise RuntimeError(f"Intermediate checkpoint missing: {middle}. Final checkpoint saved at {final}.")
+    checkpoints = [("baseline-599", baseline, baseline_hash)]
+    if fine_position_std_m is None:
+        middle = final.with_name(f"model_{INTERMEDIATE_INDEX}.pt")
+        if not middle.is_file() or middle.stat().st_size == 0:
+            raise RuntimeError(f"Intermediate checkpoint missing: {middle}. Final checkpoint saved at {final}.")
+        checkpoints.append(("extended-1000", middle, sha256(middle)))
+    checkpoints.append((final_label, final, final_hash))
     write_json(run / "budget-study.json", {
+        "mode": mode,
         "seed": seed,
         "baseline_run": reference.name,
         "isaaclab_revision": isaaclab_revision,
@@ -55,11 +68,7 @@ def train(seed):
         "training_wall_time_s": elapsed,
         "checkpoints": [
             {"label": label, "path": str(path.relative_to(ROOT)), "sha256": digest}
-            for label, path, digest in (
-                ("baseline-599", baseline, baseline_hash),
-                ("extended-1000", middle, sha256(middle)),
-                ("extended-1499", final, final_hash),
-            )
+            for label, path, digest in checkpoints
         ],
     })
     return run
@@ -122,17 +131,22 @@ def evaluate(run):
         score["held_at_end"], score["reached"], -score["final_1s_mean_position_error_mm"],
     ))
     report = output / "comparison.json"
-    write_json(report, {"seed": study["seed"], "scores": scores, "development_choice": best["label"]})
-    print(f"I03 budget comparison: {report}", flush=True)
+    mode = study.get("mode", "budget")
+    write_json(report, {"seed": study["seed"], "scores": scores, "development_choice": best["label"], "mode": mode})
+    print(f"I03 {mode} comparison: {report}", flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--seed", type=int, choices=(1000, 1001, 1002), help="Train and evaluate one seed.")
-    mode.add_argument("--evaluate-run", type=Path, help="Re-evaluate a finished budget run.")
+    mode.add_argument("--evaluate-run", type=Path, help="Re-evaluate a finished run.")
+    parser.add_argument("--fine-position-std", type=float, metavar="METRES",
+                        help="With --seed, tighten the fine position reward and use the original 600 iterations.")
     args = parser.parse_args()
-    run = train(args.seed) if args.seed is not None else args.evaluate_run.resolve(strict=True)
+    if args.evaluate_run is not None and args.fine_position_std is not None:
+        parser.error("--fine-position-std is a training option for --seed.")
+    run = train(args.seed, args.fine_position_std) if args.seed is not None else args.evaluate_run.resolve(strict=True)
     evaluate(run)
 
 
