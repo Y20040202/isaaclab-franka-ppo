@@ -1,0 +1,94 @@
+{
+  "design_id": "i03-formal-v1",
+  "holdout_sha256": "de432556d4561dba0259fcaeaa3516d12345e72cae983bf78995c285c723deb9",
+  "seeds": [
+    1000,
+    1001,
+    1002
+  ],
+  "sources": [
+    "seed-1000.json",
+    "seed-1001.json",
+    "seed-1002.json"
+  ],
+  "unique_targets": 30,
+  "training_runs": 6,
+  "evaluation_episodes": 180,
+  "per_seed": [
+    {
+      "seed": 1000,
+      "reached": {
+        "A": 11,
+        "C": 1
+      },
+      "mean_C_minus_A": {
+        "final_1s_mean_position_error_mm": 15.617475982943608,
+        "mean_policy_action_delta_l2": -1.3263260715641154,
+        "joint_velocity_rms_rad_s": -0.18268676765359623,
+        "time_to_reach_s": null
+      }
+    },
+    {
+      "seed": 1001,
+      "reached": {
+        "A": 1,
+        "C": 0
+      },
+      "mean_C_minus_A": {
+        "final_1s_mean_position_error_mm": 44.22808248306127,
+        "mean_policy_action_delta_l2": -2.2472786018197395,
+        "joint_velocity_rms_rad_s": -0.8866456404084662,
+        "time_to_reach_s": null
+      }
+    },
+    {
+      "seed": 1002,
+      "reached": {
+        "A": 0,
+        "C": 1
+      },
+      "mean_C_minus_A": {
+        "final_1s_mean_position_error_mm": -47.97690130069182,
+        "mean_policy_action_delta_l2": -1.7369457552772667,
+        "joint_velocity_rms_rad_s": -0.7428885308536102,
+        "time_to_reach_s": null
+      }
+    }
+  ],
+  "paired_counts": {
+    "complete_window_pairs": 90,
+    "both_reached": 0,
+    "A_only_reached": 12,
+    "C_only_reached": 2,
+    "neither_reached": 76
+  },
+  "groups": {
+    "A": {
+      "reached": 12,
+      "evaluated": 90,
+      "reach_rate": 0.13333333333333333,
+      "seed_means": {
+        "final_1s_mean_position_error_mm": 75.33653725132338,
+        "mean_policy_action_delta_l2": 2.4828894157681414,
+        "joint_velocity_rms_rad_s": 1.69247943203127
+      }
+    },
+    "C": {
+      "reached": 2,
+      "evaluated": 90,
+      "reach_rate": 0.022222222222222223,
+      "seed_means": {
+        "final_1s_mean_position_error_mm": 79.29275630642773,
+        "mean_policy_action_delta_l2": 0.7127059395477676,
+        "joint_velocity_rms_rad_s": 1.0884057857260456
+      }
+    }
+  },
+  "seed_mean_C_minus_A": {
+    "final_1s_mean_position_error_mm": 3.9562190551043526,
+    "mean_policy_action_delta_l2": -1.7701834762203739,
+    "joint_velocity_rms_rad_s": -0.6040736463052242,
+    "time_to_reach_s": null
+  },
+  "aggregation": "Group means and paired differences give equal weight to each training seed. Reach counts pool the fixed targets across seeds and are descriptive."
+}

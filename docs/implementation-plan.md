@@ -1,6 +1,6 @@
 # Franka 机械臂 PPO 训练、鲁棒性评测与跨引擎验证实施手册
 
-适用范围为 Ubuntu x86_64、RTX 4090 与 Franka Reach 仿真。2026 年 12 月 3 日更新。I01 已完成 GPU 训练和轨迹回放。I02 已完成单用例复验、三目标批量试跑和 30 个固定目标的静态逆解检查。I03 已完成单种子 300 与 600 轮对照，600 轮轨迹已复盘，较轻动作惩罚 C 已实测，位置跟踪组 D 和五目标开发批次均已实测，当前进入 A/C 正式配对评测。
+适用范围为 Ubuntu x86_64、RTX 4090 与 Franka Reach 仿真。2026 年 12 月 4 日更新。I01 已完成 GPU 训练和轨迹回放。I02 已完成单用例复验和 30 个固定目标的批量评测。I03 已完成五目标开发评测及 A/C 三种子正式配对。I04 的单用例延迟脚本已通过 CPU 队列测试，等待 GPU 试跑。
 
 ## 交付目标与优先级
 
@@ -214,7 +214,13 @@ python -u scripts/evaluate_i03_pair.py --seed 1000 \
 
 [种子 1000 的正式结果](../evidence/i03/formal-v1/seed-1000.json)已完成 30 对回合。A 到达 11 个目标，C 到达 1 个，双方共同到达 0 个。C 的平均动作变化量下降 50.2%，末秒平均误差增加 15.62 mm。A 有 8 个失败目标进入过 20 mm 范围，C 的 29 个失败目标的最小误差均超过 20 mm。
 
-[种子 1002 的正式结果](../evidence/i03/formal-v1/seed-1002.json)也已完成 30 对回合。A 到达 0 个，C 到达 1 个，双方共同到达 0 个。C 的平均动作变化量下降 94.8%，末秒平均误差由 101.68 mm 降到 53.70 mm。末秒误差差值在两个已收到的种子上方向不同，三种子汇总等待 1001 的服务器记录。
+| 训练种子 | A 到达 | C 到达 | C 的动作变化量降幅 | 末秒平均误差差值 C−A |
+|---|---:|---:|---:|---:|
+| [1000](../evidence/i03/formal-v1/seed-1000.json) | 11/30 | 1/30 | 50.2% | +15.62 mm |
+| [1001](../evidence/i03/formal-v1/seed-1001.json) | 1/30 | 0/30 | 75.6% | +44.23 mm |
+| [1002](../evidence/i03/formal-v1/seed-1002.json) | 0/30 | 1/30 | 94.8% | −47.98 mm |
+
+三种子共 90 对完整回合。A 到达 12/90，C 到达 2/90，双方共同到达 0 次，到达时间的配对差为空。各训练种子等权时，A 到 C 的平均相邻动作 L2 变化量从 2.483 降到 0.713，关节速度 RMS 从 1.692 降到 1.088 rad/s，末秒平均误差从 75.34 mm 升到 79.29 mm。C 在每个种子上都降低了动作变化量，末秒误差差值随种子改变方向。这些结果描述六份权重在同一组 30 个目标上的表现。C 保留作平滑度对照。 [三种子汇总](../evidence/i03/formal-v1/aggregate.json)
 
 在相同配置下补齐剩余种子。续跑使用本次训练完成消息中打印的路径：
 
@@ -233,6 +239,33 @@ python -u scripts/evaluate_i03_pair.py --seed 1000 \
 
 
 ## I04　把鲁棒性和护栏变成可执行测试
+
+### 控制延迟试跑
+
+复用 I03 的 A 组种子 1000 权重。它在 `dev-001` 的历史结果约为 1.67 秒到达，末秒平均误差 11.72 mm，适合检查 0 步条件能否复现。每次评测固定权重、初态、目标和 5 秒评测窗口，只切换控制步延迟。当前控制周期约 33.3 ms，1、2 步分别对应约 33.3、66.7 ms 的仿真时间。
+
+在服务器上激活 `franka232` 后执行。
+
+```bash
+cd "$HOME/embodied_internship/isaaclab-franka-ppo" &&
+git pull --ff-only &&
+(
+  set -e
+  ref=evidence/i03/pilot-20261202T135733Z-aos7hkts/A
+  sha256sum --check "$ref/checkpoint.sha256"
+  checkpoint="$(cat "$ref/checkpoint-path.txt")"
+  mkdir -p evidence/i04
+  out="$(mktemp -d "$PWD/evidence/i04/delay-dev001-XXXXXX")"
+  for delay in 0 1 2; do
+    python -u scripts/evaluate_i02.py --checkpoint "$checkpoint" \
+      --case configs/i02-dev-001.json --delay-steps "$delay" \
+      --output-dir "$out/delay-$delay"
+  done
+  printf 'I04 delay outputs: %s\n' "$out"
+)
+```
+
+`trajectory.csv` 逐步记录 `policy_action_*`（策略当前输出）、`applied_action_*`（环境接收的动作，含包装器裁剪）和 `joint_target_rad_*`（映射后的关节目标）。1 和 2 步条件下，前 1 或 2 条关节目标保持初始位置，随后环境按顺序执行缓存命令。比较各组的 `summary.json` 前先核对轨迹偏移和 0 步条件。该开发目标用于检查接线与日志，正式延迟结论使用冻结目标组。
 
 | 顺序 | 实现与控制变量 | 指标与验收 |
 |---|---|---|

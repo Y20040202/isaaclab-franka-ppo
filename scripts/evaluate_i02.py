@@ -7,6 +7,7 @@ import json
 import math
 import os
 import tempfile
+from collections import deque
 from datetime import datetime, timezone
 from pathlib import Path
 from statistics import fmean
@@ -17,6 +18,20 @@ ARM_JOINTS = [f"panda_joint{i}" for i in range(1, 8)]
 HORIZON_S = 5.0
 POSITION_LIMIT_M = 0.020
 HOLD_STEPS = 10
+DELAY_STEPS = (0, 1, 2)
+
+
+class ActionDelay:
+    """Hold the start command until the history contains a policy action."""
+
+    def __init__(self, steps, hold_action=None):
+        self.pending = deque([hold_action] * steps)
+
+    def submit(self, current):
+        if not self.pending:
+            return current
+        self.pending.append(current.clone())
+        return self.pending.popleft()
 
 
 def summarize(rows, planned_steps, control_dt):
@@ -71,6 +86,7 @@ def recover_result(run_dir, case):
     trace = run_dir / "trajectory.csv"
     rows = []
     saved_target = None
+    delay_steps = 0
     with trace.open(newline="") as stream:
         for step, row in enumerate(csv.DictReader(stream), start=1):
             time_s = float(row["sim_time_s"])
@@ -79,9 +95,11 @@ def recover_result(run_dir, case):
             position = [float(row[f"ee_{key}_base_m"]) for key in "xyz"]
             error = math.dist(position, target[:3])
             logged_error = float(row["position_error_m"])
+            recorded_delay = int(row.get("delay_steps", 0))
             if step == 1:
                 control_dt = time_s
                 saved_target = target
+                delay_steps = recorded_delay
                 if math.dist(target[:3], case["target_pos_base_m"]) > 1e-6:
                     raise ValueError("Recorded target does not match the selected case.")
             if not (
@@ -90,6 +108,8 @@ def recover_result(run_dir, case):
                 and int(row["step"]) == step
                 and math.isclose(time_s, step * control_dt, abs_tol=1e-9)
                 and target == saved_target
+                and recorded_delay == delay_steps
+                and delay_steps in DELAY_STEPS
                 and math.isclose(error, logged_error, abs_tol=1e-9)
             ):
                 raise ValueError(f"Inconsistent trajectory at step {step}.")
@@ -103,6 +123,8 @@ def recover_result(run_dir, case):
 
     return {
         **summarize(rows, planned_steps, control_dt),
+        "delay_steps": delay_steps,
+        "delay_ms": 1000 * delay_steps * control_dt,
         "result_source": "trajectory_recovery",
         "trajectory_file": trace.name,
         "terminated_early_at_step": None,
@@ -119,7 +141,7 @@ def write_summary(run_dir, result):
         temporary.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
         os.link(temporary, path)
     print(json.dumps({key: result[key] for key in (
-        "recorded_steps", "reached", "longest_hold_steps", "time_to_reach_s",
+        "delay_steps", "delay_ms", "recorded_steps", "reached", "longest_hold_steps", "time_to_reach_s",
         "min_position_error_mm", "final_1s_mean_position_error_mm",
     )}, indent=2), flush=True)
     print(f"I02 case completed: {path}", flush=True)
@@ -133,19 +155,19 @@ def reset_case_joints(env, env_ids, arm_positions_rad):
     robot.write_joint_state_to_sim(positions, positions.new_zeros(positions.shape), env_ids=env_ids)
 
 
-def evaluate(case, checkpoint, run_dir, provenance):
+def evaluate(case, checkpoint, run_dir, provenance, delay_steps=0):
     # Initialize Omniverse before importing extensions that need a running app.
     from isaaclab.app import AppLauncher
 
     os.environ.update(ENABLE_CAMERAS="0", LIVESTREAM="0")
     app = AppLauncher(headless=True, experience="isaaclab.python.headless.kit").app
     try:
-        rollout(case, checkpoint, run_dir, provenance)
+        rollout(case, checkpoint, run_dir, provenance, delay_steps)
     finally:
         app.close()
 
 
-def rollout(case, checkpoint, run_dir, provenance):
+def rollout(case, checkpoint, run_dir, provenance, delay_steps):
     import gymnasium as gym
     import torch
     from rsl_rl.runners import OnPolicyRunner
@@ -181,7 +203,8 @@ def rollout(case, checkpoint, run_dir, provenance):
         (hand,), _ = robot.find_bodies("panda_hand")
         arm_ids, _ = robot.find_joints(ARM_JOINTS, preserve_order=True)
         arm_action = sim.action_manager.get_term("arm_action")
-        action_joint_names = arm_action.IO_descriptor.joint_names
+        action_io = arm_action.IO_descriptor
+        action_joint_names = action_io.joint_names
         action_order = [action_joint_names.index(name) for name in ARM_JOINTS]
         dt = sim.step_dt
         planned_steps = math.ceil(HORIZON_S / dt)
@@ -197,6 +220,18 @@ def rollout(case, checkpoint, run_dir, provenance):
             raise RuntimeError(f"Initial joint positions differ from the case: {start_pos}")
         if any(abs(v) > 1e-6 for v in start_vel):
             raise RuntimeError(f"Initial joint velocities differ from zero: {start_vel}")
+        hold_action = None
+        if delay_steps:
+            if sim.action_manager.total_action_dim != len(ARM_JOINTS):
+                raise RuntimeError("The delay setup expects a seven-joint arm command.")
+            joint_ids = [arm_ids[ARM_JOINTS.index(name)] for name in action_joint_names]
+            initial_target = robot.data.joint_pos[:, joint_ids]
+            scale = torch.as_tensor(action_io.scale, dtype=initial_target.dtype, device=sim.device)
+            offset = torch.as_tensor(action_io.offset, dtype=initial_target.dtype, device=sim.device)
+            hold_action = (initial_target - offset) / scale
+            if not torch.isfinite(hold_action).all().item():
+                raise RuntimeError("The action mapping did not produce a finite hold command.")
+        action_delay = ActionDelay(delay_steps, hold_action)
         target = sim.command_manager.get_command("ee_pose").clone()
         if math.dist(target[0, :3].tolist(), case["target_pos_base_m"]) > 1e-6:
             raise RuntimeError(f"Configured and observed target positions differ: {target}")
@@ -208,11 +243,12 @@ def rollout(case, checkpoint, run_dir, provenance):
         print(f"Case {case['case_id']}: start {start_pos}, target {target[0].tolist()}", flush=True)
 
         fields = [
-            "step", "sim_time_s", "position_error_m", "orientation_error_rad",
+            "step", "sim_time_s", "position_error_m", "orientation_error_rad", "delay_steps",
             *(f"{name}_{axis}_base_m" for name in ("ee", "target") for axis in "xyz"),
             *(f"{name}_{axis}_base" for name in ("ee", "target") for axis in "qw qx qy qz".split()),
-            *(f"{name}_{i}" for name in ("joint_pos_rad", "joint_vel_rad_s", "policy_action", "joint_target_rad")
-              for i in range(1, 8)),
+            *(f"{name}_{i}" for name in (
+                "joint_pos_rad", "joint_vel_rad_s", "policy_action", "applied_action", "joint_target_rad",
+            ) for i in range(1, 8)),
         ]
         rows = []
         terminated_step = None
@@ -220,13 +256,16 @@ def rollout(case, checkpoint, run_dir, provenance):
             obs = wrapped.get_observations()
             for step in range(1, planned_steps + 1):
                 actions = policy(obs)
-                obs, _, dones, _ = wrapped.step(actions)
+                obs, _, dones, _ = wrapped.step(action_delay.submit(actions))
                 if dones[0].item():
                     # Isaac Lab auto-resets on done. Exclude that step's reset state.
                     terminated_step = step
                     break
                 if not torch.equal(target, sim.command_manager.get_command("ee_pose")):
                     raise RuntimeError(f"Target changed during evaluation at step {step}.")
+                joint_targets = arm_action.processed_actions[0, action_order].tolist()
+                if step <= delay_steps and math.dist(joint_targets, start_pos) > 1e-6:
+                    raise RuntimeError(f"Hold command did not preserve initial joint targets at step {step}.")
                 position, quaternion = subtract_frame_transforms(
                     robot.data.root_pos_w, robot.data.root_quat_w,
                     robot.data.body_pos_w[:, hand], robot.data.body_quat_w[:, hand],
@@ -234,10 +273,11 @@ def rollout(case, checkpoint, run_dir, provenance):
                 ee_pos, goal_pos = position[0].tolist(), target[0, :3].tolist()
                 values = [
                     step, step * dt, math.dist(ee_pos, goal_pos),
-                    quat_error_magnitude(quaternion, target[:, 3:7]).item(),
+                    quat_error_magnitude(quaternion, target[:, 3:7]).item(), delay_steps,
                     *ee_pos, *goal_pos, *quaternion[0].tolist(), *target[0, 3:7].tolist(),
                     *robot.data.joint_pos[0, arm_ids].tolist(), *robot.data.joint_vel[0, arm_ids].tolist(),
-                    *actions[0, action_order].tolist(), *arm_action.processed_actions[0, action_order].tolist(),
+                    *actions[0, action_order].tolist(), *arm_action.raw_actions[0, action_order].tolist(),
+                    *joint_targets,
                 ]
                 if not all(map(math.isfinite, values)):
                     raise RuntimeError(f"Non-finite state or command at step {step}.")
@@ -251,6 +291,8 @@ def rollout(case, checkpoint, run_dir, provenance):
             **provenance,
             **summarize(rows, planned_steps, dt),
             **summarize_motion(rows),
+            "delay_steps": delay_steps,
+            "delay_ms": 1000 * delay_steps * dt,
             "terminated_early_at_step": terminated_step,
             "initial_joint_pos_rad": start_pos,
             "initial_joint_vel_rad_s": start_vel,
@@ -265,10 +307,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--case", type=Path, default=ROOT / "configs/i02-dev-001.json")
+    parser.add_argument("--delay-steps", type=int, choices=DELAY_STEPS,
+                        help="Delay arm commands by this many control steps (default: 0).")
     outputs = parser.add_mutually_exclusive_group()
     outputs.add_argument("--recover-run", type=Path, help="Rebuild a missing summary from a complete trajectory.")
     outputs.add_argument("--output-dir", type=Path, help="Write a new evaluation to this directory.")
     args = parser.parse_args()
+    if args.recover_run is not None and args.delay_steps is not None:
+        parser.error("--recover-run reads the delay from the trajectory.")
     checkpoint = args.checkpoint.resolve(strict=True)
     with checkpoint.open("rb") as stream:
         checksum = hashlib.file_digest(stream, "sha256").hexdigest()
@@ -298,7 +344,7 @@ def main():
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         run = Path(tempfile.mkdtemp(prefix=f"fixed-{stamp}-", dir=evidence))
     print(f"I02 run: {run}", flush=True)
-    evaluate(case, checkpoint, run, provenance)
+    evaluate(case, checkpoint, run, provenance, args.delay_steps or 0)
 
 
 if __name__ == "__main__":

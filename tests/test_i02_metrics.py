@@ -1,6 +1,32 @@
 import unittest
 
-from scripts.evaluate_i02 import summarize
+from scripts.evaluate_i02 import ActionDelay, summarize
+
+
+class CommandSample(list):
+    def clone(self):
+        return CommandSample(self)
+
+
+class ActionDelayTests(unittest.TestCase):
+    def test_queued_action_is_applied_at_the_expected_step(self):
+        hold = CommandSample([-1])
+        issued = [CommandSample([step]) for step in range(3)]
+        for steps in (0, 1, 2):
+            with self.subTest(steps=steps):
+                delay = ActionDelay(steps, hold)
+                received = [delay.submit(command) for command in issued]
+                self.assertEqual(received, ([hold] * steps + issued)[:len(issued)])
+
+    def test_queued_action_is_a_snapshot_and_history_is_per_rollout(self):
+        first_case = ActionDelay(1, CommandSample([-1]))
+        first = CommandSample([1])
+        first_case.submit(first)
+        first[0] = 99
+        self.assertEqual(first_case.submit(CommandSample([2])), [1])
+
+        second_case = ActionDelay(1, CommandSample([-2]))
+        self.assertEqual(second_case.submit(CommandSample([3])), [-2])
 
 
 class PositionReachTests(unittest.TestCase):
