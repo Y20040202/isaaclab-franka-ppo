@@ -1,0 +1,113 @@
+{
+  "source": "Reported server training and five-case development-suite output",
+  "suite": "franka-reach-development-v1",
+  "seed": 1001,
+  "max_iterations": 600,
+  "num_envs": 256,
+  "num_steps_per_env": 24,
+  "training_env_steps_per_group": 3686400,
+  "action_rate_weight": 0.0,
+  "position_tracking_weight": -0.2,
+  "position_limit_mm": 20,
+  "hold_steps_required": 10,
+  "precision_note": "Per-case position and orientation errors are transcribed as printed. Mean orientation errors are computed from those per-case values.",
+  "groups": {
+    "A": {
+      "orientation_tracking_weight": -0.1,
+      "development_evidence": "evidence/i03/budget-seed1001-QxE7nA/model-599",
+      "full_windows": 5,
+      "reached": 0,
+      "final_1s_mean_position_error_mm": 103.03392218550819,
+      "final_1s_mean_orientation_error_deg": 11.85,
+      "mean_policy_action_delta_l2": 2.9844672484979795,
+      "joint_velocity_rms_rad_s": 2.0414991741540733
+    },
+    "E": {
+      "orientation_tracking_weight": -0.03,
+      "development_evidence": "evidence/i03/pilot-20261204T080521Z-jaz9e8gu/E/development",
+      "full_windows": 5,
+      "reached": 3,
+      "final_1s_mean_position_error_mm": 36.92079224242209,
+      "final_1s_mean_orientation_error_deg": 45.476,
+      "mean_policy_action_delta_l2": 1.5460485968059714,
+      "joint_velocity_rms_rad_s": 1.368335469095362
+    }
+  },
+  "cases": [
+    {
+      "case_id": "dev-001",
+      "A": {
+        "reached": false,
+        "longest_hold_steps": 9,
+        "final_1s_mean_position_error_mm": 104.78,
+        "final_1s_mean_orientation_error_deg": 10.83
+      },
+      "E": {
+        "reached": true,
+        "longest_hold_steps": 122,
+        "final_1s_mean_position_error_mm": 15.46,
+        "final_1s_mean_orientation_error_deg": 49.98
+      }
+    },
+    {
+      "case_id": "dev-002",
+      "A": {
+        "reached": false,
+        "longest_hold_steps": 0,
+        "final_1s_mean_position_error_mm": 93.23,
+        "final_1s_mean_orientation_error_deg": 14.36
+      },
+      "E": {
+        "reached": false,
+        "longest_hold_steps": 6,
+        "final_1s_mean_position_error_mm": 80.36,
+        "final_1s_mean_orientation_error_deg": 37.78
+      }
+    },
+    {
+      "case_id": "dev-003",
+      "A": {
+        "reached": false,
+        "longest_hold_steps": 8,
+        "final_1s_mean_position_error_mm": 96.15,
+        "final_1s_mean_orientation_error_deg": 9.34
+      },
+      "E": {
+        "reached": true,
+        "longest_hold_steps": 12,
+        "final_1s_mean_position_error_mm": 30.21,
+        "final_1s_mean_orientation_error_deg": 41.64
+      }
+    },
+    {
+      "case_id": "dev-004",
+      "A": {
+        "reached": false,
+        "longest_hold_steps": 0,
+        "final_1s_mean_position_error_mm": 106.94,
+        "final_1s_mean_orientation_error_deg": 13.25
+      },
+      "E": {
+        "reached": true,
+        "longest_hold_steps": 10,
+        "final_1s_mean_position_error_mm": 37.2,
+        "final_1s_mean_orientation_error_deg": 46.69
+      }
+    },
+    {
+      "case_id": "dev-005",
+      "A": {
+        "reached": false,
+        "longest_hold_steps": 0,
+        "final_1s_mean_position_error_mm": 114.07,
+        "final_1s_mean_orientation_error_deg": 11.47
+      },
+      "E": {
+        "reached": false,
+        "longest_hold_steps": 1,
+        "final_1s_mean_position_error_mm": 21.36,
+        "final_1s_mean_orientation_error_deg": 51.29
+      }
+    }
+  ]
+}

@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [ "$#" -gt 1 ]; then
+  printf 'Usage: bash %s [orientation_weight]\n' "$0" >&2
+  exit 2
+fi
+weight="${1:--0.03}"
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 ref=evidence/i03/pilot-20261204T063714Z-tzoto_zv
 baseline=evidence/i03/budget-seed1001-QxE7nA/model-599
@@ -10,12 +15,13 @@ if [ ! -s "$baseline/summary.json" ]; then
   exit 1
 fi
 sha256sum --check "$ref/A/checkpoint.sha256"
+printf 'I03 orientation probe weight: %s\n' "$weight"
 
 log="$(mktemp -t franka-i03-orientation-XXXXXX)"
 trap 'rm -f "$log"' EXIT
 python -u scripts/run_i03_pilot.py \
   --reference-run "$ref" \
-  --orientation-tracking-weight -0.03 | tee "$log"
+  --orientation-tracking-weight "$weight" | tee "$log"
 summary="$(sed -n 's/^I03 pilot completed: //p' "$log")"
 test -s "$summary"
 trial="${summary%/summary.json}/E"
