@@ -1,0 +1,85 @@
+{
+  "source": "Reported server comparison and per-case evaluation logs",
+  "comparison_file": "evidence/i03/parallel-seed1000-600-hq4rtd4i/development-nai8cctp/comparison.json",
+  "suite": "franka-reach-development-v1",
+  "seed": 1000,
+  "cases_per_group": 5,
+  "complete_pairs": 5,
+  "training": {
+    "max_iterations": 600,
+    "num_steps_per_env": 24,
+    "orientation_tracking_weight": -0.1,
+    "position_tracking_weight": -0.2,
+    "action_rate_weight": 0.0,
+    "joint_vel_weight": -0.0001
+  },
+  "groups": {
+    "baseline": {
+      "label": "baseline-599",
+      "num_envs": 256,
+      "training_env_steps": 3686400,
+      "reference_run": "pilot-20261202T135733Z-aos7hkts",
+      "evaluation_evidence": "evidence/i03/parallel-seed1000-600-hq4rtd4i/development-nai8cctp/baseline-599",
+      "reached": 2,
+      "held_at_end": 1,
+      "held_at_end_cases": [
+        "dev-001"
+      ],
+      "final_1s_mean_position_error_mm": 23.281577987892014,
+      "final_1s_mean_orientation_error_deg": 7.52102084443074,
+      "mean_policy_action_delta_l2": 2.4817807163363463,
+      "joint_velocity_rms_rad_s": 1.5744832537095372
+    },
+    "parallel": {
+      "label": "parallel-2048-599",
+      "num_envs": 2048,
+      "training_env_steps": 29491200,
+      "training_time_s": 279.74,
+      "evaluation_evidence": "evidence/i03/parallel-seed1000-600-hq4rtd4i/development-nai8cctp/parallel-2048-599",
+      "reached": 1,
+      "held_at_end": 0,
+      "held_at_end_cases": [],
+      "final_1s_mean_position_error_mm": 31.521226405993293,
+      "final_1s_mean_orientation_error_deg": 7.5686617881290275,
+      "mean_policy_action_delta_l2": 1.6305913343171032,
+      "joint_velocity_rms_rad_s": 1.4130567638480966
+    }
+  },
+  "cases": [
+    {
+      "case_id": "dev-001",
+      "baseline_min_position_error_mm": 6.076160193478726,
+      "parallel_min_position_error_mm": 16.45569686417409,
+      "baseline_reached": true,
+      "parallel_reached": false
+    },
+    {
+      "case_id": "dev-002",
+      "baseline_min_position_error_mm": 12.475941117661202,
+      "parallel_min_position_error_mm": 35.98955572129921,
+      "baseline_reached": false,
+      "parallel_reached": false
+    },
+    {
+      "case_id": "dev-003",
+      "baseline_min_position_error_mm": 21.08923542139201,
+      "parallel_min_position_error_mm": 18.389701705095874,
+      "baseline_reached": false,
+      "parallel_reached": false
+    },
+    {
+      "case_id": "dev-004",
+      "baseline_min_position_error_mm": 15.425982407497232,
+      "parallel_min_position_error_mm": 17.292824701480672,
+      "baseline_reached": false,
+      "parallel_reached": false
+    },
+    {
+      "case_id": "dev-005",
+      "baseline_min_position_error_mm": 2.8177434033150752,
+      "parallel_min_position_error_mm": 11.074937733626792,
+      "baseline_reached": true,
+      "parallel_reached": true
+    }
+  ]
+}
