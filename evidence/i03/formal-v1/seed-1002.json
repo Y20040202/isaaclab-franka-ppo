@@ -1,0 +1,45 @@
+{
+  "run": "formal-1002-20261204T070958Z-v4b7qlmr",
+  "source": "Reported server pair summary",
+  "design_id": "i03-formal-v1",
+  "seed": 1002,
+  "holdout_sha256": "de432556d4561dba0259fcaeaa3516d12345e72cae983bf78995c285c723deb9",
+  "references": {
+    "A": "pilot-20261204T070056Z-rdaykr10",
+    "C": "pilot-20261204T070056Z-rdaykr10"
+  },
+  "groups": {
+    "A": {
+      "checkpoint_sha256": "411bcd86570e34f61f8550dc45c27edc407b406389c40f02737b368b7ec904ec",
+      "evaluated": 30,
+      "full_windows": 30,
+      "reached": 0,
+      "full_window_means": {
+        "final_1s_mean_position_error_mm": 101.68012497751913,
+        "mean_policy_action_delta_l2": 1.8322130105006003,
+        "joint_velocity_rms_rad_s": 1.4341064343559666
+      }
+    },
+    "C": {
+      "checkpoint_sha256": "271d5cb29fc9d0b534336c31e1450eba758b910da4024660fee628bad3d6afcf",
+      "evaluated": 30,
+      "full_windows": 30,
+      "reached": 1,
+      "full_window_means": {
+        "final_1s_mean_position_error_mm": 53.70322367682731,
+        "mean_policy_action_delta_l2": 0.09526725522333351,
+        "joint_velocity_rms_rad_s": 0.6912179035023563
+      }
+    }
+  },
+  "complete_window_pairs": 30,
+  "both_reached": 0,
+  "A_only_reached": 0,
+  "C_only_reached": 1,
+  "mean_C_minus_A": {
+    "final_1s_mean_position_error_mm": -47.97690130069182,
+    "mean_policy_action_delta_l2": -1.7369457552772667,
+    "joint_velocity_rms_rad_s": -0.7428885308536102,
+    "time_to_reach_s": null
+  }
+}
