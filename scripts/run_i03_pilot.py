@@ -91,7 +91,7 @@ def check_training_config(evidence, config, weight):
         raise RuntimeError(f"Resolved training config differs from the pilot design. See {evidence}")
 
 
-def run_group(group, weight, config, case, evidence, work):
+def train_group(group, weight, config, evidence, work):
     evidence.mkdir()
     work.mkdir(parents=True)
     run_name = f"i03_{group}"
@@ -126,7 +126,11 @@ def run_group(group, weight, config, case, evidence, work):
     checksum = sha256(checkpoint)
     (evidence / "checkpoint-path.txt").write_text(str(checkpoint.relative_to(ROOT)) + "\n")
     (evidence / "checkpoint.sha256").write_text(f"{checksum}  {checkpoint.relative_to(ROOT)}\n")
+    return checkpoint, checksum, elapsed
 
+
+def run_group(group, weight, config, case, evidence, work):
+    checkpoint, checksum, elapsed = train_group(group, weight, config, evidence, work)
     print(f"I03 {group}: evaluating dev-001 with the final checkpoint", flush=True)
     evaluation = evidence / "evaluation"
     run_logged([
