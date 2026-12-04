@@ -1,0 +1,415 @@
+{
+  "source": "Reported server benchmark comparisons",
+  "comparison_file": "evidence/i03/parallel-2048-benchmark-tnjiprii/comparison.json",
+  "suite_sha256": "de432556d4561dba0259fcaeaa3516d12345e72cae983bf78995c285c723deb9",
+  "seeds": [
+    1000,
+    1001,
+    1002
+  ],
+  "environments": {
+    "baseline": 256,
+    "parallel": 2048
+  },
+  "max_iterations": 600,
+  "complete_pairs": 90,
+  "groups": {
+    "baseline": {
+      "evaluated": 90,
+      "reached": 12,
+      "held_at_end": 6,
+      "final_1s_mean_position_error_mm": 75.33653725132338,
+      "final_1s_mean_orientation_error_deg": 12.897624393164634,
+      "mean_policy_action_delta_l2": 2.4828894157681414
+    },
+    "parallel": {
+      "evaluated": 90,
+      "reached": 51,
+      "held_at_end": 44,
+      "final_1s_mean_position_error_mm": 26.263193079962207,
+      "final_1s_mean_orientation_error_deg": 9.294858280961334,
+      "mean_policy_action_delta_l2": 1.6534578842461995
+    }
+  },
+  "reached_changes": {
+    "retained": 2,
+    "new": 49,
+    "lost": 10
+  },
+  "held_at_end_changes": {
+    "retained": 1,
+    "new": 43,
+    "lost": 5
+  },
+  "results": [
+    {
+      "seed": 1000,
+      "source_summary": "evidence/i03/parallel-2048-benchmark-tnjiprii/seed-1000/comparison.json",
+      "checkpoint_sha256": {
+        "baseline": "69f0bbc6fa0d03084b140aaea953c3d152624245cff3d9f9a5dbd919cd457ecd",
+        "parallel": "5b886dd25a3c4159b82e3c772be7d1c8260fa6413468551446c16a6ecb1a2b4a"
+      },
+      "groups": {
+        "baseline": {
+          "evaluated": 30,
+          "reached": 11,
+          "held_at_end": 6,
+          "reached_cases": [
+            "hold-007",
+            "hold-010",
+            "hold-012",
+            "hold-013",
+            "hold-014",
+            "hold-016",
+            "hold-017",
+            "hold-018",
+            "hold-021",
+            "hold-022",
+            "hold-024"
+          ],
+          "held_at_end_cases": [
+            "hold-007",
+            "hold-010",
+            "hold-012",
+            "hold-016",
+            "hold-017",
+            "hold-018"
+          ],
+          "final_1s_mean_position_error_mm": 30.906365873366486,
+          "final_1s_mean_orientation_error_deg": 7.580983556824914,
+          "mean_policy_action_delta_l2": 2.6424462930156887,
+          "joint_velocity_rms_rad_s": 1.6115684571046875
+        },
+        "parallel": {
+          "evaluated": 30,
+          "reached": 10,
+          "held_at_end": 5,
+          "reached_cases": [
+            "hold-018",
+            "hold-019",
+            "hold-023",
+            "hold-024",
+            "hold-025",
+            "hold-026",
+            "hold-027",
+            "hold-028",
+            "hold-029",
+            "hold-030"
+          ],
+          "held_at_end_cases": [
+            "hold-018",
+            "hold-024",
+            "hold-025",
+            "hold-029",
+            "hold-030"
+          ],
+          "final_1s_mean_position_error_mm": 31.496875747263584,
+          "final_1s_mean_orientation_error_deg": 7.769806927439682,
+          "mean_policy_action_delta_l2": 1.7377405029385142,
+          "joint_velocity_rms_rad_s": 1.4539222670917011
+        }
+      },
+      "reached_changes": {
+        "retained": [
+          "hold-018",
+          "hold-024"
+        ],
+        "new": [
+          "hold-019",
+          "hold-023",
+          "hold-025",
+          "hold-026",
+          "hold-027",
+          "hold-028",
+          "hold-029",
+          "hold-030"
+        ],
+        "lost": [
+          "hold-007",
+          "hold-010",
+          "hold-012",
+          "hold-013",
+          "hold-014",
+          "hold-016",
+          "hold-017",
+          "hold-021",
+          "hold-022"
+        ]
+      },
+      "held_at_end_changes": {
+        "retained": [
+          "hold-018"
+        ],
+        "new": [
+          "hold-024",
+          "hold-025",
+          "hold-029",
+          "hold-030"
+        ],
+        "lost": [
+          "hold-007",
+          "hold-010",
+          "hold-012",
+          "hold-016",
+          "hold-017"
+        ]
+      }
+    },
+    {
+      "seed": 1001,
+      "source_summary": "evidence/i03/parallel-2048-benchmark-tnjiprii/seed-1001/comparison.json",
+      "checkpoint_sha256": {
+        "baseline": "3d9389c2b8ee0999819d1fc4923d988d0fe72d80853001bf45b45a92aec6e7b4",
+        "parallel": "ed9655888e9157918d34b113b15504cf32623f3b4af2385265f21f8d41622ba6"
+      },
+      "groups": {
+        "baseline": {
+          "evaluated": 30,
+          "reached": 1,
+          "held_at_end": 0,
+          "reached_cases": [
+            "hold-011"
+          ],
+          "held_at_end_cases": [],
+          "final_1s_mean_position_error_mm": 93.42312090308451,
+          "final_1s_mean_orientation_error_deg": 12.659344838171927,
+          "mean_policy_action_delta_l2": 2.9740089437881356,
+          "joint_velocity_rms_rad_s": 2.0317634046331556
+        },
+        "parallel": {
+          "evaluated": 30,
+          "reached": 11,
+          "held_at_end": 11,
+          "reached_cases": [
+            "hold-017",
+            "hold-020",
+            "hold-021",
+            "hold-022",
+            "hold-023",
+            "hold-024",
+            "hold-026",
+            "hold-027",
+            "hold-028",
+            "hold-029",
+            "hold-030"
+          ],
+          "held_at_end_cases": [
+            "hold-017",
+            "hold-020",
+            "hold-021",
+            "hold-022",
+            "hold-023",
+            "hold-024",
+            "hold-026",
+            "hold-027",
+            "hold-028",
+            "hold-029",
+            "hold-030"
+          ],
+          "final_1s_mean_position_error_mm": 36.12526484299403,
+          "final_1s_mean_orientation_error_deg": 12.659965313900472,
+          "mean_policy_action_delta_l2": 1.6007739729732782,
+          "joint_velocity_rms_rad_s": 1.472555232495679
+        }
+      },
+      "reached_changes": {
+        "retained": [],
+        "new": [
+          "hold-017",
+          "hold-020",
+          "hold-021",
+          "hold-022",
+          "hold-023",
+          "hold-024",
+          "hold-026",
+          "hold-027",
+          "hold-028",
+          "hold-029",
+          "hold-030"
+        ],
+        "lost": [
+          "hold-011"
+        ]
+      },
+      "held_at_end_changes": {
+        "retained": [],
+        "new": [
+          "hold-017",
+          "hold-020",
+          "hold-021",
+          "hold-022",
+          "hold-023",
+          "hold-024",
+          "hold-026",
+          "hold-027",
+          "hold-028",
+          "hold-029",
+          "hold-030"
+        ],
+        "lost": []
+      }
+    },
+    {
+      "seed": 1002,
+      "source_summary": "evidence/i03/parallel-2048-benchmark-tnjiprii/seed-1002/comparison.json",
+      "checkpoint_sha256": {
+        "baseline": "411bcd86570e34f61f8550dc45c27edc407b406389c40f02737b368b7ec904ec",
+        "parallel": "2bd6daae226c037843d8309da7f9310ae51fd8aa5a769e6f4fd12db451e83a98"
+      },
+      "groups": {
+        "baseline": {
+          "evaluated": 30,
+          "reached": 0,
+          "held_at_end": 0,
+          "reached_cases": [],
+          "held_at_end_cases": [],
+          "final_1s_mean_position_error_mm": 101.68012497751913,
+          "final_1s_mean_orientation_error_deg": 18.45254478449706,
+          "mean_policy_action_delta_l2": 1.8322130105006003,
+          "joint_velocity_rms_rad_s": 1.4341064343559666
+        },
+        "parallel": {
+          "evaluated": 30,
+          "reached": 30,
+          "held_at_end": 28,
+          "reached_cases": [
+            "hold-001",
+            "hold-002",
+            "hold-003",
+            "hold-004",
+            "hold-005",
+            "hold-006",
+            "hold-007",
+            "hold-008",
+            "hold-009",
+            "hold-010",
+            "hold-011",
+            "hold-012",
+            "hold-013",
+            "hold-014",
+            "hold-015",
+            "hold-016",
+            "hold-017",
+            "hold-018",
+            "hold-019",
+            "hold-020",
+            "hold-021",
+            "hold-022",
+            "hold-023",
+            "hold-024",
+            "hold-025",
+            "hold-026",
+            "hold-027",
+            "hold-028",
+            "hold-029",
+            "hold-030"
+          ],
+          "held_at_end_cases": [
+            "hold-001",
+            "hold-002",
+            "hold-003",
+            "hold-004",
+            "hold-005",
+            "hold-006",
+            "hold-007",
+            "hold-008",
+            "hold-009",
+            "hold-010",
+            "hold-011",
+            "hold-012",
+            "hold-013",
+            "hold-014",
+            "hold-015",
+            "hold-016",
+            "hold-017",
+            "hold-018",
+            "hold-019",
+            "hold-020",
+            "hold-021",
+            "hold-022",
+            "hold-023",
+            "hold-025",
+            "hold-026",
+            "hold-027",
+            "hold-028",
+            "hold-029"
+          ],
+          "final_1s_mean_position_error_mm": 11.167438649629002,
+          "final_1s_mean_orientation_error_deg": 7.45480260154385,
+          "mean_policy_action_delta_l2": 1.6218591768268067,
+          "joint_velocity_rms_rad_s": 1.389263459304878
+        }
+      },
+      "reached_changes": {
+        "retained": [],
+        "new": [
+          "hold-001",
+          "hold-002",
+          "hold-003",
+          "hold-004",
+          "hold-005",
+          "hold-006",
+          "hold-007",
+          "hold-008",
+          "hold-009",
+          "hold-010",
+          "hold-011",
+          "hold-012",
+          "hold-013",
+          "hold-014",
+          "hold-015",
+          "hold-016",
+          "hold-017",
+          "hold-018",
+          "hold-019",
+          "hold-020",
+          "hold-021",
+          "hold-022",
+          "hold-023",
+          "hold-024",
+          "hold-025",
+          "hold-026",
+          "hold-027",
+          "hold-028",
+          "hold-029",
+          "hold-030"
+        ],
+        "lost": []
+      },
+      "held_at_end_changes": {
+        "retained": [],
+        "new": [
+          "hold-001",
+          "hold-002",
+          "hold-003",
+          "hold-004",
+          "hold-005",
+          "hold-006",
+          "hold-007",
+          "hold-008",
+          "hold-009",
+          "hold-010",
+          "hold-011",
+          "hold-012",
+          "hold-013",
+          "hold-014",
+          "hold-015",
+          "hold-016",
+          "hold-017",
+          "hold-018",
+          "hold-019",
+          "hold-020",
+          "hold-021",
+          "hold-022",
+          "hold-023",
+          "hold-025",
+          "hold-026",
+          "hold-027",
+          "hold-028",
+          "hold-029"
+        ],
+        "lost": []
+      }
+    }
+  ]
+}
