@@ -334,6 +334,13 @@ python -u scripts/evaluate_i03_parallel.py
 python -u scripts/run_i03_parallel_precision.py --seed 1001
 ```
 
+种子 1001 已完成同预算对照。精细位置奖励的 `std` 改为 0.03 m 后，30 个回归目标的到达数由 11 增至 30，末段保持由 11 增至 27，末秒位置误差由 36.13 mm 降至 11.76 mm。X 为 0.42–0.46 m 的 12 个目标从 0 个到达增至 12 个到达，其中 10 个保持至末段。关节动作变化量均值由 1.60 升至 1.91。`hold-006`、`hold-012` 和 `hold-027` 通过到达判定后未保持至末段。下一轮用相同参数复验 1000 和 1002，分别关注弱种子的改善以及原先表现较好的目标能否保留。 [1001 逐目标对照](../evidence/i03/parallel-precision-seed1001.json)
+
+```bash
+python -u scripts/run_i03_parallel_precision.py --seed 1000 &&
+python -u scripts/run_i03_parallel_precision.py --seed 1002
+```
+
 训练完成后保存 `precision-study.json`。评测中断时用 `--evaluate-run <本轮目录>` 加载同一权重继续评测。I04 在标称准确率优化之后启动。
 
 ## I04　把鲁棒性和护栏变成可执行测试
