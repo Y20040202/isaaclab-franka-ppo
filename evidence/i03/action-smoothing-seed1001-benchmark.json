@@ -1,0 +1,264 @@
+{
+  "source": "Reported 30-goal server-side I03 action-smoothing comparison",
+  "comparison_file": "evidence/i03/action-smoothing-benchmark-144647t5/comparison.json",
+  "seed": 1001,
+  "checkpoint_sha256": "3963c18680647aeb5d02e848e547e01d1720f64373e5ed8c6993db1aea868d45",
+  "suite_sha256": "de432556d4561dba0259fcaeaa3516d12345e72cae983bf78995c285c723deb9",
+  "action_smoothing_alpha": {
+    "control": 1.0,
+    "smoothed": 0.5
+  },
+  "groups": {
+    "control": {
+      "reached": 14,
+      "evaluated": 30,
+      "held_at_end": 12,
+      "reached_cases": [
+        "hold-009",
+        "hold-011",
+        "hold-015",
+        "hold-016",
+        "hold-017",
+        "hold-018",
+        "hold-021",
+        "hold-022",
+        "hold-023",
+        "hold-024",
+        "hold-025",
+        "hold-028",
+        "hold-029",
+        "hold-030"
+      ],
+      "held_at_end_cases": [
+        "hold-015",
+        "hold-016",
+        "hold-017",
+        "hold-018",
+        "hold-021",
+        "hold-022",
+        "hold-023",
+        "hold-024",
+        "hold-025",
+        "hold-028",
+        "hold-029",
+        "hold-030"
+      ],
+      "final_1s_mean_position_error_mm": 25.57141668264679,
+      "mean_policy_action_delta_l2": 1.4425095867247497,
+      "joint_velocity_rms_rad_s": 1.3293316368085624
+    },
+    "smoothed": {
+      "reached": 15,
+      "evaluated": 30,
+      "held_at_end": 15,
+      "reached_cases": [
+        "hold-009",
+        "hold-011",
+        "hold-015",
+        "hold-016",
+        "hold-017",
+        "hold-018",
+        "hold-021",
+        "hold-022",
+        "hold-023",
+        "hold-024",
+        "hold-025",
+        "hold-027",
+        "hold-028",
+        "hold-029",
+        "hold-030"
+      ],
+      "held_at_end_cases": [
+        "hold-009",
+        "hold-011",
+        "hold-015",
+        "hold-016",
+        "hold-017",
+        "hold-018",
+        "hold-021",
+        "hold-022",
+        "hold-023",
+        "hold-024",
+        "hold-025",
+        "hold-027",
+        "hold-028",
+        "hold-029",
+        "hold-030"
+      ],
+      "final_1s_mean_position_error_mm": 26.36748988279526,
+      "mean_policy_action_delta_l2": 0.09881399375730936,
+      "joint_velocity_rms_rad_s": 0.6430372548917818
+    }
+  },
+  "region_count_order": [
+    "control",
+    "smoothed"
+  ],
+  "regions": {
+    "all": {
+      "evaluated": 30,
+      "reached": [
+        14,
+        15
+      ],
+      "reached_changes": {
+        "retained": [
+          "hold-009",
+          "hold-011",
+          "hold-015",
+          "hold-016",
+          "hold-017",
+          "hold-018",
+          "hold-021",
+          "hold-022",
+          "hold-023",
+          "hold-024",
+          "hold-025",
+          "hold-028",
+          "hold-029",
+          "hold-030"
+        ],
+        "new": [
+          "hold-027"
+        ],
+        "lost": []
+      },
+      "held_at_end": [
+        12,
+        15
+      ],
+      "held_at_end_changes": {
+        "retained": [
+          "hold-015",
+          "hold-016",
+          "hold-017",
+          "hold-018",
+          "hold-021",
+          "hold-022",
+          "hold-023",
+          "hold-024",
+          "hold-025",
+          "hold-028",
+          "hold-029",
+          "hold-030"
+        ],
+        "new": [
+          "hold-009",
+          "hold-011",
+          "hold-027"
+        ],
+        "lost": []
+      }
+    },
+    "low_x": {
+      "evaluated": 12,
+      "reached": [
+        2,
+        2
+      ],
+      "reached_changes": {
+        "retained": [
+          "hold-009",
+          "hold-011"
+        ],
+        "new": [],
+        "lost": []
+      },
+      "held_at_end": [
+        0,
+        2
+      ],
+      "held_at_end_changes": {
+        "retained": [],
+        "new": [
+          "hold-009",
+          "hold-011"
+        ],
+        "lost": []
+      }
+    },
+    "other_x": {
+      "evaluated": 18,
+      "reached": [
+        12,
+        13
+      ],
+      "reached_changes": {
+        "retained": [
+          "hold-015",
+          "hold-016",
+          "hold-017",
+          "hold-018",
+          "hold-021",
+          "hold-022",
+          "hold-023",
+          "hold-024",
+          "hold-025",
+          "hold-028",
+          "hold-029",
+          "hold-030"
+        ],
+        "new": [
+          "hold-027"
+        ],
+        "lost": []
+      },
+      "held_at_end": [
+        12,
+        13
+      ],
+      "held_at_end_changes": {
+        "retained": [
+          "hold-015",
+          "hold-016",
+          "hold-017",
+          "hold-018",
+          "hold-021",
+          "hold-022",
+          "hold-023",
+          "hold-024",
+          "hold-025",
+          "hold-028",
+          "hold-029",
+          "hold-030"
+        ],
+        "new": [
+          "hold-027"
+        ],
+        "lost": []
+      }
+    }
+  },
+  "smoothed_min_position_error_mm": {
+    "hold-001": 18.138310561562644,
+    "hold-002": 29.71273132847573,
+    "hold-003": 23.646018546432327,
+    "hold-004": 10.566031475348401,
+    "hold-005": 22.399571971486985,
+    "hold-006": 19.738465863712946,
+    "hold-007": 7.64197977071999,
+    "hold-008": 34.41560483446414,
+    "hold-009": 17.99574018984437,
+    "hold-010": 20.36650776489714,
+    "hold-011": 16.04954882330301,
+    "hold-012": 19.171264627165414,
+    "hold-013": 22.93394069421422,
+    "hold-014": 41.069706935758504,
+    "hold-015": 14.318389551887257,
+    "hold-016": 10.866014834657632,
+    "hold-017": 10.350649418067778,
+    "hold-018": 8.517243203113336,
+    "hold-019": 29.762064392635835,
+    "hold-020": 36.52799892098969,
+    "hold-021": 14.04995577134236,
+    "hold-022": 10.600426234709767,
+    "hold-023": 7.192010073755009,
+    "hold-024": 4.589285177593614,
+    "hold-025": 15.28987580293276,
+    "hold-026": 25.01825726725668,
+    "hold-027": 17.9896332044541,
+    "hold-028": 13.41760449292052,
+    "hold-029": 9.166505286983597,
+    "hold-030": 6.364848924769016
+  }
+}

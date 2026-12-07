@@ -405,6 +405,16 @@ python -u scripts/evaluate_i03_action_smoothing.py \
 
 在新目录 `comparison.json` 中查看 `regions.low_x`、`regions.other_x` 及新增末段保持和丢失用例，两组用 `[control, smoothed]` 的顺序记录。原控制组近段保持 0/12，其余目标保持 12/18。进一步对照两组末秒位置、姿态和执行动作变化量。全套回归结果决定是否使用新目标和额外训练种子验证。
 
+[30 目标实测](../evidence/i03/action-smoothing-seed1001-benchmark.json)中，到达从 14/30 增至 15/30，末段保持从 12/30 增至 15/30，新增保持为 `hold-009`、`hold-011`、`hold-027`，原有的 12 个末段保持全部保留。整体关节速度 RMS 从 1.329 降至 0.643 rad/s，末秒平均位置误差从 25.57 mm 变为 26.37 mm。下一项固定 `alpha=0.5` 和种子 1001 的低 X 权重，在此前未用于本项目评测的[24 个目标位置](../configs/i03-smoothing-independent-v1.json)上复验。近段和其余区域各 12 个。每个位置沿用相同初始关节角和目标姿态。[24 个目标已通过静态逆解检查](../evidence/i03/smoothing-independent-v1-kinematic-check.json)。
+
+```bash
+python -u scripts/evaluate_i03_action_smoothing.py \
+  --low-x-run evidence/i03/low-x-seed1001-2dxl5uu8 \
+  --independent-suite
+```
+
+脚本对这组新位置运行 `alpha=1.0` 和 `alpha=0.5` 各 24 个闭环回合，并输出逐用例的末段保持得失、到达时间、末秒位姿误差和动作变化量。该组检验同一训练种子内的目标位置泛化。跨种子稳定性需要另用同一训练配方产生的检查点配对复测。
+
 ## I04　把鲁棒性和护栏变成可执行测试
 
 ### 控制延迟试跑

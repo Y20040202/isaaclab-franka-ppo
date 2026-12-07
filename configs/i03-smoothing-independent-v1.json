@@ -1,0 +1,30 @@
+{
+  "suite_id": "franka-reach-smoothing-independent-v1",
+  "common": {"seed": 1000, "initial_arm_joint_pos_rad": [0.0, -0.569, 0.0, -2.81, 0.0, 3.037, 0.741], "target_rpy_base_rad": [0.0, 3.141592653589793, 0.0]},
+  "goals": [
+    {"case_id": "ind-001", "target_pos_base_m": [0.43, -0.09, 0.32]},
+    {"case_id": "ind-002", "target_pos_base_m": [0.43, -0.09, 0.40]},
+    {"case_id": "ind-003", "target_pos_base_m": [0.43, 0.015, 0.32]},
+    {"case_id": "ind-004", "target_pos_base_m": [0.43, 0.015, 0.40]},
+    {"case_id": "ind-005", "target_pos_base_m": [0.43, 0.09, 0.32]},
+    {"case_id": "ind-006", "target_pos_base_m": [0.43, 0.09, 0.40]},
+    {"case_id": "ind-007", "target_pos_base_m": [0.47, -0.09, 0.32]},
+    {"case_id": "ind-008", "target_pos_base_m": [0.47, -0.09, 0.40]},
+    {"case_id": "ind-009", "target_pos_base_m": [0.47, 0.015, 0.32]},
+    {"case_id": "ind-010", "target_pos_base_m": [0.47, 0.015, 0.40]},
+    {"case_id": "ind-011", "target_pos_base_m": [0.47, 0.09, 0.32]},
+    {"case_id": "ind-012", "target_pos_base_m": [0.47, 0.09, 0.40]},
+    {"case_id": "ind-013", "target_pos_base_m": [0.51, -0.09, 0.32]},
+    {"case_id": "ind-014", "target_pos_base_m": [0.51, -0.09, 0.40]},
+    {"case_id": "ind-015", "target_pos_base_m": [0.51, 0.015, 0.32]},
+    {"case_id": "ind-016", "target_pos_base_m": [0.51, 0.015, 0.40]},
+    {"case_id": "ind-017", "target_pos_base_m": [0.51, 0.09, 0.32]},
+    {"case_id": "ind-018", "target_pos_base_m": [0.51, 0.09, 0.40]},
+    {"case_id": "ind-019", "target_pos_base_m": [0.57, -0.09, 0.32]},
+    {"case_id": "ind-020", "target_pos_base_m": [0.57, -0.09, 0.40]},
+    {"case_id": "ind-021", "target_pos_base_m": [0.57, 0.015, 0.32]},
+    {"case_id": "ind-022", "target_pos_base_m": [0.57, 0.015, 0.40]},
+    {"case_id": "ind-023", "target_pos_base_m": [0.57, 0.09, 0.32]},
+    {"case_id": "ind-024", "target_pos_base_m": [0.57, 0.09, 0.40]}
+  ]
+}

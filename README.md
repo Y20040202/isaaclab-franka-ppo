@@ -24,6 +24,7 @@ bash scripts/run_i01.sh
 | I03 PPO 奖励消融 | 三个训练种子的配对差值及实际训练配置 | [动作变化率正式评测](evidence/i03/formal-v1/aggregate.json)中，A 到达 12/90，C 到达 2/90。[姿态权重开发对照](evidence/i03/orientation-weight-minus-0.06-development.json)中，A、E 均到达 2/15，成功用例各异 |
 | I03 并行采样 | 固定目标、三训练种子的标称对照 | [256 与 2048 环境对照](evidence/i03/parallel-2048-benchmark.json)中，到达数由 12/90 增至 51/90，末段保持由 6/90 增至 44/90 |
 | I03 准确率优化 | 同种子、同训练预算的精度奖励对照 | [三种子同预算对照](evidence/i03/parallel-precision-benchmark.json)中，到达由 51/90 增至 57/90，末段保持由 44/90 增至 45/90，种子 1002 明显退化 |
+| I03 执行动作平滑 | 固定权重，比较直接执行与低通滤波 | [种子 1001 的 30 目标对照](evidence/i03/action-smoothing-seed1001-benchmark.json)中，末段保持由 12/30 增至 15/30，原有 12 个成功保持用例全部保留 |
 | I04 鲁棒性 | 延迟、编码器噪声、质量扰动和仿真护栏记录 | [0、1、2 步延迟试跑](docs/implementation-plan.md#控制延迟试跑)脚本已就绪，准确率优化后启动 |
 | I05 部署验证 | ONNX 数值一致性、P99、MuJoCo 闭环对照 | 已规划 |
 | I06 交接 | 独立复跑记录、版本和失败复盘 | 已规划 |

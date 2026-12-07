@@ -1,4 +1,4 @@
-"""Compare alpha=0.5 against the saved unfiltered I03 low-X suite."""
+"""Compare alpha=0.5 against the unfiltered I03 low-X policy on paired goals."""
 
 import argparse
 import json
@@ -14,6 +14,7 @@ from run_i03_low_x import BENCHMARK_DESIGN, EVIDENCE, MANIFEST, region_report
 from run_i03_pilot import LAB, ROOT, sha256, write_json
 
 ALPHAS = {"control": 1.0, "smoothed": 0.5}
+INDEPENDENT_SUITE = ROOT / "configs/i03-smoothing-independent-v1.json"
 TAIL_FIELDS = (
     "final_1s_mm",
     "final_1s_orientation_deg",
@@ -77,16 +78,18 @@ def compare_suites(control, smoothed, checksum, suite_sha, case_ids, low_x_ids):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--low-x-run", type=Path, required=True, help="Completed training run containing low-x-study.json.")
-    parser.add_argument("--control-suite", type=Path, required=True, help="Saved evaluation of all 30 goals at alpha=1.0.")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--control-suite", type=Path, help="Saved evaluation of all 30 goals at alpha=1.0.")
+    mode.add_argument("--independent-suite", action="store_true", help="Evaluate both alphas on 24 new fixed targets.")
     args = parser.parse_args()
-    control = args.control_suite.resolve(strict=True)
+    control = args.control_suite.resolve(strict=True) if args.control_suite else None
     manifest = json.loads((args.low_x_run.resolve(strict=True) / MANIFEST).read_text())
     if manifest["smoke"]:
         raise ValueError("A full-budget low-X checkpoint is required.")
     design = json.loads(BENCHMARK_DESIGN.read_text())
-    suite = ROOT / design["holdout_suite"]
-    suite_sha = sha256(suite)
-    if suite_sha != design["holdout_sha256"] or suite_sha != manifest["suite_sha256"]:
+    regression_suite = ROOT / design["holdout_suite"]
+    regression_sha = sha256(regression_suite)
+    if regression_sha != design["holdout_sha256"] or regression_sha != manifest["suite_sha256"]:
         raise ValueError("Target suite differs from the low-X experiment.")
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=LAB, text=True).strip()
     if revision != manifest["isaaclab_revision"]:
@@ -95,17 +98,34 @@ def main():
     checksum = sha256(checkpoint)
     if checksum != manifest["checkpoint_sha256"]:
         raise ValueError("Checkpoint hash differs from the saved training run.")
-    goals = json.loads(suite.read_text())["goals"]
+    suite = INDEPENDENT_SUITE if args.independent_suite else regression_suite
+    suite_sha = sha256(suite)
+    suite_config = json.loads(suite.read_text())
+    goals = suite_config["goals"]
+    if args.independent_suite:
+        regression = json.loads(regression_suite.read_text())
+        development = json.loads((ROOT / "configs/i03-development-v1.json").read_text())
+        existing_positions = {tuple(goal["target_pos_base_m"]) for existing in (regression, development)
+                              for goal in existing["goals"]}
+        positions = {tuple(goal["target_pos_base_m"]) for goal in goals}
+        if suite_config["common"] != regression["common"] or len(positions) != 24 or positions & existing_positions:
+            raise ValueError("Independent targets must be distinct with the same initial state and goal orientation.")
     case_ids = [goal["case_id"] for goal in goals]
     low, high = manifest["training"]["extra_x_range_m"]
     low_x_ids = [goal["case_id"] for goal in goals if low <= goal["target_pos_base_m"][0] <= high]
-    if len(case_ids) != 30 or len(set(case_ids)) != 30 or len(low_x_ids) != 12:
-        raise ValueError("Expected 30 unique benchmark cases with 12 low-X cases.")
-    summary = validated_summary(control, checksum, suite_sha, case_ids)
-    if summary.get("action_smoothing_alpha", 1.0) != ALPHAS["control"]:
-        raise ValueError("The saved control used smoothing.")
-    run = Path(tempfile.mkdtemp(prefix="action-smoothing-benchmark-", dir=EVIDENCE))
+    expected = 24 if args.independent_suite else 30
+    if len(case_ids) != expected or len(set(case_ids)) != expected or len(low_x_ids) != 12:
+        raise ValueError(f"Expected {expected} unique cases with 12 low-X cases.")
+    if control is not None:
+        summary = validated_summary(control, checksum, suite_sha, case_ids)
+        if summary.get("action_smoothing_alpha", 1.0) != ALPHAS["control"]:
+            raise ValueError("The saved control used smoothing.")
+    name = "independent" if args.independent_suite else "benchmark"
+    run = Path(tempfile.mkdtemp(prefix=f"action-smoothing-{name}-", dir=EVIDENCE))
     print(f"I03 smoothing benchmark: {run}", flush=True)
+    if control is None:
+        control = run / "control"
+        evaluate(checkpoint, checksum, suite, suite_sha, control)
     smoothed = run / "smoothed"
     evaluate(checkpoint, checksum, suite, suite_sha, smoothed, action_smoothing_alpha=ALPHAS["smoothed"])
     report = compare_suites(control, smoothed, checksum, suite_sha, case_ids, low_x_ids)
