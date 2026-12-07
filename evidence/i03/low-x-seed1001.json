@@ -1,0 +1,310 @@
+{
+  "source": "Reported server-side I03 low-X sampling comparison",
+  "comparison_file": "evidence/i03/low-x-seed1001-2dxl5uu8/benchmark-2s3erpqg/comparison.json",
+  "seed": 1001,
+  "reference_sha256": "ed9655888e9157918d34b113b15504cf32623f3b4af2385265f21f8d41622ba6",
+  "isaaclab_revision": "37ddf626871758333d6ed89cf64ad702aef127d0",
+  "suite_sha256": "de432556d4561dba0259fcaeaa3516d12345e72cae983bf78995c285c723deb9",
+  "design_sha256": "be52b0206cabb4d5bc82bc48240ed5f6d2a37350ec557435675f21ec0482bd49",
+  "sampler_sha256": "27a2de0a54333a62916c80245777f760b76ad2c4e157f2e67ced42539b396ccb",
+  "smoke": false,
+  "training": {
+    "original_x_range_m": [
+      0.35,
+      0.65
+    ],
+    "extra_x_range_m": [
+      0.4,
+      0.48
+    ],
+    "extra_x_probability": 0.3,
+    "fine_position_std_m": 0.1,
+    "num_envs": 2048,
+    "max_iterations": 600,
+    "num_steps_per_env": 24
+  },
+  "checkpoint": "outputs/low-x-seed1001-2dxl5uu8/A/logs/rsl_rl/franka_reach/2026-12-07_20-23-12_i03_A/model_599.pt",
+  "checkpoint_sha256": "3963c18680647aeb5d02e848e547e01d1720f64373e5ed8c6993db1aea868d45",
+  "training_wall_time_s": 368.3383357499997,
+  "first_sampler_batch": {
+    "commands": 2048,
+    "extra_branch": 591,
+    "in_extra_range": 981,
+    "min_x_m": 0.35024577379226685,
+    "max_x_m": 0.6494133472442627
+  },
+  "groups": {
+    "baseline": {
+      "evaluated": 30,
+      "reached": 11,
+      "held_at_end": 11,
+      "reached_cases": [
+        "hold-017",
+        "hold-020",
+        "hold-021",
+        "hold-022",
+        "hold-023",
+        "hold-024",
+        "hold-026",
+        "hold-027",
+        "hold-028",
+        "hold-029",
+        "hold-030"
+      ],
+      "held_at_end_cases": [
+        "hold-017",
+        "hold-020",
+        "hold-021",
+        "hold-022",
+        "hold-023",
+        "hold-024",
+        "hold-026",
+        "hold-027",
+        "hold-028",
+        "hold-029",
+        "hold-030"
+      ],
+      "final_1s_mean_position_error_mm": 36.12526484299403,
+      "final_1s_mean_orientation_error_deg": 12.659965313900472,
+      "mean_policy_action_delta_l2": 1.6007739729732782,
+      "joint_velocity_rms_rad_s": 1.472555232495679,
+      "threshold_outcomes": {
+        "never_entered": {
+          "count": 18,
+          "cases": [
+            "hold-001",
+            "hold-002",
+            "hold-003",
+            "hold-004",
+            "hold-005",
+            "hold-007",
+            "hold-008",
+            "hold-009",
+            "hold-010",
+            "hold-011",
+            "hold-012",
+            "hold-013",
+            "hold-014",
+            "hold-015",
+            "hold-016",
+            "hold-018",
+            "hold-019",
+            "hold-025"
+          ]
+        },
+        "entered_without_reaching": {
+          "count": 1,
+          "cases": [
+            "hold-006"
+          ]
+        },
+        "reached_without_holding_at_end": {
+          "count": 0,
+          "cases": []
+        },
+        "held_at_end": {
+          "count": 11,
+          "cases": [
+            "hold-017",
+            "hold-020",
+            "hold-021",
+            "hold-022",
+            "hold-023",
+            "hold-024",
+            "hold-026",
+            "hold-027",
+            "hold-028",
+            "hold-029",
+            "hold-030"
+          ]
+        }
+      }
+    },
+    "low_x": {
+      "reached": 14,
+      "evaluated": 30,
+      "held_at_end": 12,
+      "held_at_end_cases": [
+        "hold-015",
+        "hold-016",
+        "hold-017",
+        "hold-018",
+        "hold-021",
+        "hold-022",
+        "hold-023",
+        "hold-024",
+        "hold-025",
+        "hold-028",
+        "hold-029",
+        "hold-030"
+      ],
+      "reached_cases": [
+        "hold-009",
+        "hold-011",
+        "hold-015",
+        "hold-016",
+        "hold-017",
+        "hold-018",
+        "hold-021",
+        "hold-022",
+        "hold-023",
+        "hold-024",
+        "hold-025",
+        "hold-028",
+        "hold-029",
+        "hold-030"
+      ],
+      "final_1s_mean_orientation_error_deg": 25.655627956748745,
+      "final_1s_mean_position_error_mm": 25.57141668264679,
+      "mean_policy_action_delta_l2": 1.4425095867247497,
+      "joint_velocity_rms_rad_s": 1.3293316368085624,
+      "threshold_outcomes": {
+        "never_entered": {
+          "count": 9,
+          "cases": [
+            "hold-001",
+            "hold-002",
+            "hold-006",
+            "hold-008",
+            "hold-010",
+            "hold-014",
+            "hold-019",
+            "hold-020",
+            "hold-026"
+          ]
+        },
+        "entered_without_reaching": {
+          "count": 7,
+          "cases": [
+            "hold-003",
+            "hold-004",
+            "hold-005",
+            "hold-007",
+            "hold-012",
+            "hold-013",
+            "hold-027"
+          ]
+        },
+        "reached_without_holding_at_end": {
+          "count": 2,
+          "cases": [
+            "hold-009",
+            "hold-011"
+          ]
+        },
+        "held_at_end": {
+          "count": 12,
+          "cases": [
+            "hold-015",
+            "hold-016",
+            "hold-017",
+            "hold-018",
+            "hold-021",
+            "hold-022",
+            "hold-023",
+            "hold-024",
+            "hold-025",
+            "hold-028",
+            "hold-029",
+            "hold-030"
+          ]
+        }
+      }
+    }
+  },
+  "region_count_order": [
+    "baseline",
+    "low_x"
+  ],
+  "regions": {
+    "low_x": {
+      "evaluated": 12,
+      "reached": [
+        0,
+        2
+      ],
+      "reached_changes": {
+        "retained": [],
+        "new": [
+          "hold-009",
+          "hold-011"
+        ],
+        "lost": []
+      },
+      "held_at_end": [
+        0,
+        0
+      ],
+      "held_at_end_changes": {
+        "retained": [],
+        "new": [],
+        "lost": []
+      },
+      "entered_20mm_at_least_once": [
+        1,
+        7
+      ]
+    },
+    "other_x": {
+      "evaluated": 18,
+      "reached": [
+        11,
+        12
+      ],
+      "reached_changes": {
+        "retained": [
+          "hold-017",
+          "hold-021",
+          "hold-022",
+          "hold-023",
+          "hold-024",
+          "hold-028",
+          "hold-029",
+          "hold-030"
+        ],
+        "new": [
+          "hold-015",
+          "hold-016",
+          "hold-018",
+          "hold-025"
+        ],
+        "lost": [
+          "hold-020",
+          "hold-026",
+          "hold-027"
+        ]
+      },
+      "held_at_end": [
+        11,
+        12
+      ],
+      "held_at_end_changes": {
+        "retained": [
+          "hold-017",
+          "hold-021",
+          "hold-022",
+          "hold-023",
+          "hold-024",
+          "hold-028",
+          "hold-029",
+          "hold-030"
+        ],
+        "new": [
+          "hold-015",
+          "hold-016",
+          "hold-018",
+          "hold-025"
+        ],
+        "lost": [
+          "hold-020",
+          "hold-026",
+          "hold-027"
+        ]
+      },
+      "entered_20mm_at_least_once": [
+        11,
+        14
+      ]
+    }
+  }
+}

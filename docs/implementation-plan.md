@@ -371,6 +371,18 @@ python -u scripts/run_i03_low_x.py --evaluate-run <本轮目录>
 
 用这组固定目标做回归比较。选定候选后，再冻结配置，使用新目标和额外种子独立复核标称精度。
 
+种子 1001 的[首次完整对照](../evidence/i03/low-x-seed1001.json)中，首批低 X 命令比例为 981/2048，接近 48.7% 的理论比例。低 X 目标进入过 20 mm 的数量由 1/12 增至 7/12，到达由 0/12 增至 2/12，末段保持仍为 0/12。全套末秒平均位置误差由 36.13 mm 降至 25.57 mm，姿态误差由 12.66° 升至 25.66°。先复盘两组保存的闭环轨迹，再决定训练变量。
+
+```bash
+python -u scripts/analyze_i03_checkpoints.py \
+  --compare-suites \
+  evidence/i03/parallel-2048-benchmark-tnjiprii/seed-1001 \
+  evidence/i03/low-x-seed1001-2dxl5uu8/benchmark-2s3erpqg/low_x \
+  --cases hold-007 hold-009 hold-011
+```
+
+脚本核对目标集、用例哈希、时间轴与权重归属，保存配对 `timeline.json` 和包含姿态误差的时间轴图。先比较 `hold-009` 和 `hold-011` 的首次满足连续 10 步、首次离开该窗口以及最后 1 秒，再看 `hold-007` 的进出次数与连续停留长度。位置和姿态同时偏离时，检查关节目标和速度轨迹，保留因果判断至下一项受控实验。
+
 ## I04　把鲁棒性和护栏变成可执行测试
 
 ### 控制延迟试跑

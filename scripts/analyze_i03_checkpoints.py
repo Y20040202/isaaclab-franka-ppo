@@ -6,6 +6,7 @@ import json
 import math
 import tempfile
 from pathlib import Path
+from statistics import fmean
 
 from analyze_i03_pilot import JOINTS, read_trace, summarize_trace
 from run_i03_pilot import sha256, write_json
@@ -29,14 +30,20 @@ def threshold_windows(rows, limit_m):
     return windows
 
 
-def analyze_case(root, case_id, models):
+def analyze_case(root, case_id, models, suites=None):
+    if suites is None:
+        sources = [(model, root / f"model-{model}", None) for model in models]
+    else:
+        sources = suites
     traces = []
     signatures = set()
-    for model in models:
-        folder = root / f"model-{model}" / "cases" / case_id
+    for model, directory, checkpoint_sha in sources:
+        folder = directory / "cases" / case_id
         summary = json.loads((folder / "summary.json").read_text())
         if summary["case"]["case_id"] != case_id:
             raise ValueError(f"Saved case ID differs from the requested case: {folder}")
+        if checkpoint_sha is not None and summary["checkpoint_sha256"] != checkpoint_sha:
+            raise ValueError(f"Case checkpoint differs from the saved suite: {folder}")
         source = folder / "trajectory.csv"
         samples = read_trace(source, summary)
         dt = summary["control_dt_s"]
@@ -52,12 +59,13 @@ def analyze_case(root, case_id, models):
             raise ValueError(f"Recomputed threshold results differ from the saved summary: {source}")
         targets = [[float(row[f"joint_target_rad_{j}"]) for j in JOINTS] for row in rows]
         velocities = [[float(row[f"joint_vel_rad_s_{j}"]) for j in JOINTS] for row in rows]
-        if not all(math.isfinite(target) for row in targets for target in row):
-            raise ValueError(f"Non-finite joint target: {source}")
+        angles = [math.degrees(float(row["orientation_error_rad"])) for row in rows] if suites is not None else []
+        if not all(math.isfinite(target) for row in targets for target in row) or not all(map(math.isfinite, angles)):
+            raise ValueError(f"Non-finite joint target or orientation error: {source}")
         metrics = {
             "model": model,
             "checkpoint_sha256": summary["checkpoint_sha256"],
-            "trajectory": str(source.relative_to(root)),
+            "trajectory": str(source.relative_to(root) if suites is None else source),
             "trajectory_sha256": sha256(source),
             "closest_s": info["closest"]["time_s"],
             "closest_mm": info["closest"]["position_error_mm"],
@@ -72,7 +80,15 @@ def analyze_case(root, case_id, models):
             "final_1s_joint_rms_rad_s": info["final_1s_joint_velocity_rms_rad_s"],
             "threshold_windows": windows,
         }
-        traces.append((metrics, samples, targets, velocities))
+        if angles:
+            first_hold = next((window for window in windows if window["steps"] >= hold_steps), None)
+            metrics.update(
+                first_hold_completed_s=summary["time_to_reach_s"],
+                first_hold_exit_s=first_hold["exit_s"] if first_hold else None,
+                orientation_at_closest_deg=angles[info["closest"]["step"] - 1],
+                final_1s_orientation_deg=fmean(angles[-math.ceil(1 / dt):]),
+            )
+        traces.append((metrics, samples, targets, velocities, angles))
     if len(signatures) != 1:
         raise ValueError(f"Checkpoints differ in case configuration or time axis: {case_id}")
     (case_sha, dt, _, limit, hold_steps), = signatures
@@ -95,13 +111,15 @@ def plot_case(result, traces, destination):
 
     dt = result["control_dt_s"]
     limit = result["position_limit_mm"]
-    fig, axes = plt.subplots(4, len(traces), figsize=(4.5 * len(traces) + 1, 10),
+    include_orientation = bool(traces[0][-1])
+    fig, axes = plt.subplots(4 + include_orientation, len(traces), figsize=(4.5 * len(traces) + 1, 10),
                              sharex=True, sharey="row", squeeze=False, layout="constrained")
     fig.suptitle(f"{result['case_id']} | I03 checkpoints")
-    for column, (metrics, samples, targets, velocities) in enumerate(traces):
-        error, xyz, target, velocity = axes[:, column]
+    for column, (metrics, samples, targets, velocities, angles) in enumerate(traces):
+        error, xyz, target, velocity = axes[:4, column]
         times = [sample.time_s for sample in samples]
-        error.set_title(f"model_{metrics['model']}")
+        model = metrics["model"]
+        error.set_title(model if include_orientation else f"model_{model}")
         error.plot(times, [sample.error_mm for sample in samples], color="#234780")
         error.axhline(limit, color="#666666", linestyle="--", linewidth=1.0, label=f"{limit:g} mm limit")
         error.scatter(metrics["closest_s"], metrics["closest_mm"], color="#234780", s=12, zorder=3)
@@ -111,6 +129,8 @@ def plot_case(result, traces, destination):
         for j, (cmd, speed) in enumerate(zip(zip(*targets, strict=True), zip(*velocities, strict=True), strict=True), 1):
             target.plot(times, cmd, label=f"J{j}", linewidth=0.9)
             velocity.plot(times, speed, linewidth=0.9)
+        if include_orientation:
+            axes[-1, column].plot(times, angles, color="#724482")
         for axis in axes[:, column]:
             for window in metrics["threshold_windows"]:
                 axis.axvspan(window["entry_s"] - dt / 2, window["last_inside_s"] + dt / 2,
@@ -118,10 +138,12 @@ def plot_case(result, traces, destination):
             if metrics["last_exit_s"] is not None:
                 axis.axvline(metrics["last_exit_s"], color="#b65c18", linestyle=":", linewidth=1)
             axis.grid(alpha=0.18)
-        velocity.set_xlabel("Simulation time (s)")
-    for axis, label in zip(axes[:, 0], ("Position error (mm)", "Signed XYZ error (mm)",
+        axes[-1, column].set_xlabel("Simulation time (s)")
+    for axis, label in zip(axes[:4, 0], ("Position error (mm)", "Signed XYZ error (mm)",
                                         "Joint target (rad)", "Measured joint speed (rad/s)"), strict=True):
         axis.set_ylabel(label)
+    if include_orientation:
+        axes[-1, 0].set_ylabel("Orientation error (deg)")
     axes[0, 0].legend(frameon=False)
     axes[1, 0].legend(frameon=False, ncols=3)
     axes[2, 0].legend(frameon=False, ncols=4, fontsize=8)
@@ -131,12 +153,30 @@ def plot_case(result, traces, destination):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run", required=True, type=Path, help="Directory containing model-N/cases folders.")
-    parser.add_argument("--cases", nargs="+", default=["dev-001", "dev-003"])
-    parser.add_argument("--models", nargs="+", type=int, default=[300, 500, 599])
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--run", type=Path, help="Directory containing model-N/cases folders.")
+    mode.add_argument("--compare-suites", nargs=2, type=Path, metavar=("BASELINE", "CANDIDATE"),
+                      help="Two completed suite directories containing summary.json and cases.")
+    parser.add_argument("--cases", nargs="+")
+    parser.add_argument("--models", nargs="+", type=int)
     args = parser.parse_args()
-    root = args.run.resolve(strict=True)
-    analyses = [analyze_case(root, case, args.models) for case in args.cases]
+    suites = None
+    if args.compare_suites:
+        if not args.cases or args.models:
+            parser.error("--compare-suites requires --cases and accepts no --models.")
+        folders = [path.resolve(strict=True) for path in args.compare_suites]
+        summaries = [json.loads((path / "summary.json").read_text()) for path in folders]
+        if summaries[0]["suite_sha256"] != summaries[1]["suite_sha256"]:
+            raise ValueError("Saved suite hashes differ.")
+        suites = [
+            (label, directory, summary["checkpoint_sha256"])
+            for label, directory, summary in zip(("baseline", "candidate"), folders, summaries, strict=True)
+        ]
+        root = folders[1]
+    else:
+        root = args.run.resolve(strict=True)
+    analyses = [analyze_case(root, case, args.models or [300, 500, 599], suites)
+                for case in (args.cases or ["dev-001", "dev-003"])]
     output = Path(tempfile.mkdtemp(prefix="checkpoint-diagnostics-", dir=root))
     metrics = output / "timeline.json"
     write_json(metrics, {"source_run": str(root), "cases": [result for result, _ in analyses]})
@@ -146,6 +186,10 @@ def main():
                 "model", "closest_s", "closest_mm", "threshold_entries", "last_in_s", "last_exit_s",
                 "longest_hold_steps", "held_at_end", "final_1s_mm", "last_xyz_error_mm", "final_1s_joint_rms_rad_s",
             )}
+            if suites is not None:
+                summary.update({key: checkpoint[key] for key in (
+                    "first_hold_completed_s", "first_hold_exit_s", "orientation_at_closest_deg", "final_1s_orientation_deg",
+                )})
             print(json.dumps({"case_id": result["case_id"], **summary}, allow_nan=False), flush=True)
         try:
             plot_case(result, traces, output / f"{result['case_id']}-timeline.png")
