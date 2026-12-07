@@ -444,6 +444,8 @@ python -u scripts/run_i03_parallel_precision.py \
 
 [三种子 24 目标复测](../evidence/i03/parallel-precision-independent-benchmark.json)的末段保持分别为 2→6、6→24、24→5，总计由 32/72 增至 35/72。配对后有 23 个新增保持、20 个丢失保持。种子 1002 丢失全部 12 个低 X 保持和全部 8 个负 Y 保持，两区域有重叠。两个目标集上，三个种子的收益方向一致。I04 的公共对照采用 `std=0.10 m`，`std=0.03 m` 保留为位置奖励消融。
 
+种子 1002 和 1000 的执行命令、96 个回合的到达判定、最小位置误差和配对汇总见[控制台记录](../evidence/i03/parallel-precision-independent-seeds-1000-1002-console.txt)。记录中的输出路径相对于仓库根目录。
+
 ## I04　把鲁棒性和护栏变成可执行测试
 
 ### 控制延迟试跑

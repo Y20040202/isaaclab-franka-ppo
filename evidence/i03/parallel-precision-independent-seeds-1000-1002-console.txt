@@ -1,0 +1,568 @@
+# I03 independent precision evaluation console
+# Seeds 1002 and 1000, paths relative to the repository root.
+
+python -u scripts/run_i03_parallel_precision.py \
+  --evaluate-run evidence/i03/parallel-precision-seed1002-2ut8bz08 \
+  --independent-suite &&
+python -u scripts/run_i03_parallel_precision.py \
+  --evaluate-run evidence/i03/parallel-precision-seed1000-kqp4__8p \
+  --independent-suite
+I03 independent precision benchmark: evidence/i03/parallel-precision-seed1002-2ut8bz08/independent-precision-3eyxeli9
+I02 suite: evidence/i03/parallel-precision-seed1002-2ut8bz08/independent-precision-3eyxeli9/baseline
+[1/24] ind-001 target=[0.43, -0.09, 0.32]
+  reached=True, min_error_mm=9.259013665239799
+[2/24] ind-002 target=[0.43, -0.09, 0.4]
+  reached=True, min_error_mm=4.9522031677069975
+[3/24] ind-003 target=[0.43, 0.015, 0.32]
+  reached=True, min_error_mm=2.352119107080137
+[4/24] ind-004 target=[0.43, 0.015, 0.4]
+  reached=True, min_error_mm=6.943937940550344
+[5/24] ind-005 target=[0.43, 0.09, 0.32]
+  reached=True, min_error_mm=1.6885835220986498
+[6/24] ind-006 target=[0.43, 0.09, 0.4]
+  reached=True, min_error_mm=6.493570572926365
+[7/24] ind-007 target=[0.47, -0.09, 0.32]
+  reached=True, min_error_mm=7.308555687420202
+[8/24] ind-008 target=[0.47, -0.09, 0.4]
+  reached=True, min_error_mm=3.7994149289192674
+[9/24] ind-009 target=[0.47, 0.015, 0.32]
+  reached=True, min_error_mm=4.016222322794535
+[10/24] ind-010 target=[0.47, 0.015, 0.4]
+  reached=True, min_error_mm=2.192158451745485
+[11/24] ind-011 target=[0.47, 0.09, 0.32]
+  reached=True, min_error_mm=0.9006829156646359
+[12/24] ind-012 target=[0.47, 0.09, 0.4]
+  reached=True, min_error_mm=3.05808336472075
+[13/24] ind-013 target=[0.51, -0.09, 0.32]
+  reached=True, min_error_mm=7.683368529013203
+[14/24] ind-014 target=[0.51, -0.09, 0.4]
+  reached=True, min_error_mm=3.2411520745673177
+[15/24] ind-015 target=[0.51, 0.015, 0.32]
+  reached=True, min_error_mm=4.630714188710588
+[16/24] ind-016 target=[0.51, 0.015, 0.4]
+  reached=True, min_error_mm=2.701333669207911
+[17/24] ind-017 target=[0.51, 0.09, 0.32]
+  reached=True, min_error_mm=3.7347935873541145
+[18/24] ind-018 target=[0.51, 0.09, 0.4]
+  reached=True, min_error_mm=4.956353580156518
+[19/24] ind-019 target=[0.57, -0.09, 0.32]
+  reached=True, min_error_mm=3.3069289912603663
+[20/24] ind-020 target=[0.57, -0.09, 0.4]
+  reached=True, min_error_mm=4.086225797306389
+[21/24] ind-021 target=[0.57, 0.015, 0.32]
+  reached=True, min_error_mm=1.5787004484820637
+[22/24] ind-022 target=[0.57, 0.015, 0.4]
+  reached=True, min_error_mm=6.314224286068414
+[23/24] ind-023 target=[0.57, 0.09, 0.32]
+  reached=True, min_error_mm=3.4245393653093092
+[24/24] ind-024 target=[0.57, 0.09, 0.4]
+  reached=True, min_error_mm=4.915381643354605
+{"full_windows": 24, "full_window_means": {"final_1s_mean_position_error_mm": 8.48399954740934, "mean_policy_action_delta_l2": 1.5573504512688772, "joint_velocity_rms_rad_s": 1.3547572875825378}}
+I02 suite completed: 24/24 reached. evidence/i03/parallel-precision-seed1002-2ut8bz08/independent-precision-3eyxeli9/baseline/summary.json
+I02 suite: evidence/i03/parallel-precision-seed1002-2ut8bz08/independent-precision-3eyxeli9/precision
+[1/24] ind-001 target=[0.43, -0.09, 0.32]
+  reached=False, min_error_mm=30.43289737324067
+[2/24] ind-002 target=[0.43, -0.09, 0.4]
+  reached=False, min_error_mm=37.47613424210618
+[3/24] ind-003 target=[0.43, 0.015, 0.32]
+  reached=False, min_error_mm=32.036339945431855
+[4/24] ind-004 target=[0.43, 0.015, 0.4]
+  reached=False, min_error_mm=41.88244726609041
+[5/24] ind-005 target=[0.43, 0.09, 0.32]
+  reached=False, min_error_mm=31.434519247638967
+[6/24] ind-006 target=[0.43, 0.09, 0.4]
+  reached=False, min_error_mm=32.96656389545952
+[7/24] ind-007 target=[0.47, -0.09, 0.32]
+  reached=False, min_error_mm=16.792174291822068
+[8/24] ind-008 target=[0.47, -0.09, 0.4]
+  reached=False, min_error_mm=21.10147182895977
+[9/24] ind-009 target=[0.47, 0.015, 0.32]
+  reached=False, min_error_mm=19.59648767945759
+[10/24] ind-010 target=[0.47, 0.015, 0.4]
+  reached=False, min_error_mm=26.80951398332881
+[11/24] ind-011 target=[0.47, 0.09, 0.32]
+  reached=False, min_error_mm=15.668894683869668
+[12/24] ind-012 target=[0.47, 0.09, 0.4]
+  reached=False, min_error_mm=21.33758219551917
+[13/24] ind-013 target=[0.51, -0.09, 0.32]
+  reached=True, min_error_mm=7.9808292130772935
+[14/24] ind-014 target=[0.51, -0.09, 0.4]
+  reached=False, min_error_mm=9.807316963702284
+[15/24] ind-015 target=[0.51, 0.015, 0.32]
+  reached=True, min_error_mm=8.789519440908654
+[16/24] ind-016 target=[0.51, 0.015, 0.4]
+  reached=False, min_error_mm=12.105811106034503
+[17/24] ind-017 target=[0.51, 0.09, 0.32]
+  reached=True, min_error_mm=15.440462687492017
+[18/24] ind-018 target=[0.51, 0.09, 0.4]
+  reached=True, min_error_mm=8.353569920490827
+[19/24] ind-019 target=[0.57, -0.09, 0.32]
+  reached=True, min_error_mm=7.295486122302506
+[20/24] ind-020 target=[0.57, -0.09, 0.4]
+  reached=True, min_error_mm=6.242257926273962
+[21/24] ind-021 target=[0.57, 0.015, 0.32]
+  reached=True, min_error_mm=7.846457304831807
+[22/24] ind-022 target=[0.57, 0.015, 0.4]
+  reached=True, min_error_mm=9.231096286112134
+[23/24] ind-023 target=[0.57, 0.09, 0.32]
+  reached=True, min_error_mm=7.319410108317227
+[24/24] ind-024 target=[0.57, 0.09, 0.4]
+  reached=True, min_error_mm=11.271712304423371
+{"full_windows": 24, "full_window_means": {"final_1s_mean_position_error_mm": 26.43918949570151, "mean_policy_action_delta_l2": 1.5109361447104683, "joint_velocity_rms_rad_s": 1.4016202433845024}}
+I02 suite completed: 10/24 reached. evidence/i03/parallel-precision-seed1002-2ut8bz08/independent-precision-3eyxeli9/precision/summary.json
+{
+  "all": {
+    "evaluated": 24,
+    "reached": [
+      24,
+      10
+    ],
+    "held_at_end": [
+      24,
+      5
+    ],
+    "reached_changes": {
+      "retained": [
+        "ind-013",
+        "ind-015",
+        "ind-017",
+        "ind-018",
+        "ind-019",
+        "ind-020",
+        "ind-021",
+        "ind-022",
+        "ind-023",
+        "ind-024"
+      ],
+      "new": [],
+      "lost": [
+        "ind-001",
+        "ind-002",
+        "ind-003",
+        "ind-004",
+        "ind-005",
+        "ind-006",
+        "ind-007",
+        "ind-008",
+        "ind-009",
+        "ind-010",
+        "ind-011",
+        "ind-012",
+        "ind-014",
+        "ind-016"
+      ]
+    },
+    "held_at_end_changes": {
+      "retained": [
+        "ind-015",
+        "ind-018",
+        "ind-021",
+        "ind-023",
+        "ind-024"
+      ],
+      "new": [],
+      "lost": [
+        "ind-001",
+        "ind-002",
+        "ind-003",
+        "ind-004",
+        "ind-005",
+        "ind-006",
+        "ind-007",
+        "ind-008",
+        "ind-009",
+        "ind-010",
+        "ind-011",
+        "ind-012",
+        "ind-013",
+        "ind-014",
+        "ind-016",
+        "ind-017",
+        "ind-019",
+        "ind-020",
+        "ind-022"
+      ]
+    }
+  },
+  "low_x": {
+    "evaluated": 12,
+    "reached": [
+      12,
+      0
+    ],
+    "held_at_end": [
+      12,
+      0
+    ],
+    "reached_changes": {
+      "retained": [],
+      "new": [],
+      "lost": [
+        "ind-001",
+        "ind-002",
+        "ind-003",
+        "ind-004",
+        "ind-005",
+        "ind-006",
+        "ind-007",
+        "ind-008",
+        "ind-009",
+        "ind-010",
+        "ind-011",
+        "ind-012"
+      ]
+    },
+    "held_at_end_changes": {
+      "retained": [],
+      "new": [],
+      "lost": [
+        "ind-001",
+        "ind-002",
+        "ind-003",
+        "ind-004",
+        "ind-005",
+        "ind-006",
+        "ind-007",
+        "ind-008",
+        "ind-009",
+        "ind-010",
+        "ind-011",
+        "ind-012"
+      ]
+    }
+  },
+  "other_x": {
+    "evaluated": 12,
+    "reached": [
+      12,
+      10
+    ],
+    "held_at_end": [
+      12,
+      5
+    ],
+    "reached_changes": {
+      "retained": [
+        "ind-013",
+        "ind-015",
+        "ind-017",
+        "ind-018",
+        "ind-019",
+        "ind-020",
+        "ind-021",
+        "ind-022",
+        "ind-023",
+        "ind-024"
+      ],
+      "new": [],
+      "lost": [
+        "ind-014",
+        "ind-016"
+      ]
+    },
+    "held_at_end_changes": {
+      "retained": [
+        "ind-015",
+        "ind-018",
+        "ind-021",
+        "ind-023",
+        "ind-024"
+      ],
+      "new": [],
+      "lost": [
+        "ind-013",
+        "ind-014",
+        "ind-016",
+        "ind-017",
+        "ind-019",
+        "ind-020",
+        "ind-022"
+      ]
+    }
+  },
+  "negative_y": {
+    "evaluated": 8,
+    "reached": [
+      8,
+      3
+    ],
+    "held_at_end": [
+      8,
+      0
+    ],
+    "reached_changes": {
+      "retained": [
+        "ind-013",
+        "ind-019",
+        "ind-020"
+      ],
+      "new": [],
+      "lost": [
+        "ind-001",
+        "ind-002",
+        "ind-007",
+        "ind-008",
+        "ind-014"
+      ]
+    },
+    "held_at_end_changes": {
+      "retained": [],
+      "new": [],
+      "lost": [
+        "ind-001",
+        "ind-002",
+        "ind-007",
+        "ind-008",
+        "ind-013",
+        "ind-014",
+        "ind-019",
+        "ind-020"
+      ]
+    }
+  }
+}
+I03 independent precision comparison: evidence/i03/parallel-precision-seed1002-2ut8bz08/independent-precision-3eyxeli9/comparison.json
+I03 independent precision benchmark: evidence/i03/parallel-precision-seed1000-kqp4__8p/independent-precision-txeyxdbe
+I02 suite: evidence/i03/parallel-precision-seed1000-kqp4__8p/independent-precision-txeyxdbe/baseline
+[1/24] ind-001 target=[0.43, -0.09, 0.32]
+  reached=False, min_error_mm=37.69526320125539
+[2/24] ind-002 target=[0.43, -0.09, 0.4]
+  reached=False, min_error_mm=42.148791164179535
+[3/24] ind-003 target=[0.43, 0.015, 0.32]
+  reached=False, min_error_mm=14.732755089188664
+[4/24] ind-004 target=[0.43, 0.015, 0.4]
+  reached=False, min_error_mm=11.630355589143997
+[5/24] ind-005 target=[0.43, 0.09, 0.32]
+  reached=False, min_error_mm=20.73605689771965
+[6/24] ind-006 target=[0.43, 0.09, 0.4]
+  reached=False, min_error_mm=18.175356637967646
+[7/24] ind-007 target=[0.47, -0.09, 0.32]
+  reached=False, min_error_mm=34.70590379958092
+[8/24] ind-008 target=[0.47, -0.09, 0.4]
+  reached=False, min_error_mm=36.21814915443849
+[9/24] ind-009 target=[0.47, 0.015, 0.32]
+  reached=False, min_error_mm=20.400072471573104
+[10/24] ind-010 target=[0.47, 0.015, 0.4]
+  reached=False, min_error_mm=19.540201211922387
+[11/24] ind-011 target=[0.47, 0.09, 0.32]
+  reached=False, min_error_mm=24.413281258495232
+[12/24] ind-012 target=[0.47, 0.09, 0.4]
+  reached=False, min_error_mm=20.84527812627803
+[13/24] ind-013 target=[0.51, -0.09, 0.32]
+  reached=False, min_error_mm=23.81040256593996
+[14/24] ind-014 target=[0.51, -0.09, 0.4]
+  reached=False, min_error_mm=24.811431839276082
+[15/24] ind-015 target=[0.51, 0.015, 0.32]
+  reached=False, min_error_mm=26.562048138143616
+[16/24] ind-016 target=[0.51, 0.015, 0.4]
+  reached=False, min_error_mm=20.816958924588896
+[17/24] ind-017 target=[0.51, 0.09, 0.32]
+  reached=False, min_error_mm=23.86591504736176
+[18/24] ind-018 target=[0.51, 0.09, 0.4]
+  reached=False, min_error_mm=15.098608911315086
+[19/24] ind-019 target=[0.57, -0.09, 0.32]
+  reached=True, min_error_mm=7.4085771569475956
+[20/24] ind-020 target=[0.57, -0.09, 0.4]
+  reached=True, min_error_mm=12.580714670762253
+[21/24] ind-021 target=[0.57, 0.015, 0.32]
+  reached=True, min_error_mm=9.764555948100877
+[22/24] ind-022 target=[0.57, 0.015, 0.4]
+  reached=True, min_error_mm=10.643877624946255
+[23/24] ind-023 target=[0.57, 0.09, 0.32]
+  reached=True, min_error_mm=9.745395451424175
+[24/24] ind-024 target=[0.57, 0.09, 0.4]
+  reached=True, min_error_mm=6.821343343212447
+{"full_windows": 24, "full_window_means": {"final_1s_mean_position_error_mm": 34.38652669325129, "mean_policy_action_delta_l2": 1.7415211898062866, "joint_velocity_rms_rad_s": 1.4388104055938407}}
+I02 suite completed: 6/24 reached. evidence/i03/parallel-precision-seed1000-kqp4__8p/independent-precision-txeyxdbe/baseline/summary.json
+I02 suite: evidence/i03/parallel-precision-seed1000-kqp4__8p/independent-precision-txeyxdbe/precision
+[1/24] ind-001 target=[0.43, -0.09, 0.32]
+  reached=False, min_error_mm=42.84880642537864
+[2/24] ind-002 target=[0.43, -0.09, 0.4]
+  reached=False, min_error_mm=31.900808566691122
+[3/24] ind-003 target=[0.43, 0.015, 0.32]
+  reached=False, min_error_mm=33.187304083931934
+[4/24] ind-004 target=[0.43, 0.015, 0.4]
+  reached=True, min_error_mm=16.758598891154865
+[5/24] ind-005 target=[0.43, 0.09, 0.32]
+  reached=False, min_error_mm=27.595918573636066
+[6/24] ind-006 target=[0.43, 0.09, 0.4]
+  reached=False, min_error_mm=20.392849241721386
+[7/24] ind-007 target=[0.47, -0.09, 0.32]
+  reached=False, min_error_mm=33.64275287397773
+[8/24] ind-008 target=[0.47, -0.09, 0.4]
+  reached=False, min_error_mm=32.594621829341946
+[9/24] ind-009 target=[0.47, 0.015, 0.32]
+  reached=False, min_error_mm=25.11464538214617
+[10/24] ind-010 target=[0.47, 0.015, 0.4]
+  reached=False, min_error_mm=18.88436617822076
+[11/24] ind-011 target=[0.47, 0.09, 0.32]
+  reached=False, min_error_mm=19.145250527968756
+[12/24] ind-012 target=[0.47, 0.09, 0.4]
+  reached=True, min_error_mm=12.677977651798274
+[13/24] ind-013 target=[0.51, -0.09, 0.32]
+  reached=False, min_error_mm=25.390661835288114
+[14/24] ind-014 target=[0.51, -0.09, 0.4]
+  reached=False, min_error_mm=28.37723327377304
+[15/24] ind-015 target=[0.51, 0.015, 0.32]
+  reached=False, min_error_mm=18.128689645063318
+[16/24] ind-016 target=[0.51, 0.015, 0.4]
+  reached=False, min_error_mm=19.193626250333296
+[17/24] ind-017 target=[0.51, 0.09, 0.32]
+  reached=True, min_error_mm=14.524376562279027
+[18/24] ind-018 target=[0.51, 0.09, 0.4]
+  reached=True, min_error_mm=13.265366673301559
+[19/24] ind-019 target=[0.57, -0.09, 0.32]
+  reached=True, min_error_mm=7.016110713123828
+[20/24] ind-020 target=[0.57, -0.09, 0.4]
+  reached=False, min_error_mm=22.132095646034898
+[21/24] ind-021 target=[0.57, 0.015, 0.32]
+  reached=True, min_error_mm=13.70686441368336
+[22/24] ind-022 target=[0.57, 0.015, 0.4]
+  reached=False, min_error_mm=19.15011731298586
+[23/24] ind-023 target=[0.57, 0.09, 0.32]
+  reached=True, min_error_mm=12.342940481455635
+[24/24] ind-024 target=[0.57, 0.09, 0.4]
+  reached=False, min_error_mm=15.218285599108576
+{"full_windows": 24, "full_window_means": {"final_1s_mean_position_error_mm": 24.553353212470203, "mean_policy_action_delta_l2": 1.7066668968764704, "joint_velocity_rms_rad_s": 1.475775810956068}}
+I02 suite completed: 7/24 reached. evidence/i03/parallel-precision-seed1000-kqp4__8p/independent-precision-txeyxdbe/precision/summary.json
+{
+  "all": {
+    "evaluated": 24,
+    "reached": [
+      6,
+      7
+    ],
+    "held_at_end": [
+      2,
+      6
+    ],
+    "reached_changes": {
+      "retained": [
+        "ind-019",
+        "ind-021",
+        "ind-023"
+      ],
+      "new": [
+        "ind-004",
+        "ind-012",
+        "ind-017",
+        "ind-018"
+      ],
+      "lost": [
+        "ind-020",
+        "ind-022",
+        "ind-024"
+      ]
+    },
+    "held_at_end_changes": {
+      "retained": [
+        "ind-019"
+      ],
+      "new": [
+        "ind-012",
+        "ind-017",
+        "ind-018",
+        "ind-021",
+        "ind-023"
+      ],
+      "lost": [
+        "ind-024"
+      ]
+    }
+  },
+  "low_x": {
+    "evaluated": 12,
+    "reached": [
+      0,
+      2
+    ],
+    "held_at_end": [
+      0,
+      1
+    ],
+    "reached_changes": {
+      "retained": [],
+      "new": [
+        "ind-004",
+        "ind-012"
+      ],
+      "lost": []
+    },
+    "held_at_end_changes": {
+      "retained": [],
+      "new": [
+        "ind-012"
+      ],
+      "lost": []
+    }
+  },
+  "other_x": {
+    "evaluated": 12,
+    "reached": [
+      6,
+      5
+    ],
+    "held_at_end": [
+      2,
+      5
+    ],
+    "reached_changes": {
+      "retained": [
+        "ind-019",
+        "ind-021",
+        "ind-023"
+      ],
+      "new": [
+        "ind-017",
+        "ind-018"
+      ],
+      "lost": [
+        "ind-020",
+        "ind-022",
+        "ind-024"
+      ]
+    },
+    "held_at_end_changes": {
+      "retained": [
+        "ind-019"
+      ],
+      "new": [
+        "ind-017",
+        "ind-018",
+        "ind-021",
+        "ind-023"
+      ],
+      "lost": [
+        "ind-024"
+      ]
+    }
+  },
+  "negative_y": {
+    "evaluated": 8,
+    "reached": [
+      2,
+      1
+    ],
+    "held_at_end": [
+      1,
+      1
+    ],
+    "reached_changes": {
+      "retained": [
+        "ind-019"
+      ],
+      "new": [],
+      "lost": [
+        "ind-020"
+      ]
+    },
+    "held_at_end_changes": {
+      "retained": [
+        "ind-019"
+      ],
+      "new": [],
+      "lost": []
+    }
+  }
+}
+I03 independent precision comparison: evidence/i03/parallel-precision-seed1000-kqp4__8p/independent-precision-txeyxdbe/comparison.json
