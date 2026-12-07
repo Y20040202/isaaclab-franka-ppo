@@ -429,6 +429,19 @@ python -u scripts/run_i03_parallel_precision.py \
 
 结果记录在 `independent-precision-*/comparison.json`。检查 `regions.low_x` 和 `regions.negative_y` 的到达与末段保持，同时比较 `regions.other_x` 的丢失用例和两组的末秒姿态误差。三种子的旧回归已有分化，这一轮用于确定细粒度位置奖励在种子 1001 上的收益能否跨目标位置复现。
 
+[种子 1001 的 24 目标对照](../evidence/i03/parallel-precision-seed1001-independent.json)中，到达和末段保持均由 6/24 增至 24/24。低 X 保持由 0/12 增至 12/12，负 Y 由 2/8 增至 8/8。末秒平均位置误差由 32.28 mm 降至 10.71 mm，策略相邻动作变化量由 1.607 增至 1.867。该组复现了种子 1001 在 30 目标回归上的位置收益。
+
+沿用 24 个位置，对已有的种子 1002 和 1000 权重分别做同种子配对。先看旧回归中末段保持由 28/30 降至 7/30 的 1002，再看由 5/30 增至 11/30 的 1000。按种子汇报到达、末段保持和新增及丢失用例，再决定是否将 `std=0.03 m` 用于后续扰动测试。
+
+```bash
+python -u scripts/run_i03_parallel_precision.py \
+  --evaluate-run evidence/i03/parallel-precision-seed1002-2ut8bz08 \
+  --independent-suite &&
+python -u scripts/run_i03_parallel_precision.py \
+  --evaluate-run evidence/i03/parallel-precision-seed1000-kqp4__8p \
+  --independent-suite
+```
+
 ## I04　把鲁棒性和护栏变成可执行测试
 
 ### 控制延迟试跑

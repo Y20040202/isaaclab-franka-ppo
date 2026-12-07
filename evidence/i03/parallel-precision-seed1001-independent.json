@@ -1,0 +1,372 @@
+{
+  "source": "Reported 24-target server-side I03 precision reward comparison",
+  "comparison_file": "evidence/i03/parallel-precision-seed1001-kho2qei2/independent-precision-aupna481/comparison.json",
+  "seed": 1001,
+  "isaaclab_revision": "37ddf626871758333d6ed89cf64ad702aef127d0",
+  "suite_sha256": "75753b4cc28cdc11177552b7995436efcda24bd2557df15ece144ae963893cdb",
+  "checkpoint_sha256": {
+    "baseline": "ed9655888e9157918d34b113b15504cf32623f3b4af2385265f21f8d41622ba6",
+    "precision": "6603066b1b2137012a7b8c4f05e673645273813e9efa66e30a25919ad283d9ea"
+  },
+  "fine_position_std_m": {
+    "baseline": 0.1,
+    "precision": 0.03
+  },
+  "action_smoothing_alpha": 1.0,
+  "region_count_order": [
+    "baseline",
+    "precision"
+  ],
+  "groups": {
+    "baseline": {
+      "evaluated": 24,
+      "reached": 6,
+      "held_at_end": 6,
+      "reached_cases": [
+        "ind-019",
+        "ind-020",
+        "ind-021",
+        "ind-022",
+        "ind-023",
+        "ind-024"
+      ],
+      "held_at_end_cases": [
+        "ind-019",
+        "ind-020",
+        "ind-021",
+        "ind-022",
+        "ind-023",
+        "ind-024"
+      ],
+      "final_1s_mean_position_error_mm": 32.28468740299827,
+      "mean_policy_action_delta_l2": 1.6067154676894608,
+      "joint_velocity_rms_rad_s": 1.5331253933544522
+    },
+    "precision": {
+      "evaluated": 24,
+      "reached": 24,
+      "held_at_end": 24,
+      "reached_cases": [
+        "ind-001",
+        "ind-002",
+        "ind-003",
+        "ind-004",
+        "ind-005",
+        "ind-006",
+        "ind-007",
+        "ind-008",
+        "ind-009",
+        "ind-010",
+        "ind-011",
+        "ind-012",
+        "ind-013",
+        "ind-014",
+        "ind-015",
+        "ind-016",
+        "ind-017",
+        "ind-018",
+        "ind-019",
+        "ind-020",
+        "ind-021",
+        "ind-022",
+        "ind-023",
+        "ind-024"
+      ],
+      "held_at_end_cases": [
+        "ind-001",
+        "ind-002",
+        "ind-003",
+        "ind-004",
+        "ind-005",
+        "ind-006",
+        "ind-007",
+        "ind-008",
+        "ind-009",
+        "ind-010",
+        "ind-011",
+        "ind-012",
+        "ind-013",
+        "ind-014",
+        "ind-015",
+        "ind-016",
+        "ind-017",
+        "ind-018",
+        "ind-019",
+        "ind-020",
+        "ind-021",
+        "ind-022",
+        "ind-023",
+        "ind-024"
+      ],
+      "final_1s_mean_position_error_mm": 10.706174556742774,
+      "mean_policy_action_delta_l2": 1.8667579542238018,
+      "joint_velocity_rms_rad_s": 1.5747101298588921
+    }
+  },
+  "regions": {
+    "all": {
+      "evaluated": 24,
+      "reached": [
+        6,
+        24
+      ],
+      "reached_changes": {
+        "retained": [
+          "ind-019",
+          "ind-020",
+          "ind-021",
+          "ind-022",
+          "ind-023",
+          "ind-024"
+        ],
+        "new": [
+          "ind-001",
+          "ind-002",
+          "ind-003",
+          "ind-004",
+          "ind-005",
+          "ind-006",
+          "ind-007",
+          "ind-008",
+          "ind-009",
+          "ind-010",
+          "ind-011",
+          "ind-012",
+          "ind-013",
+          "ind-014",
+          "ind-015",
+          "ind-016",
+          "ind-017",
+          "ind-018"
+        ],
+        "lost": []
+      },
+      "held_at_end": [
+        6,
+        24
+      ],
+      "held_at_end_changes": {
+        "retained": [
+          "ind-019",
+          "ind-020",
+          "ind-021",
+          "ind-022",
+          "ind-023",
+          "ind-024"
+        ],
+        "new": [
+          "ind-001",
+          "ind-002",
+          "ind-003",
+          "ind-004",
+          "ind-005",
+          "ind-006",
+          "ind-007",
+          "ind-008",
+          "ind-009",
+          "ind-010",
+          "ind-011",
+          "ind-012",
+          "ind-013",
+          "ind-014",
+          "ind-015",
+          "ind-016",
+          "ind-017",
+          "ind-018"
+        ],
+        "lost": []
+      }
+    },
+    "low_x": {
+      "evaluated": 12,
+      "reached": [
+        0,
+        12
+      ],
+      "reached_changes": {
+        "retained": [],
+        "new": [
+          "ind-001",
+          "ind-002",
+          "ind-003",
+          "ind-004",
+          "ind-005",
+          "ind-006",
+          "ind-007",
+          "ind-008",
+          "ind-009",
+          "ind-010",
+          "ind-011",
+          "ind-012"
+        ],
+        "lost": []
+      },
+      "held_at_end": [
+        0,
+        12
+      ],
+      "held_at_end_changes": {
+        "retained": [],
+        "new": [
+          "ind-001",
+          "ind-002",
+          "ind-003",
+          "ind-004",
+          "ind-005",
+          "ind-006",
+          "ind-007",
+          "ind-008",
+          "ind-009",
+          "ind-010",
+          "ind-011",
+          "ind-012"
+        ],
+        "lost": []
+      }
+    },
+    "other_x": {
+      "evaluated": 12,
+      "reached": [
+        6,
+        12
+      ],
+      "reached_changes": {
+        "retained": [
+          "ind-019",
+          "ind-020",
+          "ind-021",
+          "ind-022",
+          "ind-023",
+          "ind-024"
+        ],
+        "new": [
+          "ind-013",
+          "ind-014",
+          "ind-015",
+          "ind-016",
+          "ind-017",
+          "ind-018"
+        ],
+        "lost": []
+      },
+      "held_at_end": [
+        6,
+        12
+      ],
+      "held_at_end_changes": {
+        "retained": [
+          "ind-019",
+          "ind-020",
+          "ind-021",
+          "ind-022",
+          "ind-023",
+          "ind-024"
+        ],
+        "new": [
+          "ind-013",
+          "ind-014",
+          "ind-015",
+          "ind-016",
+          "ind-017",
+          "ind-018"
+        ],
+        "lost": []
+      }
+    },
+    "negative_y": {
+      "evaluated": 8,
+      "reached": [
+        2,
+        8
+      ],
+      "reached_changes": {
+        "retained": [
+          "ind-019",
+          "ind-020"
+        ],
+        "new": [
+          "ind-001",
+          "ind-002",
+          "ind-007",
+          "ind-008",
+          "ind-013",
+          "ind-014"
+        ],
+        "lost": []
+      },
+      "held_at_end": [
+        2,
+        8
+      ],
+      "held_at_end_changes": {
+        "retained": [
+          "ind-019",
+          "ind-020"
+        ],
+        "new": [
+          "ind-001",
+          "ind-002",
+          "ind-007",
+          "ind-008",
+          "ind-013",
+          "ind-014"
+        ],
+        "lost": []
+      }
+    }
+  },
+  "min_position_error_mm": {
+    "baseline": {
+      "ind-001": 44.59444694197081,
+      "ind-002": 54.65958265507732,
+      "ind-003": 37.324768838881134,
+      "ind-004": 30.34466214258802,
+      "ind-005": 20.490082019454466,
+      "ind-006": 8.588700693414214,
+      "ind-007": 31.570109381391827,
+      "ind-008": 39.24102880684492,
+      "ind-009": 37.55704606677609,
+      "ind-010": 38.93876596262137,
+      "ind-011": 32.81368999685983,
+      "ind-012": 30.88523243971445,
+      "ind-013": 16.275221525653016,
+      "ind-014": 24.55027607328275,
+      "ind-015": 21.727154236857288,
+      "ind-016": 23.548722004570138,
+      "ind-017": 17.973458099966088,
+      "ind-018": 20.89816590380023,
+      "ind-019": 6.0586526738983455,
+      "ind-020": 5.945191657743307,
+      "ind-021": 7.197926933998643,
+      "ind-022": 6.408307678769971,
+      "ind-023": 2.177010036549255,
+      "ind-024": 6.021997980969431
+    },
+    "precision": {
+      "ind-001": 7.038261290906008,
+      "ind-002": 9.785279944456605,
+      "ind-003": 1.6255996767713468,
+      "ind-004": 3.062342999426725,
+      "ind-005": 6.979898027253104,
+      "ind-006": 8.001094593434903,
+      "ind-007": 2.0432741060098407,
+      "ind-008": 2.095067571467764,
+      "ind-009": 7.2288860823520364,
+      "ind-010": 4.9063634951915,
+      "ind-011": 9.275032786604756,
+      "ind-012": 8.344817518842305,
+      "ind-013": 5.27427479388258,
+      "ind-014": 8.525558981705952,
+      "ind-015": 8.813513536787088,
+      "ind-016": 7.29829787121914,
+      "ind-017": 8.793917664694117,
+      "ind-018": 6.0377491941726555,
+      "ind-019": 8.127580558985201,
+      "ind-020": 3.798390282233956,
+      "ind-021": 4.563379215529938,
+      "ind-022": 6.747560211178548,
+      "ind-023": 6.360008754992175,
+      "ind-024": 4.244606814412768
+    }
+  }
+}
