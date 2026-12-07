@@ -1,0 +1,270 @@
+{
+  "source": "Reported 24-target server-side I03 action-smoothing comparison",
+  "comparison_file": "evidence/i03/action-smoothing-independent-9ensf_c2/comparison.json",
+  "seed": 1001,
+  "checkpoint_sha256": "3963c18680647aeb5d02e848e547e01d1720f64373e5ed8c6993db1aea868d45",
+  "suite_sha256": "75753b4cc28cdc11177552b7995436efcda24bd2557df15ece144ae963893cdb",
+  "action_smoothing_alpha": {
+    "control": 1.0,
+    "smoothed": 0.5
+  },
+  "region_count_order": [
+    "control",
+    "smoothed"
+  ],
+  "groups": {
+    "control": {
+      "evaluated": 24,
+      "reached": 9,
+      "held_at_end": 8,
+      "reached_cases": [
+        "ind-011",
+        "ind-015",
+        "ind-016",
+        "ind-017",
+        "ind-018",
+        "ind-021",
+        "ind-022",
+        "ind-023",
+        "ind-024"
+      ],
+      "held_at_end_cases": [
+        "ind-015",
+        "ind-016",
+        "ind-017",
+        "ind-018",
+        "ind-021",
+        "ind-022",
+        "ind-023",
+        "ind-024"
+      ],
+      "final_1s_mean_position_error_mm": 29.99435522145977,
+      "mean_policy_action_delta_l2": 1.3756260421431925,
+      "joint_velocity_rms_rad_s": 1.2852442419438845
+    },
+    "smoothed": {
+      "evaluated": 24,
+      "reached": 8,
+      "held_at_end": 8,
+      "reached_cases": [
+        "ind-015",
+        "ind-016",
+        "ind-017",
+        "ind-018",
+        "ind-021",
+        "ind-022",
+        "ind-023",
+        "ind-024"
+      ],
+      "held_at_end_cases": [
+        "ind-015",
+        "ind-016",
+        "ind-017",
+        "ind-018",
+        "ind-021",
+        "ind-022",
+        "ind-023",
+        "ind-024"
+      ],
+      "final_1s_mean_position_error_mm": 31.07983617628352,
+      "mean_policy_action_delta_l2": 0.0953641776955113,
+      "joint_velocity_rms_rad_s": 0.6378653908716823
+    }
+  },
+  "regions": {
+    "all": {
+      "evaluated": 24,
+      "reached": [
+        9,
+        8
+      ],
+      "reached_changes": {
+        "retained": [
+          "ind-015",
+          "ind-016",
+          "ind-017",
+          "ind-018",
+          "ind-021",
+          "ind-022",
+          "ind-023",
+          "ind-024"
+        ],
+        "new": [],
+        "lost": [
+          "ind-011"
+        ]
+      },
+      "held_at_end": [
+        8,
+        8
+      ],
+      "held_at_end_changes": {
+        "retained": [
+          "ind-015",
+          "ind-016",
+          "ind-017",
+          "ind-018",
+          "ind-021",
+          "ind-022",
+          "ind-023",
+          "ind-024"
+        ],
+        "new": [],
+        "lost": []
+      },
+      "entered_20mm": [
+        18,
+        16
+      ]
+    },
+    "low_x": {
+      "evaluated": 12,
+      "reached": [
+        1,
+        0
+      ],
+      "reached_changes": {
+        "retained": [],
+        "new": [],
+        "lost": [
+          "ind-011"
+        ]
+      },
+      "held_at_end": [
+        0,
+        0
+      ],
+      "held_at_end_changes": {
+        "retained": [],
+        "new": [],
+        "lost": []
+      },
+      "entered_20mm": [
+        9,
+        8
+      ]
+    },
+    "other_x": {
+      "evaluated": 12,
+      "reached": [
+        8,
+        8
+      ],
+      "reached_changes": {
+        "retained": [
+          "ind-015",
+          "ind-016",
+          "ind-017",
+          "ind-018",
+          "ind-021",
+          "ind-022",
+          "ind-023",
+          "ind-024"
+        ],
+        "new": [],
+        "lost": []
+      },
+      "held_at_end": [
+        8,
+        8
+      ],
+      "held_at_end_changes": {
+        "retained": [
+          "ind-015",
+          "ind-016",
+          "ind-017",
+          "ind-018",
+          "ind-021",
+          "ind-022",
+          "ind-023",
+          "ind-024"
+        ],
+        "new": [],
+        "lost": []
+      },
+      "entered_20mm": [
+        9,
+        8
+      ]
+    },
+    "negative_y": {
+      "evaluated": 8,
+      "reached": [
+        0,
+        0
+      ],
+      "reached_changes": {
+        "retained": [],
+        "new": [],
+        "lost": []
+      },
+      "held_at_end": [
+        0,
+        0
+      ],
+      "held_at_end_changes": {
+        "retained": [],
+        "new": [],
+        "lost": []
+      },
+      "entered_20mm": [
+        2,
+        2
+      ]
+    }
+  },
+  "min_position_error_mm": {
+    "control": {
+      "ind-001": 22.121737331597753,
+      "ind-002": 42.72075249950914,
+      "ind-003": 19.32741007436782,
+      "ind-004": 16.710922646162782,
+      "ind-005": 15.684684513589376,
+      "ind-006": 10.85293450135709,
+      "ind-007": 7.140553143502786,
+      "ind-008": 32.74593696965709,
+      "ind-009": 12.015447355381266,
+      "ind-010": 18.560581442937202,
+      "ind-011": 11.402459584837409,
+      "ind-012": 17.612824279203885,
+      "ind-013": 19.242044846388303,
+      "ind-014": 33.76864325088563,
+      "ind-015": 6.521226577665048,
+      "ind-016": 10.786846358484885,
+      "ind-017": 4.637846433541729,
+      "ind-018": 5.473370527652668,
+      "ind-019": 26.862462965755874,
+      "ind-020": 35.30911627881641,
+      "ind-021": 10.26023227534049,
+      "ind-022": 7.5204307591065644,
+      "ind-023": 5.359361805143657,
+      "ind-024": 4.3610196941355115
+    },
+    "smoothed": {
+      "ind-001": 10.817351564118072,
+      "ind-002": 22.8800504962378,
+      "ind-003": 25.658516942724784,
+      "ind-004": 18.091796967425307,
+      "ind-005": 25.235694566487968,
+      "ind-006": 19.218277785230867,
+      "ind-007": 6.852824246118372,
+      "ind-008": 29.258313534955064,
+      "ind-009": 19.25775091213093,
+      "ind-010": 19.292326304694896,
+      "ind-011": 18.047578819452497,
+      "ind-012": 18.621309611617704,
+      "ind-013": 24.167668236962225,
+      "ind-014": 30.98333428447586,
+      "ind-015": 15.26179984725654,
+      "ind-016": 11.706343143439272,
+      "ind-017": 12.497886552872181,
+      "ind-018": 9.488985427537981,
+      "ind-019": 27.835413552235785,
+      "ind-020": 33.971609885966075,
+      "ind-021": 14.872870862260728,
+      "ind-022": 12.458791846197943,
+      "ind-023": 8.571807724031736,
+      "ind-024": 4.933404888953201
+    }
+  }
+}

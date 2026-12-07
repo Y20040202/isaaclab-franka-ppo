@@ -415,6 +415,20 @@ python -u scripts/evaluate_i03_action_smoothing.py \
 
 脚本对这组新位置运行 `alpha=1.0` 和 `alpha=0.5` 各 24 个闭环回合，并输出逐用例的末段保持得失、到达时间、末秒位姿误差和动作变化量。该组检验同一训练种子内的目标位置泛化。跨种子稳定性需要另用同一训练配方产生的检查点配对复测。
 
+[24 目标实测](../evidence/i03/action-smoothing-seed1001-independent.json)中，关节速度 RMS 从 1.285 降至 0.638 rad/s，末段保持均为 8/24。低 X 末段保持均为 0/12，其余位置保留原有 8 个末段保持。原本只短暂到达的 `ind-011` 在平滑后未满足连续 10 步。8 个负 Y 目标在两组的到达数均为 0。
+
+### 在相同 24 个位置比较已训练的位置奖励
+
+复用同为种子 1001、2048 环境、600 轮的两个已有检查点，分别使用精细位置奖励尺度 `std=0.10 m` 和 `std=0.03 m`，均直接执行策略动作。先核对训练配置和检查点哈希，再在固定的 24 个位置各跑一遍。低 X 采样权重继续作为独立记录，以免将采样效果与位置奖励改动混在一起。
+
+```bash
+python -u scripts/run_i03_parallel_precision.py \
+  --evaluate-run evidence/i03/parallel-precision-seed1001-kho2qei2 \
+  --independent-suite
+```
+
+结果记录在 `independent-precision-*/comparison.json`。检查 `regions.low_x` 和 `regions.negative_y` 的到达与末段保持，同时比较 `regions.other_x` 的丢失用例和两组的末秒姿态误差。三种子的旧回归已有分化，这一轮用于确定细粒度位置奖励在种子 1001 上的收益能否跨目标位置复现。
+
 ## I04　把鲁棒性和护栏变成可执行测试
 
 ### 控制延迟试跑
