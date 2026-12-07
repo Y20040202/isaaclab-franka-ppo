@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 from statistics import fmean
 
+from evaluate_i02 import POSITION_LIMIT_M
 from evaluate_i03_pair import evaluate as evaluate_policy
 from run_i03_budget_probe import DESIGN, SEEDS, reference_run, score_suite
 from run_i03_pilot import LAB, ROOT, sha256, write_json
@@ -68,7 +69,24 @@ def score(directory, summary):
     metrics = score_suite(directory, summary)
     if len(reached) != metrics["reached"]:
         raise ValueError(f"Inconsistent benchmark reach count: {directory}")
-    return {**metrics, "reached_cases": reached}
+    limit_mm = POSITION_LIMIT_M * 1000
+    entered = {row["case_id"] for row in rows if float(row["min_position_error_mm"]) <= limit_mm}
+    reached_set = set(reached)
+    held = set(metrics["held_at_end_cases"])
+    if not held <= reached_set <= entered:
+        raise ValueError(f"Inconsistent benchmark threshold results: {directory}")
+    case_ids = summary["case_ids"]
+    outcomes = {
+        "never_entered": [case for case in case_ids if case not in entered],
+        "entered_without_reaching": [case for case in case_ids if case in entered - reached_set],
+        "reached_without_holding_at_end": [case for case in reached if case not in held],
+        "held_at_end": metrics["held_at_end_cases"],
+    }
+    return {
+        **metrics,
+        "reached_cases": reached,
+        "threshold_outcomes": {name: {"count": len(ids), "cases": ids} for name, ids in outcomes.items()},
+    }
 
 
 def changes(case_ids, baseline, parallel):

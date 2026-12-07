@@ -1,0 +1,282 @@
+{
+  "source": "Reported terminal output and per-case minima from the I03 parallel benchmark logs",
+  "checkpoint_trace_report": "evidence/i03/budget-seed1001-QxE7nA/checkpoint-diagnostics-4ig0_pt9/timeline.json",
+  "training_seed": 1001,
+  "position_limit_mm": 20,
+  "hold_steps_required": 10,
+  "checkpoints": [
+    {
+      "case_id": "dev-001",
+      "model": 300,
+      "closest_s": 1.5,
+      "closest_mm": 19.53607314538869,
+      "threshold_entries": 1,
+      "last_in_s": 1.5,
+      "last_exit_s": 1.5333333333333332,
+      "longest_hold_steps": 1,
+      "held_at_end": false,
+      "final_1s_mm": 32.862816538961326,
+      "last_xyz_error_mm": [
+        -32.2590172290802,
+        9.887740015983582,
+        -13.380646705627441
+      ],
+      "final_1s_joint_rms_rad_s": 1.4067618867066518
+    },
+    {
+      "case_id": "dev-001",
+      "model": 500,
+      "closest_s": 1.2333333333333334,
+      "closest_mm": 9.344117766130244,
+      "threshold_entries": 1,
+      "last_in_s": 1.3,
+      "last_exit_s": 1.3333333333333333,
+      "longest_hold_steps": 9,
+      "held_at_end": false,
+      "final_1s_mm": 75.29857206243057,
+      "last_xyz_error_mm": [
+        41.43106937408447,
+        24.90808814764023,
+        -61.316221952438354
+      ],
+      "final_1s_joint_rms_rad_s": 2.133940786153557
+    },
+    {
+      "case_id": "dev-001",
+      "model": 599,
+      "closest_s": 1.1666666666666667,
+      "closest_mm": 10.511376003969142,
+      "threshold_entries": 1,
+      "last_in_s": 1.2666666666666666,
+      "last_exit_s": 1.3,
+      "longest_hold_steps": 9,
+      "held_at_end": false,
+      "final_1s_mm": 104.78113948318608,
+      "last_xyz_error_mm": [
+        30.032098293304443,
+        82.00808614492416,
+        -62.36463785171509
+      ],
+      "final_1s_joint_rms_rad_s": 2.131717064184144
+    },
+    {
+      "case_id": "dev-003",
+      "model": 300,
+      "closest_s": 0.7666666666666666,
+      "closest_mm": 13.228062532369282,
+      "threshold_entries": 23,
+      "last_in_s": 5.0,
+      "last_exit_s": null,
+      "longest_hold_steps": 4,
+      "held_at_end": false,
+      "final_1s_mm": 22.620616536653856,
+      "last_xyz_error_mm": [
+        9.185820817947388,
+        5.423188209533691,
+        10.012894868850708
+      ],
+      "final_1s_joint_rms_rad_s": 1.3095470320380795
+    },
+    {
+      "case_id": "dev-003",
+      "model": 500,
+      "closest_s": 1.1333333333333333,
+      "closest_mm": 18.295432897846116,
+      "threshold_entries": 2,
+      "last_in_s": 1.1333333333333333,
+      "last_exit_s": 1.1666666666666667,
+      "longest_hold_steps": 1,
+      "held_at_end": false,
+      "final_1s_mm": 33.91910363493344,
+      "last_xyz_error_mm": [
+        25.946468114852905,
+        -13.735026121139526,
+        18.833041191101074
+      ],
+      "final_1s_joint_rms_rad_s": 1.64539885190194
+    },
+    {
+      "case_id": "dev-003",
+      "model": 599,
+      "closest_s": 1.0666666666666667,
+      "closest_mm": 9.876494298167508,
+      "threshold_entries": 1,
+      "last_in_s": 1.1666666666666667,
+      "last_exit_s": 1.2,
+      "longest_hold_steps": 8,
+      "held_at_end": false,
+      "final_1s_mm": 96.1490561368418,
+      "last_xyz_error_mm": [
+        39.814889430999756,
+        72.86354899406433,
+        -52.93676257133484
+      ],
+      "final_1s_joint_rms_rad_s": 2.1050694892513353
+    }
+  ],
+  "parallel_benchmark_file": "evidence/i03/parallel-2048-benchmark.json",
+  "parallel_benchmark_threshold_outcomes": [
+    {
+      "seed": 1000,
+      "threshold_outcomes": {
+        "never_entered": {
+          "count": 14,
+          "cases": [
+            "hold-001",
+            "hold-002",
+            "hold-005",
+            "hold-006",
+            "hold-007",
+            "hold-008",
+            "hold-009",
+            "hold-010",
+            "hold-011",
+            "hold-012",
+            "hold-013",
+            "hold-014",
+            "hold-015",
+            "hold-016"
+          ]
+        },
+        "entered_without_reaching": {
+          "count": 6,
+          "cases": [
+            "hold-003",
+            "hold-004",
+            "hold-017",
+            "hold-020",
+            "hold-021",
+            "hold-022"
+          ]
+        },
+        "reached_without_holding_at_end": {
+          "count": 5,
+          "cases": [
+            "hold-019",
+            "hold-023",
+            "hold-026",
+            "hold-027",
+            "hold-028"
+          ]
+        },
+        "held_at_end": {
+          "count": 5,
+          "cases": [
+            "hold-018",
+            "hold-024",
+            "hold-025",
+            "hold-029",
+            "hold-030"
+          ]
+        }
+      }
+    },
+    {
+      "seed": 1001,
+      "threshold_outcomes": {
+        "never_entered": {
+          "count": 18,
+          "cases": [
+            "hold-001",
+            "hold-002",
+            "hold-003",
+            "hold-004",
+            "hold-005",
+            "hold-007",
+            "hold-008",
+            "hold-009",
+            "hold-010",
+            "hold-011",
+            "hold-012",
+            "hold-013",
+            "hold-014",
+            "hold-015",
+            "hold-016",
+            "hold-018",
+            "hold-019",
+            "hold-025"
+          ]
+        },
+        "entered_without_reaching": {
+          "count": 1,
+          "cases": [
+            "hold-006"
+          ]
+        },
+        "reached_without_holding_at_end": {
+          "count": 0,
+          "cases": []
+        },
+        "held_at_end": {
+          "count": 11,
+          "cases": [
+            "hold-017",
+            "hold-020",
+            "hold-021",
+            "hold-022",
+            "hold-023",
+            "hold-024",
+            "hold-026",
+            "hold-027",
+            "hold-028",
+            "hold-029",
+            "hold-030"
+          ]
+        }
+      }
+    },
+    {
+      "seed": 1002,
+      "threshold_outcomes": {
+        "never_entered": {
+          "count": 0,
+          "cases": []
+        },
+        "entered_without_reaching": {
+          "count": 0,
+          "cases": []
+        },
+        "reached_without_holding_at_end": {
+          "count": 2,
+          "cases": [
+            "hold-024",
+            "hold-030"
+          ]
+        },
+        "held_at_end": {
+          "count": 28,
+          "cases": [
+            "hold-001",
+            "hold-002",
+            "hold-003",
+            "hold-004",
+            "hold-005",
+            "hold-006",
+            "hold-007",
+            "hold-008",
+            "hold-009",
+            "hold-010",
+            "hold-011",
+            "hold-012",
+            "hold-013",
+            "hold-014",
+            "hold-015",
+            "hold-016",
+            "hold-017",
+            "hold-018",
+            "hold-019",
+            "hold-020",
+            "hold-021",
+            "hold-022",
+            "hold-023",
+            "hold-025",
+            "hold-026",
+            "hold-027",
+            "hold-028",
+            "hold-029"
+          ]
+        }
+      }
+    }
+  ]
+}
