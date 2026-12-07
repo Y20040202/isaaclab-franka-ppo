@@ -82,12 +82,20 @@ def analyze_case(root, case_id, models, suites=None):
         }
         if angles:
             first_hold = next((window for window in windows if window["steps"] >= hold_steps), None)
+            tail_steps = math.ceil(1 / dt)
             metrics.update(
+                action_smoothing_alpha=summary.get("action_smoothing_alpha", 1.0),
                 first_hold_completed_s=summary["time_to_reach_s"],
                 first_hold_exit_s=first_hold["exit_s"] if first_hold else None,
                 orientation_at_closest_deg=angles[info["closest"]["step"] - 1],
-                final_1s_orientation_deg=fmean(angles[-math.ceil(1 / dt):]),
+                final_1s_orientation_deg=fmean(angles[-tail_steps:]),
             )
+            if "applied_action_1" in rows[0]:
+                applied = [[float(row[f"applied_action_{joint}"]) for joint in JOINTS] for row in rows[-tail_steps:]]
+                if len(applied) >= 2:
+                    metrics["final_1s_applied_action_delta_l2"] = fmean(
+                        math.dist(before, after) for before, after in zip(applied, applied[1:])
+                    )
         traces.append((metrics, samples, targets, velocities, angles))
     if len(signatures) != 1:
         raise ValueError(f"Checkpoints differ in case configuration or time axis: {case_id}")
@@ -189,7 +197,10 @@ def main():
             if suites is not None:
                 summary.update({key: checkpoint[key] for key in (
                     "first_hold_completed_s", "first_hold_exit_s", "orientation_at_closest_deg", "final_1s_orientation_deg",
+                    "action_smoothing_alpha",
                 )})
+                if "final_1s_applied_action_delta_l2" in checkpoint:
+                    summary["final_1s_applied_action_delta_l2"] = checkpoint["final_1s_applied_action_delta_l2"]
             print(json.dumps({"case_id": result["case_id"], **summary}, allow_nan=False), flush=True)
         try:
             plot_case(result, traces, output / f"{result['case_id']}-timeline.png")

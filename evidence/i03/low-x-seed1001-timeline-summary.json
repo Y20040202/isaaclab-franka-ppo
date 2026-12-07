@@ -1,0 +1,139 @@
+{
+  "source": "Server console output of paired I03 trajectory diagnostics",
+  "timeline_file": "evidence/i03/low-x-seed1001-2dxl5uu8/benchmark-2s3erpqg/low_x/checkpoint-diagnostics-ipvvqk2u/timeline.json",
+  "checkpoint_sha256": {
+    "baseline": "ed9655888e9157918d34b113b15504cf32623f3b4af2385265f21f8d41622ba6",
+    "candidate": "3963c18680647aeb5d02e848e547e01d1720f64373e5ed8c6993db1aea868d45"
+  },
+  "suite_sha256": "de432556d4561dba0259fcaeaa3516d12345e72cae983bf78995c285c723deb9",
+  "position_limit_mm": 20,
+  "hold_steps_required": 10,
+  "cases": {
+    "hold-007": {
+      "baseline": {
+        "closest_s": 0.23333333333333334,
+        "closest_mm": 35.5156276713353,
+        "threshold_entries": 0,
+        "last_in_s": null,
+        "last_exit_s": null,
+        "longest_hold_steps": 0,
+        "held_at_end": false,
+        "final_1s_mm": 87.90766665646237,
+        "last_xyz_error_mm": [
+          82.90991187095642,
+          -14.210663735866547,
+          -20.641297101974487
+        ],
+        "final_1s_joint_rms_rad_s": 0.7596400431704835,
+        "first_hold_completed_s": null,
+        "first_hold_exit_s": null,
+        "orientation_at_closest_deg": 121.39267891106982,
+        "final_1s_orientation_deg": 24.233461770170244
+      },
+      "candidate": {
+        "closest_s": 0.26666666666666666,
+        "closest_mm": 7.985642997534386,
+        "threshold_entries": 1,
+        "last_in_s": 0.26666666666666666,
+        "last_exit_s": 0.3,
+        "longest_hold_steps": 1,
+        "held_at_end": false,
+        "final_1s_mm": 55.52840800331969,
+        "last_xyz_error_mm": [
+          28.730392456054688,
+          -11.592112481594086,
+          -45.061320066452026
+        ],
+        "final_1s_joint_rms_rad_s": 1.0279795942735828,
+        "first_hold_completed_s": null,
+        "first_hold_exit_s": null,
+        "orientation_at_closest_deg": 109.32805815740191,
+        "final_1s_orientation_deg": 19.390885880079775
+      }
+    },
+    "hold-009": {
+      "baseline": {
+        "closest_s": 0.3,
+        "closest_mm": 36.984023966124546,
+        "threshold_entries": 0,
+        "last_in_s": null,
+        "last_exit_s": null,
+        "longest_hold_steps": 0,
+        "held_at_end": false,
+        "final_1s_mm": 41.655075787972436,
+        "last_xyz_error_mm": [
+          39.630115032196045,
+          -6.5294187515974045,
+          -15.049844980239868
+        ],
+        "final_1s_joint_rms_rad_s": 1.8535306886369216,
+        "first_hold_completed_s": null,
+        "first_hold_exit_s": null,
+        "orientation_at_closest_deg": 95.44466048059715,
+        "final_1s_orientation_deg": 13.50104935043263
+      },
+      "candidate": {
+        "closest_s": 1.1333333333333333,
+        "closest_mm": 12.070633701705088,
+        "threshold_entries": 56,
+        "last_in_s": 5.0,
+        "last_exit_s": null,
+        "longest_hold_steps": 11,
+        "held_at_end": false,
+        "final_1s_mm": 20.58396300137519,
+        "last_xyz_error_mm": [
+          9.213924407958984,
+          -11.222864501178265,
+          -10.693788528442383
+        ],
+        "final_1s_joint_rms_rad_s": 1.5222055360414695,
+        "first_hold_completed_s": 1.3,
+        "first_hold_exit_s": 1.3666666666666667,
+        "orientation_at_closest_deg": 33.27406225875542,
+        "final_1s_orientation_deg": 22.509072938721097
+      }
+    },
+    "hold-011": {
+      "baseline": {
+        "closest_s": 0.3,
+        "closest_mm": 27.699036887777336,
+        "threshold_entries": 0,
+        "last_in_s": null,
+        "last_exit_s": null,
+        "longest_hold_steps": 0,
+        "held_at_end": false,
+        "final_1s_mm": 36.8241295900575,
+        "last_xyz_error_mm": [
+          32.90364146232605,
+          6.153441965579987,
+          -17.37263798713684
+        ],
+        "final_1s_joint_rms_rad_s": 1.816699525214596,
+        "first_hold_completed_s": null,
+        "first_hold_exit_s": null,
+        "orientation_at_closest_deg": 83.71666560017331,
+        "final_1s_orientation_deg": 11.831329410018508
+      },
+      "candidate": {
+        "closest_s": 1.1666666666666667,
+        "closest_mm": 9.177283190422758,
+        "threshold_entries": 56,
+        "last_in_s": 4.966666666666667,
+        "last_exit_s": 5.0,
+        "longest_hold_steps": 16,
+        "held_at_end": false,
+        "final_1s_mm": 17.4203131371943,
+        "last_xyz_error_mm": [
+          6.565570831298828,
+          -10.627157986164093,
+          -15.875041484832764
+        ],
+        "final_1s_joint_rms_rad_s": 1.5900640775239594,
+        "first_hold_completed_s": 1.1666666666666667,
+        "first_hold_exit_s": 1.4,
+        "orientation_at_closest_deg": 30.86702163297289,
+        "final_1s_orientation_deg": 21.25468490582265
+      }
+    }
+  }
+}

@@ -34,6 +34,23 @@ class ActionDelay:
         return self.pending.popleft()
 
 
+class ActionSmoother:
+    """Blend each policy action with the previous filtered command."""
+
+    def __init__(self, alpha):
+        if not 0 < alpha <= 1:
+            raise ValueError("Action smoothing alpha must be in (0, 1].")
+        self.alpha = alpha
+        self.previous = None
+
+    def submit(self, current):
+        if self.alpha == 1:
+            return current
+        filtered = current if self.previous is None else self.previous.lerp(current, self.alpha)
+        self.previous = filtered.clone()
+        return filtered
+
+
 def summarize(rows, planned_steps, control_dt):
     """Score sampled positions after each control step."""
     first_reach = None
@@ -87,6 +104,7 @@ def recover_result(run_dir, case):
     rows = []
     saved_target = None
     delay_steps = 0
+    action_smoothing_alpha = 1.0
     with trace.open(newline="") as stream:
         for step, row in enumerate(csv.DictReader(stream), start=1):
             time_s = float(row["sim_time_s"])
@@ -96,10 +114,12 @@ def recover_result(run_dir, case):
             error = math.dist(position, target[:3])
             logged_error = float(row["position_error_m"])
             recorded_delay = int(row.get("delay_steps", 0))
+            recorded_alpha = float(row.get("action_smoothing_alpha", 1.0))
             if step == 1:
                 control_dt = time_s
                 saved_target = target
                 delay_steps = recorded_delay
+                action_smoothing_alpha = recorded_alpha
                 if math.dist(target[:3], case["target_pos_base_m"]) > 1e-6:
                     raise ValueError("Recorded target does not match the selected case.")
             if not (
@@ -110,6 +130,8 @@ def recover_result(run_dir, case):
                 and target == saved_target
                 and recorded_delay == delay_steps
                 and delay_steps in DELAY_STEPS
+                and recorded_alpha == action_smoothing_alpha
+                and 0 < action_smoothing_alpha <= 1
                 and math.isclose(error, logged_error, abs_tol=1e-9)
             ):
                 raise ValueError(f"Inconsistent trajectory at step {step}.")
@@ -125,6 +147,7 @@ def recover_result(run_dir, case):
         **summarize(rows, planned_steps, control_dt),
         "delay_steps": delay_steps,
         "delay_ms": 1000 * delay_steps * control_dt,
+        "action_smoothing_alpha": action_smoothing_alpha,
         "result_source": "trajectory_recovery",
         "trajectory_file": trace.name,
         "terminated_early_at_step": None,
@@ -155,19 +178,19 @@ def reset_case_joints(env, env_ids, arm_positions_rad):
     robot.write_joint_state_to_sim(positions, positions.new_zeros(positions.shape), env_ids=env_ids)
 
 
-def evaluate(case, checkpoint, run_dir, provenance, delay_steps=0):
+def evaluate(case, checkpoint, run_dir, provenance, delay_steps=0, action_smoothing_alpha=1.0):
     # Initialize Omniverse before importing extensions that need a running app.
     from isaaclab.app import AppLauncher
 
     os.environ.update(ENABLE_CAMERAS="0", LIVESTREAM="0")
     app = AppLauncher(headless=True, experience="isaaclab.python.headless.kit").app
     try:
-        rollout(case, checkpoint, run_dir, provenance, delay_steps)
+        rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing_alpha)
     finally:
         app.close()
 
 
-def rollout(case, checkpoint, run_dir, provenance, delay_steps):
+def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing_alpha=1.0):
     import gymnasium as gym
     import torch
     from rsl_rl.runners import OnPolicyRunner
@@ -232,6 +255,7 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps):
             if not torch.isfinite(hold_action).all().item():
                 raise RuntimeError("The action mapping did not produce a finite hold command.")
         action_delay = ActionDelay(delay_steps, hold_action)
+        action_smoother = ActionSmoother(action_smoothing_alpha)
         target = sim.command_manager.get_command("ee_pose").clone()
         if math.dist(target[0, :3].tolist(), case["target_pos_base_m"]) > 1e-6:
             raise RuntimeError(f"Configured and observed target positions differ: {target}")
@@ -243,7 +267,7 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps):
         print(f"Case {case['case_id']}: start {start_pos}, target {target[0].tolist()}", flush=True)
 
         fields = [
-            "step", "sim_time_s", "position_error_m", "orientation_error_rad", "delay_steps",
+            "step", "sim_time_s", "position_error_m", "orientation_error_rad", "delay_steps", "action_smoothing_alpha",
             *(f"{name}_{axis}_base_m" for name in ("ee", "target") for axis in "xyz"),
             *(f"{name}_{axis}_base" for name in ("ee", "target") for axis in "qw qx qy qz".split()),
             *(f"{name}_{i}" for name in (
@@ -256,7 +280,8 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps):
             obs = wrapped.get_observations()
             for step in range(1, planned_steps + 1):
                 actions = policy(obs)
-                obs, _, dones, _ = wrapped.step(action_delay.submit(actions))
+                submitted = action_delay.submit(action_smoother.submit(actions))
+                obs, _, dones, _ = wrapped.step(submitted)
                 if dones[0].item():
                     # Isaac Lab auto-resets on done. Exclude that step's reset state.
                     terminated_step = step
@@ -264,6 +289,12 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps):
                 if not torch.equal(target, sim.command_manager.get_command("ee_pose")):
                     raise RuntimeError(f"Target changed during evaluation at step {step}.")
                 joint_targets = arm_action.processed_actions[0, action_order].tolist()
+                if action_smoothing_alpha < 1:
+                    expected = submitted if agent_cfg.clip_actions is None else submitted.clamp(
+                        -agent_cfg.clip_actions, agent_cfg.clip_actions,
+                    )
+                    if not torch.allclose(expected, arm_action.raw_actions, rtol=0, atol=1e-6):
+                        raise RuntimeError(f"Arm actions differ from filtered commands at step {step}.")
                 if step <= delay_steps and math.dist(joint_targets, start_pos) > 1e-6:
                     raise RuntimeError(f"Hold command did not preserve initial joint targets at step {step}.")
                 position, quaternion = subtract_frame_transforms(
@@ -273,7 +304,7 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps):
                 ee_pos, goal_pos = position[0].tolist(), target[0, :3].tolist()
                 values = [
                     step, step * dt, math.dist(ee_pos, goal_pos),
-                    quat_error_magnitude(quaternion, target[:, 3:7]).item(), delay_steps,
+                    quat_error_magnitude(quaternion, target[:, 3:7]).item(), delay_steps, action_smoothing_alpha,
                     *ee_pos, *goal_pos, *quaternion[0].tolist(), *target[0, 3:7].tolist(),
                     *robot.data.joint_pos[0, arm_ids].tolist(), *robot.data.joint_vel[0, arm_ids].tolist(),
                     *actions[0, action_order].tolist(), *arm_action.raw_actions[0, action_order].tolist(),
@@ -293,6 +324,7 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps):
             **summarize_motion(rows),
             "delay_steps": delay_steps,
             "delay_ms": 1000 * delay_steps * dt,
+            "action_smoothing_alpha": action_smoothing_alpha,
             "action_clip": agent_cfg.clip_actions,
             "terminated_early_at_step": terminated_step,
             "initial_joint_pos_rad": start_pos,
@@ -308,14 +340,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--case", type=Path, default=ROOT / "configs/i02-dev-001.json")
-    parser.add_argument("--delay-steps", type=int, choices=DELAY_STEPS,
-                        help="Delay arm commands by this many control steps (default: 0).")
+    intervention = parser.add_mutually_exclusive_group()
+    intervention.add_argument("--delay-steps", type=int, choices=DELAY_STEPS,
+                              help="Delay arm commands by this many control steps (default: 0).")
+    intervention.add_argument("--action-smoothing-alpha", type=float,
+                              help="Weight of the current policy action in the EMA (default: 1.0).")
     outputs = parser.add_mutually_exclusive_group()
     outputs.add_argument("--recover-run", type=Path, help="Rebuild a missing summary from a complete trajectory.")
     outputs.add_argument("--output-dir", type=Path, help="Write a new evaluation to this directory.")
     args = parser.parse_args()
-    if args.recover_run is not None and args.delay_steps is not None:
-        parser.error("--recover-run reads the delay from the trajectory.")
+    if args.recover_run is not None and (args.delay_steps is not None or args.action_smoothing_alpha is not None):
+        parser.error("--recover-run reads the intervention settings from the trajectory.")
+    alpha = 1.0 if args.action_smoothing_alpha is None else args.action_smoothing_alpha
+    if not 0 < alpha <= 1:
+        parser.error("--action-smoothing-alpha must be in (0, 1].")
     checkpoint = args.checkpoint.resolve(strict=True)
     with checkpoint.open("rb") as stream:
         checksum = hashlib.file_digest(stream, "sha256").hexdigest()
@@ -345,7 +383,7 @@ def main():
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         run = Path(tempfile.mkdtemp(prefix=f"fixed-{stamp}-", dir=evidence))
     print(f"I02 run: {run}", flush=True)
-    evaluate(case, checkpoint, run, provenance, args.delay_steps or 0)
+    evaluate(case, checkpoint, run, provenance, args.delay_steps or 0, alpha)
 
 
 if __name__ == "__main__":

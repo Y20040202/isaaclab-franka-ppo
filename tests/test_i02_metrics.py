@@ -1,11 +1,30 @@
 import unittest
 
-from scripts.evaluate_i02 import ActionDelay, summarize
+from scripts.evaluate_i02 import ActionDelay, ActionSmoother, summarize
 
 
 class CommandSample(list):
     def clone(self):
         return CommandSample(self)
+
+    def lerp(self, other, alpha):
+        return CommandSample(a + alpha * (b - a) for a, b in zip(self, other, strict=True))
+
+
+class ActionSmootherTests(unittest.TestCase):
+    def test_previous_filtered_command_and_first_step(self):
+        smoother = ActionSmoother(0.5)
+        self.assertEqual(smoother.submit(CommandSample([0])), [0])
+        second = smoother.submit(CommandSample([4]))
+        self.assertEqual(second, [2])
+        second[0] = 100
+        self.assertEqual(smoother.submit(CommandSample([0])), [1])
+        self.assertEqual(ActionSmoother(0.5).submit(CommandSample([7])), [7])
+
+    def test_one_passthrough(self):
+        smoother = ActionSmoother(1)
+        for sample in (CommandSample([1]), CommandSample([9])):
+            self.assertIs(smoother.submit(sample), sample)
 
 
 class ActionDelayTests(unittest.TestCase):
