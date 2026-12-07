@@ -1,0 +1,9 @@
+{
+  "original_x_range_m": [0.35, 0.65],
+  "extra_x_range_m": [0.4, 0.48],
+  "extra_x_probability": 0.3,
+  "fine_position_std_m": 0.1,
+  "num_envs": 2048,
+  "max_iterations": 600,
+  "num_steps_per_env": 24
+}

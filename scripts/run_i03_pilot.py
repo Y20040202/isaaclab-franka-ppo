@@ -39,12 +39,15 @@ def sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def run_logged(command, directory, log_path):
+def run_logged(command, directory, log_path, *, python_path=None):
     print(f"  Log: {log_path}", flush=True)
     started = time.monotonic()
+    environment = {**os.environ, "PYTHONUNBUFFERED": "1", "ENABLE_CAMERAS": "0", "LIVESTREAM": "0"}
+    if python_path is not None:
+        environment["PYTHONPATH"] = os.pathsep.join(filter(None, (str(python_path), environment.get("PYTHONPATH"))))
     with log_path.open("w") as log, subprocess.Popen(
         command, cwd=directory, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-        text=True, errors="replace", env={**os.environ, "PYTHONUNBUFFERED": "1", "ENABLE_CAMERAS": "0", "LIVESTREAM": "0"},
+        text=True, errors="replace", env=environment,
     ) as process:
         for line in process.stdout:
             log.write(line)
@@ -94,7 +97,7 @@ def check_training_config(evidence, config, weight):
         raise RuntimeError(f"Resolved training config differs from the pilot design. See {evidence}")
 
 
-def train_group(group, weight, config, evidence, work):
+def train_group(group, weight, config, evidence, work, *, pose_command_class=None):
     evidence.mkdir()
     work.mkdir(parents=True)
     run_name = f"i03_{group}"
@@ -113,13 +116,16 @@ def train_group(group, weight, config, evidence, work):
         command.append(f"env.rewards.{ORIENTATION_TERM}.weight={config['orientation_tracking_weight']}")
     if "fine_position_std_m" in config:
         command.append(f"env.rewards.{FINE_POSITION_TERM}.params.std={config['fine_position_std_m']}")
+    if pose_command_class is not None:
+        command.append(f"env.commands.ee_pose.class_type={pose_command_class}")
     write_json(evidence / "train-command.json", command)
     print(
         f"I03 {group}: training with action_rate={weight}, "
         f"position_tracking={config['position_tracking_weight']}",
         flush=True,
     )
-    elapsed = run_logged(command, work, evidence / "train.log")
+    python_path = ROOT / "scripts" if pose_command_class is not None else None
+    elapsed = run_logged(command, work, evidence / "train.log", python_path=python_path)
     index = config["max_iterations"] - 1
     checkpoints = list(work.glob(f"logs/rsl_rl/*/*_{run_name}/model_{index}.pt"))
     if len(checkpoints) != 1 or checkpoints[0].stat().st_size == 0:
