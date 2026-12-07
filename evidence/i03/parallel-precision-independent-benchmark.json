@@ -1,0 +1,1049 @@
+{
+  "source": "Reported server precision-reward comparisons on the fixed independent target suite",
+  "suite_sha256": "75753b4cc28cdc11177552b7995436efcda24bd2557df15ece144ae963893cdb",
+  "num_envs": 2048,
+  "max_iterations": 600,
+  "fine_position_std_m": {
+    "baseline": 0.1,
+    "precision": 0.03
+  },
+  "action_smoothing_alpha": 1.0,
+  "complete_pairs": 72,
+  "groups": {
+    "baseline": {
+      "evaluated": 72,
+      "reached": 36,
+      "held_at_end": 32,
+      "final_1s_mean_position_error_mm": 25.051737881219633,
+      "mean_policy_action_delta_l2": 1.6351957029215416,
+      "joint_velocity_rms_rad_s": 1.4422310288436104
+    },
+    "precision": {
+      "evaluated": 72,
+      "reached": 41,
+      "held_at_end": 35,
+      "final_1s_mean_position_error_mm": 20.56623908830483,
+      "mean_policy_action_delta_l2": 1.6947869986035802,
+      "joint_velocity_rms_rad_s": 1.4840353947331542
+    }
+  },
+  "pair_transitions": {
+    "reached": {
+      "retained": 19,
+      "new": 22,
+      "lost": 17
+    },
+    "held_at_end": {
+      "retained": 12,
+      "new": 23,
+      "lost": 20
+    }
+  },
+  "results": [
+    {
+      "seed": 1000,
+      "comparison_file": "evidence/i03/parallel-precision-seed1000-kqp4__8p/independent-precision-txeyxdbe/comparison.json",
+      "suite_sha256": "75753b4cc28cdc11177552b7995436efcda24bd2557df15ece144ae963893cdb",
+      "isaaclab_revision": "37ddf626871758333d6ed89cf64ad702aef127d0",
+      "checkpoint_sha256": {
+        "baseline": "5b886dd25a3c4159b82e3c772be7d1c8260fa6413468551446c16a6ecb1a2b4a",
+        "precision": "223a292dbdc388ba21ab4917a948ff25cf93fda449e71d9b2e901efa465b5753"
+      },
+      "fine_position_std_m": {
+        "baseline": 0.1,
+        "precision": 0.03
+      },
+      "action_smoothing_alpha": 1.0,
+      "region_count_order": [
+        "baseline",
+        "precision"
+      ],
+      "groups": {
+        "baseline": {
+          "evaluated": 24,
+          "reached": 6,
+          "held_at_end": 2,
+          "reached_cases": [
+            "ind-019",
+            "ind-020",
+            "ind-021",
+            "ind-022",
+            "ind-023",
+            "ind-024"
+          ],
+          "held_at_end_cases": [
+            "ind-019",
+            "ind-024"
+          ],
+          "final_1s_mean_position_error_mm": 34.38652669325129,
+          "mean_policy_action_delta_l2": 1.7415211898062866,
+          "joint_velocity_rms_rad_s": 1.4388104055938407
+        },
+        "precision": {
+          "evaluated": 24,
+          "reached": 7,
+          "held_at_end": 6,
+          "reached_cases": [
+            "ind-004",
+            "ind-012",
+            "ind-017",
+            "ind-018",
+            "ind-019",
+            "ind-021",
+            "ind-023"
+          ],
+          "held_at_end_cases": [
+            "ind-012",
+            "ind-017",
+            "ind-018",
+            "ind-019",
+            "ind-021",
+            "ind-023"
+          ],
+          "final_1s_mean_position_error_mm": 24.553353212470203,
+          "mean_policy_action_delta_l2": 1.7066668968764704,
+          "joint_velocity_rms_rad_s": 1.475775810956068
+        }
+      },
+      "regions": {
+        "all": {
+          "evaluated": 24,
+          "reached": [
+            6,
+            7
+          ],
+          "reached_changes": {
+            "retained": [
+              "ind-019",
+              "ind-021",
+              "ind-023"
+            ],
+            "new": [
+              "ind-004",
+              "ind-012",
+              "ind-017",
+              "ind-018"
+            ],
+            "lost": [
+              "ind-020",
+              "ind-022",
+              "ind-024"
+            ]
+          },
+          "held_at_end": [
+            2,
+            6
+          ],
+          "held_at_end_changes": {
+            "retained": [
+              "ind-019"
+            ],
+            "new": [
+              "ind-012",
+              "ind-017",
+              "ind-018",
+              "ind-021",
+              "ind-023"
+            ],
+            "lost": [
+              "ind-024"
+            ]
+          }
+        },
+        "low_x": {
+          "evaluated": 12,
+          "reached": [
+            0,
+            2
+          ],
+          "reached_changes": {
+            "retained": [],
+            "new": [
+              "ind-004",
+              "ind-012"
+            ],
+            "lost": []
+          },
+          "held_at_end": [
+            0,
+            1
+          ],
+          "held_at_end_changes": {
+            "retained": [],
+            "new": [
+              "ind-012"
+            ],
+            "lost": []
+          }
+        },
+        "other_x": {
+          "evaluated": 12,
+          "reached": [
+            6,
+            5
+          ],
+          "reached_changes": {
+            "retained": [
+              "ind-019",
+              "ind-021",
+              "ind-023"
+            ],
+            "new": [
+              "ind-017",
+              "ind-018"
+            ],
+            "lost": [
+              "ind-020",
+              "ind-022",
+              "ind-024"
+            ]
+          },
+          "held_at_end": [
+            2,
+            5
+          ],
+          "held_at_end_changes": {
+            "retained": [
+              "ind-019"
+            ],
+            "new": [
+              "ind-017",
+              "ind-018",
+              "ind-021",
+              "ind-023"
+            ],
+            "lost": [
+              "ind-024"
+            ]
+          }
+        },
+        "negative_y": {
+          "evaluated": 8,
+          "reached": [
+            2,
+            1
+          ],
+          "reached_changes": {
+            "retained": [
+              "ind-019"
+            ],
+            "new": [],
+            "lost": [
+              "ind-020"
+            ]
+          },
+          "held_at_end": [
+            1,
+            1
+          ],
+          "held_at_end_changes": {
+            "retained": [
+              "ind-019"
+            ],
+            "new": [],
+            "lost": []
+          }
+        }
+      },
+      "min_position_error_mm": {
+        "baseline": {
+          "ind-001": 37.69526320125539,
+          "ind-002": 42.148791164179535,
+          "ind-003": 14.732755089188664,
+          "ind-004": 11.630355589143997,
+          "ind-005": 20.73605689771965,
+          "ind-006": 18.175356637967646,
+          "ind-007": 34.70590379958092,
+          "ind-008": 36.21814915443849,
+          "ind-009": 20.400072471573104,
+          "ind-010": 19.540201211922387,
+          "ind-011": 24.413281258495232,
+          "ind-012": 20.84527812627803,
+          "ind-013": 23.81040256593996,
+          "ind-014": 24.811431839276082,
+          "ind-015": 26.562048138143616,
+          "ind-016": 20.816958924588896,
+          "ind-017": 23.86591504736176,
+          "ind-018": 15.098608911315086,
+          "ind-019": 7.4085771569475956,
+          "ind-020": 12.580714670762253,
+          "ind-021": 9.764555948100877,
+          "ind-022": 10.643877624946255,
+          "ind-023": 9.745395451424175,
+          "ind-024": 6.821343343212447
+        },
+        "precision": {
+          "ind-001": 42.84880642537864,
+          "ind-002": 31.900808566691122,
+          "ind-003": 33.187304083931934,
+          "ind-004": 16.758598891154865,
+          "ind-005": 27.595918573636066,
+          "ind-006": 20.392849241721386,
+          "ind-007": 33.64275287397773,
+          "ind-008": 32.594621829341946,
+          "ind-009": 25.11464538214617,
+          "ind-010": 18.88436617822076,
+          "ind-011": 19.145250527968756,
+          "ind-012": 12.677977651798274,
+          "ind-013": 25.390661835288114,
+          "ind-014": 28.37723327377304,
+          "ind-015": 18.128689645063318,
+          "ind-016": 19.193626250333296,
+          "ind-017": 14.524376562279027,
+          "ind-018": 13.265366673301559,
+          "ind-019": 7.016110713123828,
+          "ind-020": 22.132095646034898,
+          "ind-021": 13.70686441368336,
+          "ind-022": 19.15011731298586,
+          "ind-023": 12.342940481455635,
+          "ind-024": 15.218285599108576
+        }
+      }
+    },
+    {
+      "source": "Reported 24-target server-side I03 precision reward comparison",
+      "comparison_file": "evidence/i03/parallel-precision-seed1001-kho2qei2/independent-precision-aupna481/comparison.json",
+      "seed": 1001,
+      "isaaclab_revision": "37ddf626871758333d6ed89cf64ad702aef127d0",
+      "suite_sha256": "75753b4cc28cdc11177552b7995436efcda24bd2557df15ece144ae963893cdb",
+      "checkpoint_sha256": {
+        "baseline": "ed9655888e9157918d34b113b15504cf32623f3b4af2385265f21f8d41622ba6",
+        "precision": "6603066b1b2137012a7b8c4f05e673645273813e9efa66e30a25919ad283d9ea"
+      },
+      "fine_position_std_m": {
+        "baseline": 0.1,
+        "precision": 0.03
+      },
+      "action_smoothing_alpha": 1.0,
+      "region_count_order": [
+        "baseline",
+        "precision"
+      ],
+      "groups": {
+        "baseline": {
+          "evaluated": 24,
+          "reached": 6,
+          "held_at_end": 6,
+          "reached_cases": [
+            "ind-019",
+            "ind-020",
+            "ind-021",
+            "ind-022",
+            "ind-023",
+            "ind-024"
+          ],
+          "held_at_end_cases": [
+            "ind-019",
+            "ind-020",
+            "ind-021",
+            "ind-022",
+            "ind-023",
+            "ind-024"
+          ],
+          "final_1s_mean_position_error_mm": 32.28468740299827,
+          "mean_policy_action_delta_l2": 1.6067154676894608,
+          "joint_velocity_rms_rad_s": 1.5331253933544522
+        },
+        "precision": {
+          "evaluated": 24,
+          "reached": 24,
+          "held_at_end": 24,
+          "reached_cases": [
+            "ind-001",
+            "ind-002",
+            "ind-003",
+            "ind-004",
+            "ind-005",
+            "ind-006",
+            "ind-007",
+            "ind-008",
+            "ind-009",
+            "ind-010",
+            "ind-011",
+            "ind-012",
+            "ind-013",
+            "ind-014",
+            "ind-015",
+            "ind-016",
+            "ind-017",
+            "ind-018",
+            "ind-019",
+            "ind-020",
+            "ind-021",
+            "ind-022",
+            "ind-023",
+            "ind-024"
+          ],
+          "held_at_end_cases": [
+            "ind-001",
+            "ind-002",
+            "ind-003",
+            "ind-004",
+            "ind-005",
+            "ind-006",
+            "ind-007",
+            "ind-008",
+            "ind-009",
+            "ind-010",
+            "ind-011",
+            "ind-012",
+            "ind-013",
+            "ind-014",
+            "ind-015",
+            "ind-016",
+            "ind-017",
+            "ind-018",
+            "ind-019",
+            "ind-020",
+            "ind-021",
+            "ind-022",
+            "ind-023",
+            "ind-024"
+          ],
+          "final_1s_mean_position_error_mm": 10.706174556742774,
+          "mean_policy_action_delta_l2": 1.8667579542238018,
+          "joint_velocity_rms_rad_s": 1.5747101298588921
+        }
+      },
+      "regions": {
+        "all": {
+          "evaluated": 24,
+          "reached": [
+            6,
+            24
+          ],
+          "reached_changes": {
+            "retained": [
+              "ind-019",
+              "ind-020",
+              "ind-021",
+              "ind-022",
+              "ind-023",
+              "ind-024"
+            ],
+            "new": [
+              "ind-001",
+              "ind-002",
+              "ind-003",
+              "ind-004",
+              "ind-005",
+              "ind-006",
+              "ind-007",
+              "ind-008",
+              "ind-009",
+              "ind-010",
+              "ind-011",
+              "ind-012",
+              "ind-013",
+              "ind-014",
+              "ind-015",
+              "ind-016",
+              "ind-017",
+              "ind-018"
+            ],
+            "lost": []
+          },
+          "held_at_end": [
+            6,
+            24
+          ],
+          "held_at_end_changes": {
+            "retained": [
+              "ind-019",
+              "ind-020",
+              "ind-021",
+              "ind-022",
+              "ind-023",
+              "ind-024"
+            ],
+            "new": [
+              "ind-001",
+              "ind-002",
+              "ind-003",
+              "ind-004",
+              "ind-005",
+              "ind-006",
+              "ind-007",
+              "ind-008",
+              "ind-009",
+              "ind-010",
+              "ind-011",
+              "ind-012",
+              "ind-013",
+              "ind-014",
+              "ind-015",
+              "ind-016",
+              "ind-017",
+              "ind-018"
+            ],
+            "lost": []
+          }
+        },
+        "low_x": {
+          "evaluated": 12,
+          "reached": [
+            0,
+            12
+          ],
+          "reached_changes": {
+            "retained": [],
+            "new": [
+              "ind-001",
+              "ind-002",
+              "ind-003",
+              "ind-004",
+              "ind-005",
+              "ind-006",
+              "ind-007",
+              "ind-008",
+              "ind-009",
+              "ind-010",
+              "ind-011",
+              "ind-012"
+            ],
+            "lost": []
+          },
+          "held_at_end": [
+            0,
+            12
+          ],
+          "held_at_end_changes": {
+            "retained": [],
+            "new": [
+              "ind-001",
+              "ind-002",
+              "ind-003",
+              "ind-004",
+              "ind-005",
+              "ind-006",
+              "ind-007",
+              "ind-008",
+              "ind-009",
+              "ind-010",
+              "ind-011",
+              "ind-012"
+            ],
+            "lost": []
+          }
+        },
+        "other_x": {
+          "evaluated": 12,
+          "reached": [
+            6,
+            12
+          ],
+          "reached_changes": {
+            "retained": [
+              "ind-019",
+              "ind-020",
+              "ind-021",
+              "ind-022",
+              "ind-023",
+              "ind-024"
+            ],
+            "new": [
+              "ind-013",
+              "ind-014",
+              "ind-015",
+              "ind-016",
+              "ind-017",
+              "ind-018"
+            ],
+            "lost": []
+          },
+          "held_at_end": [
+            6,
+            12
+          ],
+          "held_at_end_changes": {
+            "retained": [
+              "ind-019",
+              "ind-020",
+              "ind-021",
+              "ind-022",
+              "ind-023",
+              "ind-024"
+            ],
+            "new": [
+              "ind-013",
+              "ind-014",
+              "ind-015",
+              "ind-016",
+              "ind-017",
+              "ind-018"
+            ],
+            "lost": []
+          }
+        },
+        "negative_y": {
+          "evaluated": 8,
+          "reached": [
+            2,
+            8
+          ],
+          "reached_changes": {
+            "retained": [
+              "ind-019",
+              "ind-020"
+            ],
+            "new": [
+              "ind-001",
+              "ind-002",
+              "ind-007",
+              "ind-008",
+              "ind-013",
+              "ind-014"
+            ],
+            "lost": []
+          },
+          "held_at_end": [
+            2,
+            8
+          ],
+          "held_at_end_changes": {
+            "retained": [
+              "ind-019",
+              "ind-020"
+            ],
+            "new": [
+              "ind-001",
+              "ind-002",
+              "ind-007",
+              "ind-008",
+              "ind-013",
+              "ind-014"
+            ],
+            "lost": []
+          }
+        }
+      },
+      "min_position_error_mm": {
+        "baseline": {
+          "ind-001": 44.59444694197081,
+          "ind-002": 54.65958265507732,
+          "ind-003": 37.324768838881134,
+          "ind-004": 30.34466214258802,
+          "ind-005": 20.490082019454466,
+          "ind-006": 8.588700693414214,
+          "ind-007": 31.570109381391827,
+          "ind-008": 39.24102880684492,
+          "ind-009": 37.55704606677609,
+          "ind-010": 38.93876596262137,
+          "ind-011": 32.81368999685983,
+          "ind-012": 30.88523243971445,
+          "ind-013": 16.275221525653016,
+          "ind-014": 24.55027607328275,
+          "ind-015": 21.727154236857288,
+          "ind-016": 23.548722004570138,
+          "ind-017": 17.973458099966088,
+          "ind-018": 20.89816590380023,
+          "ind-019": 6.0586526738983455,
+          "ind-020": 5.945191657743307,
+          "ind-021": 7.197926933998643,
+          "ind-022": 6.408307678769971,
+          "ind-023": 2.177010036549255,
+          "ind-024": 6.021997980969431
+        },
+        "precision": {
+          "ind-001": 7.038261290906008,
+          "ind-002": 9.785279944456605,
+          "ind-003": 1.6255996767713468,
+          "ind-004": 3.062342999426725,
+          "ind-005": 6.979898027253104,
+          "ind-006": 8.001094593434903,
+          "ind-007": 2.0432741060098407,
+          "ind-008": 2.095067571467764,
+          "ind-009": 7.2288860823520364,
+          "ind-010": 4.9063634951915,
+          "ind-011": 9.275032786604756,
+          "ind-012": 8.344817518842305,
+          "ind-013": 5.27427479388258,
+          "ind-014": 8.525558981705952,
+          "ind-015": 8.813513536787088,
+          "ind-016": 7.29829787121914,
+          "ind-017": 8.793917664694117,
+          "ind-018": 6.0377491941726555,
+          "ind-019": 8.127580558985201,
+          "ind-020": 3.798390282233956,
+          "ind-021": 4.563379215529938,
+          "ind-022": 6.747560211178548,
+          "ind-023": 6.360008754992175,
+          "ind-024": 4.244606814412768
+        }
+      }
+    },
+    {
+      "seed": 1002,
+      "comparison_file": "evidence/i03/parallel-precision-seed1002-2ut8bz08/independent-precision-3eyxeli9/comparison.json",
+      "suite_sha256": "75753b4cc28cdc11177552b7995436efcda24bd2557df15ece144ae963893cdb",
+      "isaaclab_revision": "37ddf626871758333d6ed89cf64ad702aef127d0",
+      "checkpoint_sha256": {
+        "baseline": "2bd6daae226c037843d8309da7f9310ae51fd8aa5a769e6f4fd12db451e83a98",
+        "precision": "343077abeb9c5a312ec153bb71c35ad48a74c4397764e8b6022c1e850c933e2b"
+      },
+      "fine_position_std_m": {
+        "baseline": 0.1,
+        "precision": 0.03
+      },
+      "action_smoothing_alpha": 1.0,
+      "region_count_order": [
+        "baseline",
+        "precision"
+      ],
+      "groups": {
+        "baseline": {
+          "evaluated": 24,
+          "reached": 24,
+          "held_at_end": 24,
+          "reached_cases": [
+            "ind-001",
+            "ind-002",
+            "ind-003",
+            "ind-004",
+            "ind-005",
+            "ind-006",
+            "ind-007",
+            "ind-008",
+            "ind-009",
+            "ind-010",
+            "ind-011",
+            "ind-012",
+            "ind-013",
+            "ind-014",
+            "ind-015",
+            "ind-016",
+            "ind-017",
+            "ind-018",
+            "ind-019",
+            "ind-020",
+            "ind-021",
+            "ind-022",
+            "ind-023",
+            "ind-024"
+          ],
+          "held_at_end_cases": [
+            "ind-001",
+            "ind-002",
+            "ind-003",
+            "ind-004",
+            "ind-005",
+            "ind-006",
+            "ind-007",
+            "ind-008",
+            "ind-009",
+            "ind-010",
+            "ind-011",
+            "ind-012",
+            "ind-013",
+            "ind-014",
+            "ind-015",
+            "ind-016",
+            "ind-017",
+            "ind-018",
+            "ind-019",
+            "ind-020",
+            "ind-021",
+            "ind-022",
+            "ind-023",
+            "ind-024"
+          ],
+          "final_1s_mean_position_error_mm": 8.48399954740934,
+          "mean_policy_action_delta_l2": 1.5573504512688772,
+          "joint_velocity_rms_rad_s": 1.3547572875825378
+        },
+        "precision": {
+          "evaluated": 24,
+          "reached": 10,
+          "held_at_end": 5,
+          "reached_cases": [
+            "ind-013",
+            "ind-015",
+            "ind-017",
+            "ind-018",
+            "ind-019",
+            "ind-020",
+            "ind-021",
+            "ind-022",
+            "ind-023",
+            "ind-024"
+          ],
+          "held_at_end_cases": [
+            "ind-015",
+            "ind-018",
+            "ind-021",
+            "ind-023",
+            "ind-024"
+          ],
+          "final_1s_mean_position_error_mm": 26.43918949570151,
+          "mean_policy_action_delta_l2": 1.5109361447104683,
+          "joint_velocity_rms_rad_s": 1.4016202433845024
+        }
+      },
+      "regions": {
+        "all": {
+          "evaluated": 24,
+          "reached": [
+            24,
+            10
+          ],
+          "reached_changes": {
+            "retained": [
+              "ind-013",
+              "ind-015",
+              "ind-017",
+              "ind-018",
+              "ind-019",
+              "ind-020",
+              "ind-021",
+              "ind-022",
+              "ind-023",
+              "ind-024"
+            ],
+            "new": [],
+            "lost": [
+              "ind-001",
+              "ind-002",
+              "ind-003",
+              "ind-004",
+              "ind-005",
+              "ind-006",
+              "ind-007",
+              "ind-008",
+              "ind-009",
+              "ind-010",
+              "ind-011",
+              "ind-012",
+              "ind-014",
+              "ind-016"
+            ]
+          },
+          "held_at_end": [
+            24,
+            5
+          ],
+          "held_at_end_changes": {
+            "retained": [
+              "ind-015",
+              "ind-018",
+              "ind-021",
+              "ind-023",
+              "ind-024"
+            ],
+            "new": [],
+            "lost": [
+              "ind-001",
+              "ind-002",
+              "ind-003",
+              "ind-004",
+              "ind-005",
+              "ind-006",
+              "ind-007",
+              "ind-008",
+              "ind-009",
+              "ind-010",
+              "ind-011",
+              "ind-012",
+              "ind-013",
+              "ind-014",
+              "ind-016",
+              "ind-017",
+              "ind-019",
+              "ind-020",
+              "ind-022"
+            ]
+          }
+        },
+        "low_x": {
+          "evaluated": 12,
+          "reached": [
+            12,
+            0
+          ],
+          "reached_changes": {
+            "retained": [],
+            "new": [],
+            "lost": [
+              "ind-001",
+              "ind-002",
+              "ind-003",
+              "ind-004",
+              "ind-005",
+              "ind-006",
+              "ind-007",
+              "ind-008",
+              "ind-009",
+              "ind-010",
+              "ind-011",
+              "ind-012"
+            ]
+          },
+          "held_at_end": [
+            12,
+            0
+          ],
+          "held_at_end_changes": {
+            "retained": [],
+            "new": [],
+            "lost": [
+              "ind-001",
+              "ind-002",
+              "ind-003",
+              "ind-004",
+              "ind-005",
+              "ind-006",
+              "ind-007",
+              "ind-008",
+              "ind-009",
+              "ind-010",
+              "ind-011",
+              "ind-012"
+            ]
+          }
+        },
+        "other_x": {
+          "evaluated": 12,
+          "reached": [
+            12,
+            10
+          ],
+          "reached_changes": {
+            "retained": [
+              "ind-013",
+              "ind-015",
+              "ind-017",
+              "ind-018",
+              "ind-019",
+              "ind-020",
+              "ind-021",
+              "ind-022",
+              "ind-023",
+              "ind-024"
+            ],
+            "new": [],
+            "lost": [
+              "ind-014",
+              "ind-016"
+            ]
+          },
+          "held_at_end": [
+            12,
+            5
+          ],
+          "held_at_end_changes": {
+            "retained": [
+              "ind-015",
+              "ind-018",
+              "ind-021",
+              "ind-023",
+              "ind-024"
+            ],
+            "new": [],
+            "lost": [
+              "ind-013",
+              "ind-014",
+              "ind-016",
+              "ind-017",
+              "ind-019",
+              "ind-020",
+              "ind-022"
+            ]
+          }
+        },
+        "negative_y": {
+          "evaluated": 8,
+          "reached": [
+            8,
+            3
+          ],
+          "reached_changes": {
+            "retained": [
+              "ind-013",
+              "ind-019",
+              "ind-020"
+            ],
+            "new": [],
+            "lost": [
+              "ind-001",
+              "ind-002",
+              "ind-007",
+              "ind-008",
+              "ind-014"
+            ]
+          },
+          "held_at_end": [
+            8,
+            0
+          ],
+          "held_at_end_changes": {
+            "retained": [],
+            "new": [],
+            "lost": [
+              "ind-001",
+              "ind-002",
+              "ind-007",
+              "ind-008",
+              "ind-013",
+              "ind-014",
+              "ind-019",
+              "ind-020"
+            ]
+          }
+        }
+      },
+      "min_position_error_mm": {
+        "baseline": {
+          "ind-001": 9.259013665239799,
+          "ind-002": 4.9522031677069975,
+          "ind-003": 2.352119107080137,
+          "ind-004": 6.943937940550344,
+          "ind-005": 1.6885835220986498,
+          "ind-006": 6.493570572926365,
+          "ind-007": 7.308555687420202,
+          "ind-008": 3.7994149289192674,
+          "ind-009": 4.016222322794535,
+          "ind-010": 2.192158451745485,
+          "ind-011": 0.9006829156646359,
+          "ind-012": 3.05808336472075,
+          "ind-013": 7.683368529013203,
+          "ind-014": 3.2411520745673177,
+          "ind-015": 4.630714188710588,
+          "ind-016": 2.701333669207911,
+          "ind-017": 3.7347935873541145,
+          "ind-018": 4.956353580156518,
+          "ind-019": 3.3069289912603663,
+          "ind-020": 4.086225797306389,
+          "ind-021": 1.5787004484820637,
+          "ind-022": 6.314224286068414,
+          "ind-023": 3.4245393653093092,
+          "ind-024": 4.915381643354605
+        },
+        "precision": {
+          "ind-001": 30.43289737324067,
+          "ind-002": 37.47613424210618,
+          "ind-003": 32.036339945431855,
+          "ind-004": 41.88244726609041,
+          "ind-005": 31.434519247638967,
+          "ind-006": 32.96656389545952,
+          "ind-007": 16.792174291822068,
+          "ind-008": 21.10147182895977,
+          "ind-009": 19.59648767945759,
+          "ind-010": 26.80951398332881,
+          "ind-011": 15.668894683869668,
+          "ind-012": 21.33758219551917,
+          "ind-013": 7.9808292130772935,
+          "ind-014": 9.807316963702284,
+          "ind-015": 8.789519440908654,
+          "ind-016": 12.105811106034503,
+          "ind-017": 15.440462687492017,
+          "ind-018": 8.353569920490827,
+          "ind-019": 7.295486122302506,
+          "ind-020": 6.242257926273962,
+          "ind-021": 7.846457304831807,
+          "ind-022": 9.231096286112134,
+          "ind-023": 7.319410108317227,
+          "ind-024": 11.271712304423371
+        }
+      }
+    }
+  ]
+}
