@@ -393,6 +393,18 @@ bash scripts/run_i03_action_smoothing.sh evidence/i03/low-x-seed1001-2dxl5uu8/A
 
 每个用例以相同的检查点、初态和目标各运行两次。对照组直接执行策略命令（`alpha=1.0`）。实验组首步使用策略原命令，随后把当前策略命令和上一条滤波命令各取一半（`alpha=0.5`），再交给原执行包装器。脚本在仿真中检查执行器收到的动作，并在 `timeline.json` 中同时记录执行动作变化量、阈值进入次数、末段保持和末秒姿态误差。优先看 `hold-009` 和 `hold-011` 是否稳定保持，以及 `hold-017` 是否仍能保持。若动作变化量下降但保持结果不变，继续定位误差偏置和位姿跟踪取舍。
 
+[种子 1001 四用例实测](../evidence/i03/action-smoothing-seed1001-probe.json)中，两组都到达 3/4，末段保持从 1/4 增至 3/4。`hold-009` 和 `hold-011` 的最长连续保持由 11 和 16 步增至 114 和 127 步，`hold-017` 保持成功。`hold-007` 的末秒关节速度 RMS 由 1.028 降至 0.064 rad/s，末秒位置误差仍约 56 mm。这组刻意选择的用例用于决定是否扩跑。
+
+固定 `alpha=0.5`，扩到同一个种子、同一权重的 30 个固定目标。脚本校验权重、Isaac Lab 版本、目标集哈希和逐用例配置，复用低 X 模型未滤波的 30 条完整轨迹作为对照，并只重新运行滤波组。
+
+```bash
+python -u scripts/evaluate_i03_action_smoothing.py \
+  --low-x-run evidence/i03/low-x-seed1001-2dxl5uu8 \
+  --control-suite evidence/i03/low-x-seed1001-2dxl5uu8/benchmark-2s3erpqg/low_x
+```
+
+在新目录 `comparison.json` 中查看 `regions.low_x`、`regions.other_x` 及新增末段保持和丢失用例，两组用 `[control, smoothed]` 的顺序记录。原控制组近段保持 0/12，其余目标保持 12/18。进一步对照两组末秒位置、姿态和执行动作变化量。全套回归结果决定是否使用新目标和额外训练种子验证。
+
 ## I04　把鲁棒性和护栏变成可执行测试
 
 ### 控制延迟试跑

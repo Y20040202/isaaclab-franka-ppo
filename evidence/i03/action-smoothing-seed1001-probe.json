@@ -1,0 +1,127 @@
+{
+  "source": "Reported four-case server-side I03 action-smoothing comparison",
+  "timeline_file": "evidence/i03/action-smoothing-LQgeeE/smoothed/checkpoint-diagnostics-shpbeu6v/timeline.json",
+  "seed": 1001,
+  "checkpoint_sha256": "3963c18680647aeb5d02e848e547e01d1720f64373e5ed8c6993db1aea868d45",
+  "suite_sha256": "de432556d4561dba0259fcaeaa3516d12345e72cae983bf78995c285c723deb9",
+  "action_smoothing_alpha": {
+    "control": 1.0,
+    "smoothed": 0.5
+  },
+  "groups": {
+    "control": {
+      "reached": 3,
+      "final_1s_mean_position_error_mm": 25.930806559566967,
+      "mean_policy_action_delta_l2": 1.6577021803712744,
+      "joint_velocity_rms_rad_s": 1.4992994040014376,
+      "held_at_end": 1,
+      "evaluated": 4
+    },
+    "smoothed": {
+      "reached": 3,
+      "final_1s_mean_position_error_mm": 25.721764282706726,
+      "mean_policy_action_delta_l2": 0.10426294917929552,
+      "joint_velocity_rms_rad_s": 0.6368975623193686,
+      "held_at_end": 3,
+      "evaluated": 4
+    }
+  },
+  "cases": {
+    "hold-007": {
+      "control": {
+        "closest_mm": 7.985642997534386,
+        "threshold_entries": 1,
+        "longest_hold_steps": 1,
+        "held_at_end": false,
+        "final_1s_mm": 55.52840800331969,
+        "final_1s_orientation_deg": 19.390885880079775,
+        "final_1s_joint_rms_rad_s": 1.0279795942735828,
+        "final_1s_applied_action_delta_l2": 0.9426776845438452,
+        "first_hold_completed_s": null
+      },
+      "smoothed": {
+        "closest_mm": 7.64197977071999,
+        "threshold_entries": 1,
+        "longest_hold_steps": 2,
+        "held_at_end": false,
+        "final_1s_mm": 55.97288839629638,
+        "final_1s_orientation_deg": 19.23632883060965,
+        "final_1s_joint_rms_rad_s": 0.0636581427462958,
+        "final_1s_applied_action_delta_l2": 8.793393925052128e-07,
+        "first_hold_completed_s": null
+      }
+    },
+    "hold-009": {
+      "control": {
+        "closest_mm": 12.070633701705088,
+        "threshold_entries": 56,
+        "longest_hold_steps": 11,
+        "held_at_end": false,
+        "final_1s_mm": 20.58396300137519,
+        "final_1s_orientation_deg": 22.509072938721097,
+        "final_1s_joint_rms_rad_s": 1.5222055360414695,
+        "final_1s_applied_action_delta_l2": 1.9362826651259857,
+        "first_hold_completed_s": 1.3
+      },
+      "smoothed": {
+        "closest_mm": 17.99574018984437,
+        "threshold_entries": 2,
+        "longest_hold_steps": 114,
+        "held_at_end": true,
+        "final_1s_mm": 19.091980017830544,
+        "final_1s_orientation_deg": 23.97300417441164,
+        "final_1s_joint_rms_rad_s": 0.053392376055782856,
+        "final_1s_applied_action_delta_l2": 5.233192484263496e-06,
+        "first_hold_completed_s": 1.5333333333333332
+      }
+    },
+    "hold-011": {
+      "control": {
+        "closest_mm": 9.177283190422758,
+        "threshold_entries": 56,
+        "longest_hold_steps": 16,
+        "held_at_end": false,
+        "final_1s_mm": 17.4203131371943,
+        "final_1s_orientation_deg": 21.25468490582265,
+        "final_1s_joint_rms_rad_s": 1.5900640775239594,
+        "final_1s_applied_action_delta_l2": 1.946922410295508,
+        "first_hold_completed_s": 1.1666666666666667
+      },
+      "smoothed": {
+        "closest_mm": 16.04954882330301,
+        "threshold_entries": 1,
+        "longest_hold_steps": 127,
+        "held_at_end": true,
+        "final_1s_mm": 17.471022497921517,
+        "final_1s_orientation_deg": 22.78910978399973,
+        "final_1s_joint_rms_rad_s": 0.05520904469963277,
+        "final_1s_applied_action_delta_l2": 1.6936762976248281e-06,
+        "first_hold_completed_s": 1.1
+      }
+    },
+    "hold-017": {
+      "control": {
+        "closest_mm": 3.854775306196496,
+        "threshold_entries": 2,
+        "longest_hold_steps": 125,
+        "held_at_end": true,
+        "final_1s_mm": 10.19054209637869,
+        "final_1s_orientation_deg": 21.162614695748037,
+        "final_1s_joint_rms_rad_s": 1.600077813033923,
+        "final_1s_applied_action_delta_l2": 1.7565544522564271,
+        "first_hold_completed_s": 1.1666666666666667
+      },
+      "smoothed": {
+        "closest_mm": 10.350649418067778,
+        "threshold_entries": 1,
+        "longest_hold_steps": 126,
+        "held_at_end": true,
+        "final_1s_mm": 10.351166218778468,
+        "final_1s_orientation_deg": 22.890223961390845,
+        "final_1s_joint_rms_rad_s": 0.05892952523604418,
+        "final_1s_applied_action_delta_l2": 3.205131201993921e-06,
+        "first_hold_completed_s": 1.1333333333333333
+      }
+    }
+  }
+}
