@@ -28,14 +28,7 @@ def validated_summary(directory, checkpoint_sha, suite_sha, case_ids):
     return summary
 
 
-def prepare(seed, revision, suite_sha, case_ids):
-    _, formal = reference_run(seed)
-    if formal["holdout_sha256"] != suite_sha:
-        raise ValueError(f"Archived benchmark hash differs for seed {seed}.")
-    baseline_sha = formal["groups"]["A"]["checkpoint_sha256"]
-    baseline = EVIDENCE / formal["run"] / "A"
-    validated_summary(baseline, baseline_sha, suite_sha, case_ids)
-
+def parallel_checkpoint(seed, revision, baseline_sha):
     development = json.loads((EVIDENCE / f"parallel-2048-seed-{seed}.json").read_text())
     run = (ROOT / development["comparison_file"]).parent.parent
     manifest = json.loads((run / "budget-study.json").read_text())
@@ -52,7 +45,18 @@ def prepare(seed, revision, suite_sha, case_ids):
     checkpoint = ROOT / model["path"]
     if models["baseline-599"]["sha256"] != baseline_sha or sha256(checkpoint) != model["sha256"]:
         raise ValueError(f"Checkpoint hash differs for seed {seed}.")
-    return seed, baseline, baseline_sha, checkpoint, model["sha256"]
+    return run, checkpoint, model["sha256"]
+
+
+def prepare(seed, revision, suite_sha, case_ids):
+    _, formal = reference_run(seed)
+    if formal["holdout_sha256"] != suite_sha:
+        raise ValueError(f"Archived benchmark hash differs for seed {seed}.")
+    baseline_sha = formal["groups"]["A"]["checkpoint_sha256"]
+    baseline = EVIDENCE / formal["run"] / "A"
+    validated_summary(baseline, baseline_sha, suite_sha, case_ids)
+    _, checkpoint, checkpoint_sha = parallel_checkpoint(seed, revision, baseline_sha)
+    return seed, baseline, baseline_sha, checkpoint, checkpoint_sha
 
 
 def score(directory, summary):
