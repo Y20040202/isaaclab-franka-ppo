@@ -50,7 +50,9 @@ def check_checkpoint(reference, group, seed, design, isaaclab_revision):
     return checkpoint, checksum
 
 
-def evaluate(checkpoint, checksum, suite, suite_checksum, output, *, action_smoothing_alpha=1.0, delay_steps=0):
+def evaluate(
+    checkpoint, checksum, suite, suite_checksum, output, *, action_smoothing_alpha=1.0, delay_steps=0, case_ids=(),
+):
     command = [
         sys.executable, "-u", str(ROOT / "scripts/evaluate_i02_suite.py"),
         "--suite", str(suite), "--checkpoint", str(checkpoint), "--output-dir", str(output),
@@ -59,6 +61,8 @@ def evaluate(checkpoint, checksum, suite, suite_checksum, output, *, action_smoo
         command.extend(("--action-smoothing-alpha", str(action_smoothing_alpha)))
     if delay_steps:
         command.extend(("--delay-steps", str(delay_steps)))
+    if case_ids:
+        command.extend(("--case-id", *case_ids))
     subprocess.run(command, cwd=ROOT, check=True)
     summary = json.loads((output / "summary.json").read_text())
     if summary["suite_sha256"] != suite_checksum or summary["checkpoint_sha256"] != checksum:
