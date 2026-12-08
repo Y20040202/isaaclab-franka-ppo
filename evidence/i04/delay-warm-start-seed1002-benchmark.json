@@ -1,0 +1,1004 @@
+{
+  "source": "Reported server terminal output. The trial manifests and evaluation paths point to server artifacts.",
+  "design": "i04-warm-start-staged-300-v1",
+  "seed": 1002,
+  "isaaclab_revision": "37ddf626871758333d6ed89cf64ad702aef127d0",
+  "suite_sha256": "75753b4cc28cdc11177552b7995436efcda24bd2557df15ece144ae963893cdb",
+  "source_commit": "693acf416264a3e906b618efa345700e9f20b048",
+  "source_checkpoint_sha256": "2bd6daae226c037843d8309da7f9310ae51fd8aa5a769e6f4fd12db451e83a98",
+  "training": {
+    "num_envs": 2048,
+    "ppo_updates_per_group": 300,
+    "rollout_steps_per_env": 24,
+    "environment_steps_per_group": 14745600,
+    "control_delay_probability": 0,
+    "curriculum_delay_probability_by_phase": [
+      {
+        "updates": 150,
+        "probability": 0.25
+      },
+      {
+        "updates": 150,
+        "probability": 0.5
+      }
+    ]
+  },
+  "smoke": {
+    "num_envs": 32,
+    "ppo_updates_per_group": 2,
+    "episode_length_s": 0.5,
+    "directory": "evidence/i04/delay-warm-start-smoke-1002-7um62haf",
+    "groups": {
+      "control": {
+        "logged_training_time_s": 4.07,
+        "warm_start": {
+          "checkpoint_sha256": "2bd6daae226c037843d8309da7f9310ae51fd8aa5a769e6f4fd12db451e83a98",
+          "optimizer_restored": true,
+          "optimizer_parameter_states": 13,
+          "source_iteration": 599,
+          "start_iteration": 0,
+          "learning_rate": 0.00026012294873748907,
+          "learning_rate_schedule": "adaptive",
+          "exploration_std": [
+            0.23186634480953217,
+            0.17341512441635132,
+            0.27635666728019714,
+            0.15504410862922668,
+            0.26411616802215576,
+            0.31517985463142395,
+            0.1986462026834488
+          ]
+        },
+        "startup_checks": [
+          {
+            "step": 1,
+            "control_dt_s": 0.03333333333333333,
+            "delay_probability": 0,
+            "zero_step_envs": 32,
+            "one_step_envs": 0,
+            "first_hold_checked": true
+          },
+          {
+            "step": 2,
+            "control_dt_s": 0.03333333333333333,
+            "delay_probability": 0,
+            "zero_step_envs": 32,
+            "one_step_envs": 0,
+            "first_hold_checked": false
+          }
+        ],
+        "phase_checks": []
+      },
+      "curriculum": {
+        "logged_training_time_s": 4.16,
+        "warm_start": {
+          "checkpoint_sha256": "2bd6daae226c037843d8309da7f9310ae51fd8aa5a769e6f4fd12db451e83a98",
+          "optimizer_restored": true,
+          "optimizer_parameter_states": 13,
+          "source_iteration": 599,
+          "start_iteration": 0,
+          "learning_rate": 0.00026012294873748907,
+          "learning_rate_schedule": "adaptive",
+          "exploration_std": [
+            0.23186634480953217,
+            0.17341512441635132,
+            0.27635666728019714,
+            0.15504410862922668,
+            0.26411616802215576,
+            0.31517985463142395,
+            0.1986462026834488
+          ]
+        },
+        "startup_checks": [
+          {
+            "step": 1,
+            "control_dt_s": 0.03333333333333333,
+            "delay_probability": 0.25,
+            "zero_step_envs": 24,
+            "one_step_envs": 8,
+            "first_hold_checked": true
+          },
+          {
+            "step": 2,
+            "control_dt_s": 0.03333333333333333,
+            "delay_probability": 0.25,
+            "zero_step_envs": 24,
+            "one_step_envs": 8,
+            "first_hold_checked": false
+          }
+        ],
+        "phase_checks": [
+          {
+            "stage": "switch",
+            "control_step": 24,
+            "max_episode_control_steps": 15,
+            "delay_probability": 0.5,
+            "zero_step_envs": 27,
+            "one_step_envs": 5,
+            "environments_reset_under_second_probability": 3
+          },
+          {
+            "stage": "after_episode_window",
+            "control_step": 39,
+            "max_episode_control_steps": 15,
+            "delay_probability": 0.5,
+            "zero_step_envs": 13,
+            "one_step_envs": 19,
+            "environments_reset_under_second_probability": 32
+          }
+        ]
+      }
+    },
+    "manifest": "evidence/i04/delay-warm-start-smoke-1002-7um62haf/warm-start.json"
+  },
+  "formal": {
+    "directory": "evidence/i04/delay-warm-start-1002-nasb4l25",
+    "groups": {
+      "control": {
+        "logged_training_time_s": 164.67,
+        "warm_start": {
+          "checkpoint_sha256": "2bd6daae226c037843d8309da7f9310ae51fd8aa5a769e6f4fd12db451e83a98",
+          "optimizer_restored": true,
+          "optimizer_parameter_states": 13,
+          "source_iteration": 599,
+          "start_iteration": 0,
+          "learning_rate": 0.00026012294873748907,
+          "learning_rate_schedule": "adaptive",
+          "exploration_std": [
+            0.23186634480953217,
+            0.17341512441635132,
+            0.27635666728019714,
+            0.15504410862922668,
+            0.26411616802215576,
+            0.31517985463142395,
+            0.1986462026834488
+          ]
+        },
+        "startup_checks": [
+          {
+            "step": 1,
+            "control_dt_s": 0.03333333333333333,
+            "delay_probability": 0,
+            "zero_step_envs": 2048,
+            "one_step_envs": 0,
+            "first_hold_checked": true
+          },
+          {
+            "step": 2,
+            "control_dt_s": 0.03333333333333333,
+            "delay_probability": 0,
+            "zero_step_envs": 2048,
+            "one_step_envs": 0,
+            "first_hold_checked": false
+          }
+        ],
+        "phase_checks": []
+      },
+      "curriculum": {
+        "logged_training_time_s": 163.48,
+        "warm_start": {
+          "checkpoint_sha256": "2bd6daae226c037843d8309da7f9310ae51fd8aa5a769e6f4fd12db451e83a98",
+          "optimizer_restored": true,
+          "optimizer_parameter_states": 13,
+          "source_iteration": 599,
+          "start_iteration": 0,
+          "learning_rate": 0.00026012294873748907,
+          "learning_rate_schedule": "adaptive",
+          "exploration_std": [
+            0.23186634480953217,
+            0.17341512441635132,
+            0.27635666728019714,
+            0.15504410862922668,
+            0.26411616802215576,
+            0.31517985463142395,
+            0.1986462026834488
+          ]
+        },
+        "startup_checks": [
+          {
+            "step": 1,
+            "control_dt_s": 0.03333333333333333,
+            "delay_probability": 0.25,
+            "zero_step_envs": 1549,
+            "one_step_envs": 499,
+            "first_hold_checked": true
+          },
+          {
+            "step": 2,
+            "control_dt_s": 0.03333333333333333,
+            "delay_probability": 0.25,
+            "zero_step_envs": 1549,
+            "one_step_envs": 499,
+            "first_hold_checked": false
+          }
+        ],
+        "phase_checks": [
+          {
+            "stage": "switch",
+            "control_step": 3600,
+            "max_episode_control_steps": 360,
+            "delay_probability": 0.5,
+            "zero_step_envs": 1544,
+            "one_step_envs": 504,
+            "environments_reset_under_second_probability": 5
+          },
+          {
+            "stage": "after_episode_window",
+            "control_step": 3960,
+            "max_episode_control_steps": 360,
+            "delay_probability": 0.5,
+            "zero_step_envs": 1058,
+            "one_step_envs": 990,
+            "environments_reset_under_second_probability": 2048
+          }
+        ]
+      }
+    },
+    "manifest": "evidence/i04/delay-warm-start-1002-nasb4l25/warm-start.json",
+    "comparison": "evidence/i04/delay-warm-start-1002-nasb4l25/comparison-jm57652b/warm-start-comparison.json"
+  },
+  "conditions": {
+    "0": {
+      "original": {
+        "reached": 24,
+        "held_at_end": 24,
+        "final_1s_mm": 8.48399954740934,
+        "ever_entered_20mm": 24
+      },
+      "control": {
+        "reached": 18,
+        "held_at_end": 18,
+        "summary_file": "evidence/i04/delay-warm-start-1002-nasb4l25/comparison-jm57652b/control/delay-0/summary.json",
+        "full_windows": 24,
+        "final_1s_mean_position_error_mm": 13.487557625937939,
+        "mean_policy_action_delta_l2": 1.1134817050895958,
+        "joint_velocity_rms_rad_s": 1.3938103972084042,
+        "ever_entered_20mm": 23,
+        "reached_cases": [
+          "ind-001",
+          "ind-002",
+          "ind-003",
+          "ind-004",
+          "ind-005",
+          "ind-006",
+          "ind-007",
+          "ind-008",
+          "ind-009",
+          "ind-010",
+          "ind-011",
+          "ind-012",
+          "ind-013",
+          "ind-014",
+          "ind-015",
+          "ind-016",
+          "ind-017",
+          "ind-018"
+        ],
+        "cases": {
+          "ind-001": {
+            "reached": true,
+            "min_position_error_mm": 9.185229517531303
+          },
+          "ind-002": {
+            "reached": true,
+            "min_position_error_mm": 6.826630698566704
+          },
+          "ind-003": {
+            "reached": true,
+            "min_position_error_mm": 8.242494350821762
+          },
+          "ind-004": {
+            "reached": true,
+            "min_position_error_mm": 7.845171899062618
+          },
+          "ind-005": {
+            "reached": true,
+            "min_position_error_mm": 6.57107211259933
+          },
+          "ind-006": {
+            "reached": true,
+            "min_position_error_mm": 1.4913156869627229
+          },
+          "ind-007": {
+            "reached": true,
+            "min_position_error_mm": 5.104460603352948
+          },
+          "ind-008": {
+            "reached": true,
+            "min_position_error_mm": 4.511493304531064
+          },
+          "ind-009": {
+            "reached": true,
+            "min_position_error_mm": 5.36341381107173
+          },
+          "ind-010": {
+            "reached": true,
+            "min_position_error_mm": 4.870749917239842
+          },
+          "ind-011": {
+            "reached": true,
+            "min_position_error_mm": 4.729926492449661
+          },
+          "ind-012": {
+            "reached": true,
+            "min_position_error_mm": 2.04917035135059
+          },
+          "ind-013": {
+            "reached": true,
+            "min_position_error_mm": 6.87611813253322
+          },
+          "ind-014": {
+            "reached": true,
+            "min_position_error_mm": 8.149620859894233
+          },
+          "ind-015": {
+            "reached": true,
+            "min_position_error_mm": 6.093784689837528
+          },
+          "ind-016": {
+            "reached": true,
+            "min_position_error_mm": 8.024729088535835
+          },
+          "ind-017": {
+            "reached": true,
+            "min_position_error_mm": 8.74750153590437
+          },
+          "ind-018": {
+            "reached": true,
+            "min_position_error_mm": 6.611358023129256
+          },
+          "ind-019": {
+            "reached": false,
+            "min_position_error_mm": 14.044381994608964
+          },
+          "ind-020": {
+            "reached": false,
+            "min_position_error_mm": 18.43434392492232
+          },
+          "ind-021": {
+            "reached": false,
+            "min_position_error_mm": 14.652540080182948
+          },
+          "ind-022": {
+            "reached": false,
+            "min_position_error_mm": 20.20138206680462
+          },
+          "ind-023": {
+            "reached": false,
+            "min_position_error_mm": 19.002423965601977
+          },
+          "ind-024": {
+            "reached": false,
+            "min_position_error_mm": 18.06198722958907
+          }
+        }
+      },
+      "curriculum": {
+        "reached": 18,
+        "held_at_end": 18,
+        "summary_file": "evidence/i04/delay-warm-start-1002-nasb4l25/comparison-jm57652b/curriculum/delay-0/summary.json",
+        "full_windows": 24,
+        "final_1s_mean_position_error_mm": 14.526934675285451,
+        "mean_policy_action_delta_l2": 1.0038220203943216,
+        "joint_velocity_rms_rad_s": 1.3964744026863471,
+        "ever_entered_20mm": 21,
+        "reached_cases": [
+          "ind-001",
+          "ind-002",
+          "ind-003",
+          "ind-004",
+          "ind-005",
+          "ind-006",
+          "ind-007",
+          "ind-008",
+          "ind-009",
+          "ind-010",
+          "ind-011",
+          "ind-012",
+          "ind-013",
+          "ind-014",
+          "ind-015",
+          "ind-016",
+          "ind-017",
+          "ind-018"
+        ],
+        "cases": {
+          "ind-001": {
+            "reached": true,
+            "min_position_error_mm": 8.401766805938149
+          },
+          "ind-002": {
+            "reached": true,
+            "min_position_error_mm": 6.106314905522084
+          },
+          "ind-003": {
+            "reached": true,
+            "min_position_error_mm": 10.749606550174827
+          },
+          "ind-004": {
+            "reached": true,
+            "min_position_error_mm": 2.164491143062707
+          },
+          "ind-005": {
+            "reached": true,
+            "min_position_error_mm": 4.632599935516411
+          },
+          "ind-006": {
+            "reached": true,
+            "min_position_error_mm": 2.0696316188569477
+          },
+          "ind-007": {
+            "reached": true,
+            "min_position_error_mm": 9.840321440477505
+          },
+          "ind-008": {
+            "reached": true,
+            "min_position_error_mm": 8.126354156717522
+          },
+          "ind-009": {
+            "reached": true,
+            "min_position_error_mm": 6.825783425495682
+          },
+          "ind-010": {
+            "reached": true,
+            "min_position_error_mm": 6.535980385586506
+          },
+          "ind-011": {
+            "reached": true,
+            "min_position_error_mm": 4.447212087851025
+          },
+          "ind-012": {
+            "reached": true,
+            "min_position_error_mm": 7.08498372311228
+          },
+          "ind-013": {
+            "reached": true,
+            "min_position_error_mm": 11.955403868335985
+          },
+          "ind-014": {
+            "reached": true,
+            "min_position_error_mm": 10.79652165622716
+          },
+          "ind-015": {
+            "reached": true,
+            "min_position_error_mm": 7.29621367138513
+          },
+          "ind-016": {
+            "reached": true,
+            "min_position_error_mm": 9.675698572042682
+          },
+          "ind-017": {
+            "reached": true,
+            "min_position_error_mm": 7.359322194971697
+          },
+          "ind-018": {
+            "reached": true,
+            "min_position_error_mm": 9.607630657214395
+          },
+          "ind-019": {
+            "reached": false,
+            "min_position_error_mm": 20.76574440876553
+          },
+          "ind-020": {
+            "reached": false,
+            "min_position_error_mm": 23.341731775374853
+          },
+          "ind-021": {
+            "reached": false,
+            "min_position_error_mm": 17.23754530494343
+          },
+          "ind-022": {
+            "reached": false,
+            "min_position_error_mm": 21.39274422282079
+          },
+          "ind-023": {
+            "reached": false,
+            "min_position_error_mm": 17.698037164926504
+          },
+          "ind-024": {
+            "reached": false,
+            "min_position_error_mm": 17.37641423542981
+          }
+        }
+      },
+      "curriculum_minus_control": {
+        "reached": 0,
+        "held_at_end": 0,
+        "final_1s_mean_position_error_mm": 1.0393770493475127
+      }
+    },
+    "1": {
+      "original": {
+        "reached": 0,
+        "held_at_end": 0,
+        "final_1s_mm": 30.894654129696324,
+        "ever_entered_20mm": 24
+      },
+      "control": {
+        "reached": 0,
+        "held_at_end": 0,
+        "summary_file": "evidence/i04/delay-warm-start-1002-nasb4l25/comparison-jm57652b/control/delay-1/summary.json",
+        "full_windows": 24,
+        "final_1s_mean_position_error_mm": 32.843698254670315,
+        "mean_policy_action_delta_l2": 1.8307516116304752,
+        "joint_velocity_rms_rad_s": 1.569554272642409,
+        "ever_entered_20mm": 24,
+        "reached_cases": [],
+        "cases": {
+          "ind-001": {
+            "reached": false,
+            "min_position_error_mm": 11.117194037071569
+          },
+          "ind-002": {
+            "reached": false,
+            "min_position_error_mm": 11.066906727657935
+          },
+          "ind-003": {
+            "reached": false,
+            "min_position_error_mm": 8.502213391597245
+          },
+          "ind-004": {
+            "reached": false,
+            "min_position_error_mm": 16.1143724615901
+          },
+          "ind-005": {
+            "reached": false,
+            "min_position_error_mm": 11.517066347078654
+          },
+          "ind-006": {
+            "reached": false,
+            "min_position_error_mm": 14.132212987609545
+          },
+          "ind-007": {
+            "reached": false,
+            "min_position_error_mm": 7.568639580322706
+          },
+          "ind-008": {
+            "reached": false,
+            "min_position_error_mm": 8.679263572905414
+          },
+          "ind-009": {
+            "reached": false,
+            "min_position_error_mm": 4.6829612361648705
+          },
+          "ind-010": {
+            "reached": false,
+            "min_position_error_mm": 5.554644154816798
+          },
+          "ind-011": {
+            "reached": false,
+            "min_position_error_mm": 10.2975638558178
+          },
+          "ind-012": {
+            "reached": false,
+            "min_position_error_mm": 6.822676806500169
+          },
+          "ind-013": {
+            "reached": false,
+            "min_position_error_mm": 4.959387680283853
+          },
+          "ind-014": {
+            "reached": false,
+            "min_position_error_mm": 6.409199101579045
+          },
+          "ind-015": {
+            "reached": false,
+            "min_position_error_mm": 6.866066991777576
+          },
+          "ind-016": {
+            "reached": false,
+            "min_position_error_mm": 10.766662675329563
+          },
+          "ind-017": {
+            "reached": false,
+            "min_position_error_mm": 14.03556737656559
+          },
+          "ind-018": {
+            "reached": false,
+            "min_position_error_mm": 8.293332415919702
+          },
+          "ind-019": {
+            "reached": false,
+            "min_position_error_mm": 5.73101141561188
+          },
+          "ind-020": {
+            "reached": false,
+            "min_position_error_mm": 7.870230694876364
+          },
+          "ind-021": {
+            "reached": false,
+            "min_position_error_mm": 4.89095435503631
+          },
+          "ind-022": {
+            "reached": false,
+            "min_position_error_mm": 3.409496807950279
+          },
+          "ind-023": {
+            "reached": false,
+            "min_position_error_mm": 8.089733079456881
+          },
+          "ind-024": {
+            "reached": false,
+            "min_position_error_mm": 7.704479866950361
+          }
+        }
+      },
+      "curriculum": {
+        "reached": 18,
+        "held_at_end": 18,
+        "summary_file": "evidence/i04/delay-warm-start-1002-nasb4l25/comparison-jm57652b/curriculum/delay-1/summary.json",
+        "full_windows": 24,
+        "final_1s_mean_position_error_mm": 13.075648393552072,
+        "mean_policy_action_delta_l2": 0.7577495956449595,
+        "joint_velocity_rms_rad_s": 1.3871847408549545,
+        "ever_entered_20mm": 24,
+        "reached_cases": [
+          "ind-001",
+          "ind-002",
+          "ind-003",
+          "ind-004",
+          "ind-005",
+          "ind-006",
+          "ind-007",
+          "ind-008",
+          "ind-009",
+          "ind-010",
+          "ind-011",
+          "ind-012",
+          "ind-013",
+          "ind-014",
+          "ind-015",
+          "ind-016",
+          "ind-017",
+          "ind-018"
+        ],
+        "cases": {
+          "ind-001": {
+            "reached": true,
+            "min_position_error_mm": 7.243914116300381
+          },
+          "ind-002": {
+            "reached": true,
+            "min_position_error_mm": 3.126413095986568
+          },
+          "ind-003": {
+            "reached": true,
+            "min_position_error_mm": 6.369204917398493
+          },
+          "ind-004": {
+            "reached": true,
+            "min_position_error_mm": 1.7689388246020914
+          },
+          "ind-005": {
+            "reached": true,
+            "min_position_error_mm": 5.169269124920032
+          },
+          "ind-006": {
+            "reached": true,
+            "min_position_error_mm": 3.600671792799747
+          },
+          "ind-007": {
+            "reached": true,
+            "min_position_error_mm": 7.2089746767075535
+          },
+          "ind-008": {
+            "reached": true,
+            "min_position_error_mm": 2.6078849163886453
+          },
+          "ind-009": {
+            "reached": true,
+            "min_position_error_mm": 2.884106883630088
+          },
+          "ind-010": {
+            "reached": true,
+            "min_position_error_mm": 3.379807228151482
+          },
+          "ind-011": {
+            "reached": true,
+            "min_position_error_mm": 0.8118648112026774
+          },
+          "ind-012": {
+            "reached": true,
+            "min_position_error_mm": 2.181781117392149
+          },
+          "ind-013": {
+            "reached": true,
+            "min_position_error_mm": 9.93223728730274
+          },
+          "ind-014": {
+            "reached": true,
+            "min_position_error_mm": 7.515853293102962
+          },
+          "ind-015": {
+            "reached": true,
+            "min_position_error_mm": 5.6718851033862085
+          },
+          "ind-016": {
+            "reached": true,
+            "min_position_error_mm": 4.438908700501136
+          },
+          "ind-017": {
+            "reached": true,
+            "min_position_error_mm": 5.001602205717274
+          },
+          "ind-018": {
+            "reached": true,
+            "min_position_error_mm": 5.826212182900923
+          },
+          "ind-019": {
+            "reached": false,
+            "min_position_error_mm": 18.297853854193857
+          },
+          "ind-020": {
+            "reached": false,
+            "min_position_error_mm": 19.987502493915116
+          },
+          "ind-021": {
+            "reached": false,
+            "min_position_error_mm": 13.441556364161018
+          },
+          "ind-022": {
+            "reached": false,
+            "min_position_error_mm": 16.66761688823263
+          },
+          "ind-023": {
+            "reached": false,
+            "min_position_error_mm": 15.655918032861926
+          },
+          "ind-024": {
+            "reached": false,
+            "min_position_error_mm": 18.88454614834149
+          }
+        }
+      },
+      "curriculum_minus_control": {
+        "reached": 18,
+        "held_at_end": 18,
+        "final_1s_mean_position_error_mm": -19.768049861118243
+      }
+    },
+    "2": {
+      "original": {
+        "reached": 0,
+        "held_at_end": 0,
+        "final_1s_mm": 87.49872392586273,
+        "ever_entered_20mm": 14
+      },
+      "control": {
+        "reached": 0,
+        "held_at_end": 0,
+        "summary_file": "evidence/i04/delay-warm-start-1002-nasb4l25/comparison-jm57652b/control/delay-2/summary.json",
+        "full_windows": 24,
+        "final_1s_mean_position_error_mm": 85.82028567572577,
+        "mean_policy_action_delta_l2": 1.917251534917816,
+        "joint_velocity_rms_rad_s": 1.7823412326558639,
+        "ever_entered_20mm": 9,
+        "reached_cases": [],
+        "cases": {
+          "ind-001": {
+            "reached": false,
+            "min_position_error_mm": 26.453309601496557
+          },
+          "ind-002": {
+            "reached": false,
+            "min_position_error_mm": 22.76137114104487
+          },
+          "ind-003": {
+            "reached": false,
+            "min_position_error_mm": 9.92980374087972
+          },
+          "ind-004": {
+            "reached": false,
+            "min_position_error_mm": 20.49535714040629
+          },
+          "ind-005": {
+            "reached": false,
+            "min_position_error_mm": 33.06260790623138
+          },
+          "ind-006": {
+            "reached": false,
+            "min_position_error_mm": 11.637589468608562
+          },
+          "ind-007": {
+            "reached": false,
+            "min_position_error_mm": 17.708870900537296
+          },
+          "ind-008": {
+            "reached": false,
+            "min_position_error_mm": 12.268206805222908
+          },
+          "ind-009": {
+            "reached": false,
+            "min_position_error_mm": 25.260274948942804
+          },
+          "ind-010": {
+            "reached": false,
+            "min_position_error_mm": 20.41403923511498
+          },
+          "ind-011": {
+            "reached": false,
+            "min_position_error_mm": 28.940988483931058
+          },
+          "ind-012": {
+            "reached": false,
+            "min_position_error_mm": 16.616532459076527
+          },
+          "ind-013": {
+            "reached": false,
+            "min_position_error_mm": 17.37601614607471
+          },
+          "ind-014": {
+            "reached": false,
+            "min_position_error_mm": 21.48288286881726
+          },
+          "ind-015": {
+            "reached": false,
+            "min_position_error_mm": 18.47139573591278
+          },
+          "ind-016": {
+            "reached": false,
+            "min_position_error_mm": 32.20127928665833
+          },
+          "ind-017": {
+            "reached": false,
+            "min_position_error_mm": 22.472305109151907
+          },
+          "ind-018": {
+            "reached": false,
+            "min_position_error_mm": 27.07424131536184
+          },
+          "ind-019": {
+            "reached": false,
+            "min_position_error_mm": 18.052401282565572
+          },
+          "ind-020": {
+            "reached": false,
+            "min_position_error_mm": 7.735038089505308
+          },
+          "ind-021": {
+            "reached": false,
+            "min_position_error_mm": 33.15110989605927
+          },
+          "ind-022": {
+            "reached": false,
+            "min_position_error_mm": 27.408589870224155
+          },
+          "ind-023": {
+            "reached": false,
+            "min_position_error_mm": 28.009096468058512
+          },
+          "ind-024": {
+            "reached": false,
+            "min_position_error_mm": 30.017865484447324
+          }
+        }
+      },
+      "curriculum": {
+        "reached": 0,
+        "held_at_end": 0,
+        "summary_file": "evidence/i04/delay-warm-start-1002-nasb4l25/comparison-jm57652b/curriculum/delay-2/summary.json",
+        "full_windows": 24,
+        "final_1s_mean_position_error_mm": 49.94565536860122,
+        "mean_policy_action_delta_l2": 1.0978071603415878,
+        "joint_velocity_rms_rad_s": 1.5526687766793907,
+        "ever_entered_20mm": 17,
+        "reached_cases": [],
+        "cases": {
+          "ind-001": {
+            "reached": false,
+            "min_position_error_mm": 23.639259418263244
+          },
+          "ind-002": {
+            "reached": false,
+            "min_position_error_mm": 13.571791118451467
+          },
+          "ind-003": {
+            "reached": false,
+            "min_position_error_mm": 18.027190689083948
+          },
+          "ind-004": {
+            "reached": false,
+            "min_position_error_mm": 24.10975875042447
+          },
+          "ind-005": {
+            "reached": false,
+            "min_position_error_mm": 20.590900214719635
+          },
+          "ind-006": {
+            "reached": false,
+            "min_position_error_mm": 10.39107441879467
+          },
+          "ind-007": {
+            "reached": false,
+            "min_position_error_mm": 18.72432235330217
+          },
+          "ind-008": {
+            "reached": false,
+            "min_position_error_mm": 16.46182166138618
+          },
+          "ind-009": {
+            "reached": false,
+            "min_position_error_mm": 26.55061435042438
+          },
+          "ind-010": {
+            "reached": false,
+            "min_position_error_mm": 21.016059844505733
+          },
+          "ind-011": {
+            "reached": false,
+            "min_position_error_mm": 24.645508558240063
+          },
+          "ind-012": {
+            "reached": false,
+            "min_position_error_mm": 15.871015027784479
+          },
+          "ind-013": {
+            "reached": false,
+            "min_position_error_mm": 12.341502830844185
+          },
+          "ind-014": {
+            "reached": false,
+            "min_position_error_mm": 14.424768959693372
+          },
+          "ind-015": {
+            "reached": false,
+            "min_position_error_mm": 16.0599837325941
+          },
+          "ind-016": {
+            "reached": false,
+            "min_position_error_mm": 10.466731079337535
+          },
+          "ind-017": {
+            "reached": false,
+            "min_position_error_mm": 25.739490299968423
+          },
+          "ind-018": {
+            "reached": false,
+            "min_position_error_mm": 14.615512430351115
+          },
+          "ind-019": {
+            "reached": false,
+            "min_position_error_mm": 9.24328387342792
+          },
+          "ind-020": {
+            "reached": false,
+            "min_position_error_mm": 13.470508261648705
+          },
+          "ind-021": {
+            "reached": false,
+            "min_position_error_mm": 9.189685075591715
+          },
+          "ind-022": {
+            "reached": false,
+            "min_position_error_mm": 4.77321496638201
+          },
+          "ind-023": {
+            "reached": false,
+            "min_position_error_mm": 3.315571698912596
+          },
+          "ind-024": {
+            "reached": false,
+            "min_position_error_mm": 7.1744683237154865
+          }
+        }
+      },
+      "curriculum_minus_control": {
+        "reached": 0,
+        "held_at_end": 0,
+        "final_1s_mean_position_error_mm": -35.87463030712455
+      }
+    }
+  },
+  "acceptance": {
+    "0": {
+      "target": 20,
+      "observed": 18,
+      "met": false
+    },
+    "1": {
+      "target": 12,
+      "observed": 18,
+      "met": true
+    }
+  }
+}
