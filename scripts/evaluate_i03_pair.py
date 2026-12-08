@@ -50,19 +50,23 @@ def check_checkpoint(reference, group, seed, design, isaaclab_revision):
     return checkpoint, checksum
 
 
-def evaluate(checkpoint, checksum, suite, suite_checksum, output, *, action_smoothing_alpha=1.0):
+def evaluate(checkpoint, checksum, suite, suite_checksum, output, *, action_smoothing_alpha=1.0, delay_steps=0):
     command = [
         sys.executable, "-u", str(ROOT / "scripts/evaluate_i02_suite.py"),
         "--suite", str(suite), "--checkpoint", str(checkpoint), "--output-dir", str(output),
     ]
     if action_smoothing_alpha != 1.0:
         command.extend(("--action-smoothing-alpha", str(action_smoothing_alpha)))
+    if delay_steps:
+        command.extend(("--delay-steps", str(delay_steps)))
     subprocess.run(command, cwd=ROOT, check=True)
     summary = json.loads((output / "summary.json").read_text())
     if summary["suite_sha256"] != suite_checksum or summary["checkpoint_sha256"] != checksum:
         raise RuntimeError(f"Suite or checkpoint changed during evaluation: {output}")
     if summary.get("action_smoothing_alpha", 1.0) != action_smoothing_alpha:
         raise RuntimeError(f"Unexpected smoothing setting: {output}")
+    if summary.get("delay_steps", 0) != delay_steps:
+        raise RuntimeError(f"Unexpected delay setting: {output}")
     return summary
 
 

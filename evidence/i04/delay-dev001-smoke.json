@@ -1,0 +1,48 @@
+{
+  "source": "Server console for I04 control-delay smoke",
+  "server_run": "evidence/i04/delay-dev001-qgg8T5",
+  "case_id": "dev-001",
+  "seed": 1002,
+  "fine_position_std_m": 0.1,
+  "checkpoint_sha256": "2bd6daae226c037843d8309da7f9310ae51fd8aa5a769e6f4fd12db451e83a98",
+  "physics_dt_s": 0.016666666666666666,
+  "control_dt_s": 0.03333333333333333,
+  "conditions": [
+    {
+      "delay_steps": 0,
+      "delay_ms": 0,
+      "recorded_steps": 150,
+      "reached": true,
+      "longest_hold_steps": 116,
+      "time_to_reach_s": 0.7666666666666666,
+      "min_position_error_mm": 4.738982511324398,
+      "final_1s_mean_position_error_mm": 13.655443149670537,
+      "verified_action_steps": 150,
+      "held_at_end": true
+    },
+    {
+      "delay_steps": 1,
+      "delay_ms": 33.333333333333336,
+      "recorded_steps": 150,
+      "reached": false,
+      "longest_hold_steps": 4,
+      "time_to_reach_s": null,
+      "min_position_error_mm": 3.440585981913053,
+      "final_1s_mean_position_error_mm": 27.80272526147428,
+      "verified_action_steps": 149,
+      "held_at_end": false
+    },
+    {
+      "delay_steps": 2,
+      "delay_ms": 66.66666666666667,
+      "recorded_steps": 150,
+      "reached": false,
+      "longest_hold_steps": 1,
+      "time_to_reach_s": null,
+      "min_position_error_mm": 15.486160766578422,
+      "final_1s_mean_position_error_mm": 83.22045226281728,
+      "verified_action_steps": 148,
+      "held_at_end": false
+    }
+  ]
+}

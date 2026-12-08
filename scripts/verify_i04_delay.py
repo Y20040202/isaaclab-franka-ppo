@@ -1,0 +1,55 @@
+"""Verify actuator command alignment for one I04 rollout."""
+
+import csv
+import json
+import math
+
+
+def verify_rollout(folder, delay, checkpoint_sha):
+    summary = json.loads((folder / "summary.json").read_text())
+    if summary["checkpoint_sha256"] != checkpoint_sha:
+        raise ValueError(f"Unexpected checkpoint hash: {folder}")
+    if summary["delay_steps"] != delay or summary.get("action_smoothing_alpha", 1.0) != 1.0:
+        raise ValueError(f"Unexpected action intervention: {folder}")
+    dt = summary["control_dt_s"]
+    if not math.isclose(summary["delay_ms"], 1000 * delay * dt, rel_tol=0, abs_tol=1e-9):
+        raise ValueError(f"Delay duration does not match the control period: {folder}")
+    with (folder / "trajectory.csv").open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    hold_steps = summary["hold_steps_required"]
+    if not (len(rows) > delay and len(rows) >= hold_steps
+            and len(rows) == summary["planned_steps"] == summary["recorded_steps"]):
+        raise ValueError(f"Incomplete evaluation: {folder}")
+
+    clip = summary["action_clip"]
+    for i, row in enumerate(rows):
+        if (
+            int(row["step"]) != i + 1 or int(row["delay_steps"]) != delay
+            or float(row.get("action_smoothing_alpha", 1.0)) != 1.0
+            or not math.isclose(float(row["sim_time_s"]), (i + 1) * dt, rel_tol=0, abs_tol=1e-9)
+        ):
+            raise ValueError(f"Unexpected step or intervention: {folder} step {i + 1}")
+        if i < delay:
+            target = [float(row[f"joint_target_rad_{j}"]) for j in range(1, 8)]
+            if not math.isclose(math.dist(target, summary["initial_joint_pos_rad"]), 0, abs_tol=1e-6):
+                raise ValueError(f"Initial hold target mismatch: {folder} step {i + 1}")
+            continue
+        source = rows[i - delay]
+        for joint in range(1, 8):
+            expected = float(source[f"policy_action_{joint}"])
+            if clip is not None:
+                expected = min(clip, max(-clip, expected))
+            applied = float(row[f"applied_action_{joint}"])
+            if not math.isclose(expected, applied, rel_tol=0, abs_tol=1e-6):
+                raise ValueError(f"Action mismatch: {folder} step {i + 1}, joint {joint}")
+
+    limit_m = summary["position_limit_mm"] / 1000
+    return summary, {
+        "delay_steps": delay,
+        "delay_ms": summary["delay_ms"],
+        "verified_action_steps": len(rows) - delay,
+        "reached": summary["reached"],
+        "held_at_end": all(float(row["position_error_m"]) <= limit_m for row in rows[-hold_steps:]),
+        "time_to_reach_s": summary["time_to_reach_s"],
+        "final_1s_mean_position_error_mm": summary["final_1s_mean_position_error_mm"],
+    }
