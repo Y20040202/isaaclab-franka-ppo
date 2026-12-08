@@ -75,10 +75,9 @@ def main():
     parser.add_argument("--suite", type=Path, default=ROOT / "configs/i02-holdout-v1.json")
     parser.add_argument("--case-id", nargs="+", default=[], help="Run a listed subset for a batch check.")
     parser.add_argument("--output-dir", type=Path, help="Write the suite to a new directory.")
-    intervention = parser.add_mutually_exclusive_group()
-    intervention.add_argument("--action-smoothing-alpha", type=float, default=1.0,
+    parser.add_argument("--action-smoothing-alpha", type=float, default=1.0,
                               help="Weight of the current policy action in the EMA (default: 1.0).")
-    intervention.add_argument("--delay-steps", type=int, choices=DELAY_STEPS, default=0,
+    parser.add_argument("--delay-steps", type=int, choices=DELAY_STEPS, default=0,
                               help="Delay arm commands by this many control steps.")
     args = parser.parse_args()
     if not 0 < args.action_smoothing_alpha <= 1:

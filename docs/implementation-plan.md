@@ -580,6 +580,15 @@ python -u scripts/run_i04_delay_confirmation.py \
   --diagnose-zero evidence/i04/delay-confirmation-v1-op7dhul2
 ```
 
+7 局中有 4 局在 5.0 秒末尾出界，另外有 2 局结束时仍在 20 mm 内，但连续阈内时间不足。conf-002 在 3.6 秒最后一次出界，末秒全部在阈外。高 X 失败用例最后一帧都带有负 X 误差，另三个较低 X 的失败用例最后一帧共享较大的 Y、Z 残差。 [失败轨迹摘要](../evidence/i04/delay-confirmation-v1-zero-diagnostics.json)
+
+用同一份 model_200.pt 做一轮动作滤波开发对照。每步 EMA 的当前动作权重固定为 0.75，先滤波再进延迟队列。使用原独立复测的 0、1 步无滤波轨迹作为配对基线，新跑两个滤波档位各 24 局。仍记录 0 步至少 20/24、1 步至少 12/24 的门槛及两档相对原结果的变化。滤波由这组目标的失败轨迹启发，因此本轮记录作为开发证据。
+
+```bash
+python -u scripts/run_i04_delay_confirmation.py \
+  --smoothing-probe evidence/i04/delay-confirmation-v1-op7dhul2
+```
+
 | 顺序 | 实现与控制变量 | 指标与验收 |
 |---|---|---|
 | 1 控制延迟 | 在策略输出与执行器之间加 FIFO，独立测 0、1、2 个控制步。每局清空历史，用与初态相符的保持命令填充。记录原始动作与实际施加的动作 | 对输入序列做单测，逐步核对偏移。报告到达率、稳态误差、控制周期和换算后的延迟毫秒数 |

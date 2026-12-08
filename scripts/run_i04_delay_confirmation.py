@@ -17,6 +17,7 @@ from run_i04_delay_warm_start import EVIDENCE, SEED, TARGET_HELD_COUNTS
 
 SUITE = ROOT / "configs/i04-delay-confirmation-v1.json"
 SUITE_SHA = "e488bb61e3ae7dc2bf4eb68c37fbd78f2390cf562faa15728a32d48fd8e91af4"
+PROBE_ALPHA = 0.75
 ARCHIVE = EVIDENCE / "delay-warm-start-seed1002-model-200-benchmark.json"
 
 
@@ -148,21 +149,78 @@ def diagnose_zero_delay(run, cases):
     print(f"I04 zero-delay diagnostics completed: {output_file}", flush=True)
 
 
+def smoothing_probe(run, cases):
+    baseline_report = json.loads((run / "delay-confirmation.json").read_text())
+    archive = json.loads(ARCHIVE.read_text())
+    revision, models = source_checkpoints(archive)
+    checkpoint, digest = models["model_200"]
+    if (
+        baseline_report["seed"] != SEED or baseline_report["suite_sha256"] != SUITE_SHA
+        or baseline_report["isaaclab_revision"] != revision
+        or baseline_report["checkpoint_sha256"]["model_200"] != digest
+        or baseline_report["selection_source"] != archive["server_report"]
+    ):
+        raise ValueError(f"The previous confirmation and the selected model do not match: {run}")
+    case_ids = [case["case_id"] for case in cases]
+    output = Path(tempfile.mkdtemp(prefix="smoothing-probe-", dir=run))
+    print(f"I04 smoothing development probe: {output}", flush=True)
+    conditions = {}
+    for delay, threshold in TARGET_HELD_COUNTS.items():
+        steps = int(delay)
+        reference = run / "model_200" / f"delay-{delay}"
+        before, before_rows, reference_signatures = read_condition(reference, steps, digest, SUITE_SHA, cases)
+        if before != baseline_report["conditions"][delay]["groups"]["model_200"]:
+            raise ValueError(f"Control rollouts differ from the saved confirmation: {reference}")
+        folder = output / f"delay-{delay}"
+        evaluate(checkpoint, digest, SUITE, SUITE_SHA, folder,
+                 delay_steps=steps, action_smoothing_alpha=PROBE_ALPHA)
+        after, after_rows, signatures = read_condition(
+            folder, steps, digest, SUITE_SHA, cases, action_smoothing_alpha=PROBE_ALPHA,
+        )
+        if signatures != reference_signatures:
+            raise ValueError(f"Rollout conditions differ from the paired control: {folder}")
+        conditions[delay] = {
+            "unfiltered": before, "smoothed": after,
+            "smoothed_vs_unfiltered": compare(case_ids, before_rows, after_rows),
+            "held_at_end_target": threshold, "target_met": after["held_at_end"] >= threshold,
+        }
+        print(json.dumps({
+            "delay_steps": steps, "held_at_end": [before["held_at_end"], after["held_at_end"]],
+            "held_at_end_target": threshold, "final_1s_mm": after["final_1s_mean_position_error_mm"],
+            "target_met": conditions[delay]["target_met"],
+        }), flush=True)
+    report = output / "smoothing-probe.json"
+    write_json(report, {
+        "purpose": "post-hoc development probe prompted by confirmation trajectory diagnostics",
+        "paired_control": str((run / "delay-confirmation.json").relative_to(ROOT)),
+        "suite_sha256": SUITE_SHA, "isaaclab_revision": revision, "checkpoint_sha256": digest,
+        "action_smoothing_alpha": PROBE_ALPHA, "conditions": conditions,
+    })
+    print(f"I04 smoothing development probe completed: {report}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--diagnose-zero", type=Path, metavar="RUN",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--diagnose-zero", type=Path, metavar="RUN",
                         help="Analyze saved zero-delay failures in a completed confirmation run.")
+    mode.add_argument("--smoothing-probe", type=Path, metavar="RUN",
+                      help="Compare fixed EMA with cached 0- and 1-step confirmation runs.")
     args = parser.parse_args()
     if sha256(SUITE) != SUITE_SHA:
         raise ValueError("The frozen confirmation goal suite has changed.")
     cases = load_cases(json.loads(SUITE.read_text()), [])
     if len(cases) != 24:
         raise ValueError("Expected 24 confirmation targets.")
-    if args.diagnose_zero is not None:
-        run = args.diagnose_zero.resolve(strict=True)
+    saved_run = args.diagnose_zero or args.smoothing_probe
+    if saved_run is not None:
+        run = saved_run.resolve(strict=True)
         if not run.is_relative_to(EVIDENCE):
-            parser.error("--diagnose-zero expects a confirmation run under evidence/i04.")
-        diagnose_zero_delay(run, cases)
+            parser.error("Expected a confirmation run under evidence/i04.")
+        if args.smoothing_probe is not None:
+            smoothing_probe(run, cases)
+        else:
+            diagnose_zero_delay(run, cases)
         return
     archive = json.loads(ARCHIVE.read_text())
     revision, models = source_checkpoints(archive)

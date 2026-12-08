@@ -20,17 +20,22 @@ from verify_i04_delay import verify_rollout
 EVIDENCE = ROOT / "evidence"
 
 
-def read_condition(folder, delay, checkpoint_sha, suite_sha, cases):
+def read_condition(folder, delay, checkpoint_sha, suite_sha, cases, *, action_smoothing_alpha=1.0):
     ids = [case["case_id"] for case in cases]
     suite_summary = validated_summary(folder, checkpoint_sha, suite_sha, ids)
-    if suite_summary.get("delay_steps", 0) != delay or suite_summary.get("action_smoothing_alpha", 1.0) != 1.0:
+    if (
+        suite_summary.get("delay_steps", 0) != delay
+        or suite_summary.get("action_smoothing_alpha", 1.0) != action_smoothing_alpha
+    ):
         raise ValueError(f"Unexpected intervention: {folder}")
     groups = score(folder, suite_summary)
     records, signatures = {}, {}
     for case in cases:
         cid = case["case_id"]
         source = folder / "cases" / cid
-        summary, result = verify_rollout(source, delay, checkpoint_sha)
+        summary, result = verify_rollout(
+            source, delay, checkpoint_sha, action_smoothing_alpha=action_smoothing_alpha,
+        )
         case_bytes = (json.dumps(case, indent=2, allow_nan=False) + "\n").encode()
         if summary["case_sha256"] != hashlib.sha256(case_bytes).hexdigest() or summary["case"] != case:
             raise ValueError(f"Unexpected case definition: {source}")

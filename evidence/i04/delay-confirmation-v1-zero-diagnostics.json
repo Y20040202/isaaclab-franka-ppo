@@ -1,0 +1,144 @@
+{
+  "source": "Reported server terminal output for the I04 zero-delay failure analysis",
+  "seed": 1002,
+  "suite_sha256": "e488bb61e3ae7dc2bf4eb68c37fbd78f2390cf562faa15728a32d48fd8e91af4",
+  "control_dt_s": 0.03333333333333333,
+  "position_limit_mm": 20,
+  "hold_steps_required": 10,
+  "server_report": "evidence/i04/delay-confirmation-v1-op7dhul2/zero-delay-diagnostics-0xpsyix7/zero-delay-diagnostics.json",
+  "failed_cases": [
+    {
+      "case_id": "conf-001",
+      "target_pos_base_m": [
+        0.44,
+        -0.1,
+        0.33
+      ],
+      "original_held_at_end": true,
+      "failure": "reached_but_ended_outside",
+      "longest_hold_steps": 31,
+      "final_1s_inside_fraction": 0.5,
+      "final_1s_mm": 19.099158108092045,
+      "last_xyz_error_mm": [
+        8.7871253490448,
+        -14.256708323955536,
+        13.4468674659729
+      ],
+      "last_exit_s": 5.0
+    },
+    {
+      "case_id": "conf-002",
+      "target_pos_base_m": [
+        0.44,
+        -0.1,
+        0.41
+      ],
+      "original_held_at_end": true,
+      "failure": "reached_but_ended_outside",
+      "longest_hold_steps": 71,
+      "final_1s_inside_fraction": 0,
+      "final_1s_mm": 27.43444657462843,
+      "last_xyz_error_mm": [
+        0.42253732681274414,
+        -15.168815851211548,
+        17.388343811035156
+      ],
+      "last_exit_s": 3.6
+    },
+    {
+      "case_id": "conf-007",
+      "target_pos_base_m": [
+        0.48,
+        -0.1,
+        0.33
+      ],
+      "original_held_at_end": true,
+      "failure": "reached_but_ended_outside",
+      "longest_hold_steps": 73,
+      "final_1s_inside_fraction": 0.5,
+      "final_1s_mm": 19.43079043295357,
+      "last_xyz_error_mm": [
+        3.464311361312866,
+        -15.154100954532623,
+        12.660294771194458
+      ],
+      "last_exit_s": 5.0
+    },
+    {
+      "case_id": "conf-020",
+      "target_pos_base_m": [
+        0.58,
+        -0.1,
+        0.41
+      ],
+      "original_held_at_end": true,
+      "failure": "reached_but_ended_outside",
+      "longest_hold_steps": 33,
+      "final_1s_inside_fraction": 0.5,
+      "final_1s_mm": 19.356241348994768,
+      "last_xyz_error_mm": [
+        -20.20186185836792,
+        -10.184645652770996,
+        0.03975629806518555
+      ],
+      "last_exit_s": 5.0
+    },
+    {
+      "case_id": "conf-022",
+      "target_pos_base_m": [
+        0.58,
+        -0.025,
+        0.41
+      ],
+      "original_held_at_end": true,
+      "failure": "never_held_long_enough",
+      "longest_hold_steps": 3,
+      "final_1s_inside_fraction": 0.5,
+      "final_1s_mm": 17.08170466863167,
+      "last_xyz_error_mm": [
+        -9.123384952545166,
+        6.044914945960045,
+        -7.6261162757873535
+      ],
+      "last_exit_s": null
+    },
+    {
+      "case_id": "conf-023",
+      "target_pos_base_m": [
+        0.58,
+        0.1,
+        0.33
+      ],
+      "original_held_at_end": true,
+      "failure": "never_held_long_enough",
+      "longest_hold_steps": 7,
+      "final_1s_inside_fraction": 0.5,
+      "final_1s_mm": 18.754496580557078,
+      "last_xyz_error_mm": [
+        -19.100308418273926,
+        -0.5968809127807617,
+        -11.83861494064331
+      ],
+      "last_exit_s": 5.0
+    },
+    {
+      "case_id": "conf-024",
+      "target_pos_base_m": [
+        0.58,
+        0.1,
+        0.41
+      ],
+      "original_held_at_end": false,
+      "failure": "never_held_long_enough",
+      "longest_hold_steps": 7,
+      "final_1s_inside_fraction": 0.5,
+      "final_1s_mm": 23.40432288716372,
+      "last_xyz_error_mm": [
+        -15.434205532073975,
+        4.104495048522949,
+        -11.538177728652954
+      ],
+      "last_exit_s": null
+    }
+  ]
+}

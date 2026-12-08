@@ -340,10 +340,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--case", type=Path, default=ROOT / "configs/i02-dev-001.json")
-    intervention = parser.add_mutually_exclusive_group()
-    intervention.add_argument("--delay-steps", type=int, choices=DELAY_STEPS,
+    parser.add_argument("--delay-steps", type=int, choices=DELAY_STEPS,
                               help="Delay arm commands by this many control steps (default: 0).")
-    intervention.add_argument("--action-smoothing-alpha", type=float,
+    parser.add_argument("--action-smoothing-alpha", type=float,
                               help="Weight of the current policy action in the EMA (default: 1.0).")
     outputs = parser.add_mutually_exclusive_group()
     outputs.add_argument("--recover-run", type=Path, help="Rebuild a missing summary from a complete trajectory.")

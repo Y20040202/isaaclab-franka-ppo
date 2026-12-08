@@ -5,11 +5,15 @@ import json
 import math
 
 
-def verify_rollout(folder, delay, checkpoint_sha):
+def verify_rollout(folder, delay, checkpoint_sha, *, action_smoothing_alpha=1.0):
     summary = json.loads((folder / "summary.json").read_text())
     if summary["checkpoint_sha256"] != checkpoint_sha:
         raise ValueError(f"Unexpected checkpoint hash: {folder}")
-    if summary["delay_steps"] != delay or summary.get("action_smoothing_alpha", 1.0) != 1.0:
+    if (
+        summary["delay_steps"] != delay
+        or summary.get("action_smoothing_alpha", 1.0) != action_smoothing_alpha
+        or not 0 < action_smoothing_alpha <= 1
+    ):
         raise ValueError(f"Unexpected action intervention: {folder}")
     dt = summary["control_dt_s"]
     if not math.isclose(summary["delay_ms"], 1000 * delay * dt, rel_tol=0, abs_tol=1e-9):
@@ -22,10 +26,11 @@ def verify_rollout(folder, delay, checkpoint_sha):
         raise ValueError(f"Incomplete evaluation: {folder}")
 
     clip = summary["action_clip"]
+    filtered = None
     for i, row in enumerate(rows):
         if (
             int(row["step"]) != i + 1 or int(row["delay_steps"]) != delay
-            or float(row.get("action_smoothing_alpha", 1.0)) != 1.0
+            or float(row.get("action_smoothing_alpha", 1.0)) != action_smoothing_alpha
             or not math.isclose(float(row["sim_time_s"]), (i + 1) * dt, rel_tol=0, abs_tol=1e-9)
         ):
             raise ValueError(f"Unexpected step or intervention: {folder} step {i + 1}")
@@ -35,8 +40,15 @@ def verify_rollout(folder, delay, checkpoint_sha):
                 raise ValueError(f"Initial hold target mismatch: {folder} step {i + 1}")
             continue
         source = rows[i - delay]
-        for joint in range(1, 8):
-            expected = float(source[f"policy_action_{joint}"])
+        raw = [float(source[f"policy_action_{joint}"]) for joint in range(1, 8)]
+        if filtered is None or action_smoothing_alpha == 1.0:
+            filtered = raw
+        else:
+            filtered = [
+                previous + action_smoothing_alpha * (current - previous)
+                for previous, current in zip(filtered, raw, strict=True)
+            ]
+        for joint, expected in enumerate(filtered, 1):
             if clip is not None:
                 expected = min(clip, max(-clip, expected))
             applied = float(row[f"applied_action_{joint}"])
