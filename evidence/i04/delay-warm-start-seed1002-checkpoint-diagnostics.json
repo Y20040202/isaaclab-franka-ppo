@@ -1,0 +1,289 @@
+{
+  "source": "Reported server terminal output for the I04 warm-start checkpoint diagnostics",
+  "seed": 1002,
+  "suite_sha256": "75753b4cc28cdc11177552b7995436efcda24bd2557df15ece144ae963893cdb",
+  "isaaclab_revision": "37ddf626871758333d6ed89cf64ad702aef127d0",
+  "delay_steps": 0,
+  "case_ids": [
+    "ind-019",
+    "ind-020",
+    "ind-021",
+    "ind-022",
+    "ind-023",
+    "ind-024"
+  ],
+  "comparison": "evidence/i04/delay-warm-start-1002-nasb4l25/comparison-jm57652b/warm-start-comparison.json",
+  "server_diagnostics": "evidence/i04/delay-warm-start-1002-nasb4l25/comparison-jm57652b/checkpoint-diagnostics-qp6go2rl/checkpoint-diagnostics.json",
+  "matched_saved_indices": [
+    0,
+    50,
+    100,
+    150,
+    200,
+    250,
+    299
+  ],
+  "new_rollouts": 72,
+  "trajectories": {
+    "control": [
+      {
+        "completed_updates": 0,
+        "reached": 6,
+        "held_at_end_cases": [
+          "ind-019",
+          "ind-020",
+          "ind-021",
+          "ind-022",
+          "ind-023",
+          "ind-024"
+        ],
+        "never_entered_cases": []
+      },
+      {
+        "completed_updates": 1,
+        "checkpoint_name": "model_0.pt",
+        "reached": 6,
+        "held_at_end_cases": [
+          "ind-019",
+          "ind-020",
+          "ind-021",
+          "ind-022",
+          "ind-023",
+          "ind-024"
+        ],
+        "never_entered_cases": [],
+        "final_1s_mean_position_error_mm": 9.996730254376017
+      },
+      {
+        "completed_updates": 51,
+        "checkpoint_name": "model_50.pt",
+        "reached": 6,
+        "held_at_end_cases": [
+          "ind-019",
+          "ind-020",
+          "ind-021",
+          "ind-022",
+          "ind-023"
+        ],
+        "never_entered_cases": [],
+        "final_1s_mean_position_error_mm": 11.003692350792013
+      },
+      {
+        "completed_updates": 101,
+        "checkpoint_name": "model_100.pt",
+        "reached": 5,
+        "held_at_end_cases": [
+          "ind-019",
+          "ind-020",
+          "ind-021",
+          "ind-022",
+          "ind-023"
+        ],
+        "never_entered_cases": [],
+        "final_1s_mean_position_error_mm": 10.725333345108092
+      },
+      {
+        "completed_updates": 151,
+        "checkpoint_name": "model_150.pt",
+        "reached": 6,
+        "held_at_end_cases": [
+          "ind-019",
+          "ind-020",
+          "ind-021",
+          "ind-022",
+          "ind-023"
+        ],
+        "never_entered_cases": [],
+        "final_1s_mean_position_error_mm": 10.16931340971311
+      },
+      {
+        "completed_updates": 201,
+        "checkpoint_name": "model_200.pt",
+        "reached": 5,
+        "held_at_end_cases": [
+          "ind-019",
+          "ind-020",
+          "ind-021",
+          "ind-024"
+        ],
+        "never_entered_cases": [],
+        "final_1s_mean_position_error_mm": 16.89928957102695
+      },
+      {
+        "completed_updates": 251,
+        "checkpoint_name": "model_250.pt",
+        "reached": 0,
+        "held_at_end_cases": [],
+        "never_entered_cases": [
+          "ind-022",
+          "ind-023",
+          "ind-024"
+        ],
+        "final_1s_mean_position_error_mm": 22.876817812481104
+      },
+      {
+        "completed_updates": 300,
+        "checkpoint_name": "model_299.pt",
+        "reached": 0,
+        "held_at_end_cases": [],
+        "never_entered_cases": [
+          "ind-022"
+        ]
+      }
+    ],
+    "curriculum": [
+      {
+        "completed_updates": 0,
+        "reached": 6,
+        "held_at_end_cases": [
+          "ind-019",
+          "ind-020",
+          "ind-021",
+          "ind-022",
+          "ind-023",
+          "ind-024"
+        ],
+        "never_entered_cases": []
+      },
+      {
+        "completed_updates": 1,
+        "checkpoint_name": "model_0.pt",
+        "reached": 6,
+        "held_at_end_cases": [
+          "ind-019",
+          "ind-020",
+          "ind-021",
+          "ind-022",
+          "ind-023",
+          "ind-024"
+        ],
+        "never_entered_cases": [],
+        "final_1s_mean_position_error_mm": 8.689126376194809
+      },
+      {
+        "completed_updates": 51,
+        "checkpoint_name": "model_50.pt",
+        "reached": 4,
+        "held_at_end_cases": [
+          "ind-019",
+          "ind-020"
+        ],
+        "never_entered_cases": [],
+        "final_1s_mean_position_error_mm": 18.104036491428378
+      },
+      {
+        "completed_updates": 101,
+        "checkpoint_name": "model_100.pt",
+        "reached": 2,
+        "held_at_end_cases": [
+          "ind-019",
+          "ind-020"
+        ],
+        "never_entered_cases": [],
+        "final_1s_mean_position_error_mm": 18.94873045287036
+      },
+      {
+        "completed_updates": 151,
+        "checkpoint_name": "model_150.pt",
+        "reached": 6,
+        "held_at_end_cases": [
+          "ind-019",
+          "ind-020",
+          "ind-021"
+        ],
+        "never_entered_cases": [],
+        "final_1s_mean_position_error_mm": 13.796674546820823
+      },
+      {
+        "completed_updates": 201,
+        "checkpoint_name": "model_200.pt",
+        "reached": 6,
+        "held_at_end_cases": [
+          "ind-019",
+          "ind-020",
+          "ind-021",
+          "ind-022",
+          "ind-023"
+        ],
+        "never_entered_cases": [],
+        "final_1s_mean_position_error_mm": 14.973726829481391
+      },
+      {
+        "completed_updates": 251,
+        "checkpoint_name": "model_250.pt",
+        "reached": 2,
+        "held_at_end_cases": [
+          "ind-021",
+          "ind-024"
+        ],
+        "never_entered_cases": [],
+        "final_1s_mean_position_error_mm": 17.804263733441317
+      },
+      {
+        "completed_updates": 300,
+        "checkpoint_name": "model_299.pt",
+        "reached": 0,
+        "held_at_end_cases": [],
+        "never_entered_cases": [
+          "ind-019",
+          "ind-020",
+          "ind-022"
+        ]
+      }
+    ]
+  },
+  "first_observed_loss_intervals": {
+    "control": {
+      "ind-019": {
+        "last_observed_success_after_updates": 201,
+        "first_observed_failure_after_updates": 251
+      },
+      "ind-020": {
+        "last_observed_success_after_updates": 201,
+        "first_observed_failure_after_updates": 251
+      },
+      "ind-021": {
+        "last_observed_success_after_updates": 201,
+        "first_observed_failure_after_updates": 251
+      },
+      "ind-022": {
+        "last_observed_success_after_updates": 151,
+        "first_observed_failure_after_updates": 201
+      },
+      "ind-023": {
+        "last_observed_success_after_updates": 151,
+        "first_observed_failure_after_updates": 201
+      },
+      "ind-024": {
+        "last_observed_success_after_updates": 1,
+        "first_observed_failure_after_updates": 51
+      }
+    },
+    "curriculum": {
+      "ind-019": {
+        "last_observed_success_after_updates": 201,
+        "first_observed_failure_after_updates": 251
+      },
+      "ind-020": {
+        "last_observed_success_after_updates": 201,
+        "first_observed_failure_after_updates": 251
+      },
+      "ind-021": {
+        "last_observed_success_after_updates": 1,
+        "first_observed_failure_after_updates": 51
+      },
+      "ind-022": {
+        "last_observed_success_after_updates": 1,
+        "first_observed_failure_after_updates": 51
+      },
+      "ind-023": {
+        "last_observed_success_after_updates": 1,
+        "first_observed_failure_after_updates": 51
+      },
+      "ind-024": {
+        "last_observed_success_after_updates": 1,
+        "first_observed_failure_after_updates": 51
+      }
+    }
+  }
+}

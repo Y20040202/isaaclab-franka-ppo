@@ -11,8 +11,8 @@ from evaluate_i02 import POSITION_LIMIT_M
 from evaluate_i02_suite import load_cases
 from evaluate_i03_pair import evaluate
 from run_i03_pilot import LAB, ROOT, sha256, write_json
-from run_i04_delay_benchmark import read_condition
-from run_i04_delay_warm_start import EVIDENCE, GROUPS, INDEPENDENT_SUITE, SEED
+from run_i04_delay_benchmark import compare, read_condition
+from run_i04_delay_warm_start import EVIDENCE, GROUPS, INDEPENDENT_SUITE, SEED, TARGET_HELD_COUNTS
 
 ARCHIVE = EVIDENCE / "delay-warm-start-seed1002-benchmark.json"
 CASE_IDS = [f"ind-{number:03d}" for number in range(19, 25)]
@@ -69,9 +69,52 @@ def first_observed_loss(timeline, case_id):
     return None
 
 
+def evaluate_curriculum_model(model, index, comparison_path, comparison, suite_sha, cases):
+    digest = sha256(model)
+    suite = INDEPENDENT_SUITE
+    ids = [case["case_id"] for case in cases]
+    if len(ids) != 24:
+        raise ValueError("Expected the 24 frozen benchmark cases.")
+    output = Path(tempfile.mkdtemp(prefix=f"curriculum-model-{index}-", dir=comparison_path.parent))
+    print(f"I04 intermediate curriculum benchmark: {output}", flush=True)
+    conditions = {}
+    final_digest = comparison["checkpoint_sha256"]["curriculum"]
+    for delay, target in TARGET_HELD_COUNTS.items():
+        steps = int(delay)
+        reference = comparison_path.parent / "curriculum" / f"delay-{delay}"
+        before, before_rows, reference_signatures = read_condition(reference, steps, final_digest, suite_sha, cases)
+        folder = output / f"delay-{delay}"
+        evaluate(model, digest, suite, suite_sha, folder, delay_steps=steps)
+        after, after_rows, signatures = read_condition(folder, steps, digest, suite_sha, cases)
+        if signatures != reference_signatures:
+            raise ValueError(f"Rollout settings differ from the final curriculum checkpoint: {folder}")
+        conditions[delay] = {
+            "final_curriculum": before, "intermediate_curriculum": after,
+            "intermediate_vs_final": compare(ids, before_rows, after_rows),
+            "held_at_end_target": target, "target_met": after["held_at_end"] >= target,
+        }
+        print(json.dumps({
+            "delay_steps": steps, "held_at_end": after["held_at_end"],
+            "evaluated": after["evaluated"], "target": target, "target_met": after["held_at_end"] >= target,
+            "final_1s_mm": after["final_1s_mean_position_error_mm"],
+        }), flush=True)
+
+    report = output / "intermediate-curriculum-comparison.json"
+    write_json(report, {
+        "purpose": "retrospective intermediate checkpoint assessment on existing I04 targets",
+        "comparison": str(comparison_path.relative_to(ROOT)), "completed_updates": index + 1,
+        "checkpoint": str(model.relative_to(ROOT)), "checkpoint_sha256": digest,
+        "final_curriculum_checkpoint_sha256": final_digest, "suite_sha256": suite_sha,
+        "isaaclab_revision": comparison["isaaclab_revision"], "conditions": conditions,
+    })
+    print(f"I04 intermediate curriculum benchmark completed: {report}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--comparison", type=Path, help="Completed comparison JSON. Defaults to the archived run.")
+    parser.add_argument("--evaluate-model", type=int, metavar="INDEX",
+                        help="Evaluate one saved curriculum model on all 24 targets at 0 and 1 steps.")
     args = parser.parse_args()
 
     archive = json.loads(ARCHIVE.read_text())
@@ -93,6 +136,15 @@ def main():
 
     suite_content = json.loads(suite.read_text())
     cases = load_cases(suite_content, [])
+    config = json.loads((manifest_path.parent / "training-config.json").read_text())
+    last_index = config["max_iterations"] - 1
+    models = checkpoints(manifest, comparison, last_index)
+    if args.evaluate_model is not None:
+        model = models["curriculum"].get(args.evaluate_model)
+        if model is None or args.evaluate_model >= last_index:
+            parser.error("--evaluate-model requires a saved intermediate curriculum checkpoint index.")
+        evaluate_curriculum_model(model, args.evaluate_model, path, comparison, suite_sha, cases)
+        return
     selected = load_cases(suite_content, CASE_IDS)
     original_record = json.loads((ROOT / comparison["baseline_source"]).read_text())
     original_folder = ROOT / original_record["nominal_source"]
@@ -100,9 +152,6 @@ def main():
     if original_record["checkpoint_sha256"] != original_digest:
         raise ValueError("The nominal policy does not match the original I04 comparison.")
     original_rows, signatures = timeline_row(original_folder, original_digest, suite_sha, cases)
-    config = json.loads((manifest_path.parent / "training-config.json").read_text())
-    last_index = config["max_iterations"] - 1
-    models = checkpoints(manifest, comparison, last_index)
     common = sorted(set(models["control"]) & set(models["curriculum"]))
     if len(common) < 2 or common[-1] != last_index:
         raise ValueError("Both groups need at least one matching intermediate checkpoint and their final model.")
