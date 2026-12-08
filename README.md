@@ -25,7 +25,7 @@ bash scripts/run_i01.sh
 | I03 并行采样 | 固定目标、三训练种子的标称对照 | [256 与 2048 环境对照](evidence/i03/parallel-2048-benchmark.json)中，到达数由 12/90 增至 51/90，末段保持由 6/90 增至 44/90 |
 | I03 准确率优化 | 同种子、同训练预算的精度奖励对照 | [30 目标回归](evidence/i03/parallel-precision-benchmark.json)的末段保持为 44/90→45/90，[24 目标复测](evidence/i03/parallel-precision-independent-benchmark.json)为 32/72→35/72。两个目标集都观察到种子 1002 的退化 |
 | I03 执行动作平滑 | 固定权重，比较直接执行与低通滤波 | [30 目标](evidence/i03/action-smoothing-seed1001-benchmark.json)的末段保持由 12/30 增至 15/30。[24 个新目标](evidence/i03/action-smoothing-seed1001-independent.json)的末段保持两组均为 8/24，关节速度 RMS 由 1.285 降至 0.638 rad/s |
-| I04 鲁棒性 | 延迟、编码器噪声、质量扰动和仿真护栏记录 | [三种子延迟基线](evidence/i04/delay-three-seed-benchmark.json)在 0、1、2 步下末段保持为 32/72、0/72、0/72。已加入 0/1 步混合延迟训练入口，待 GPU 验证 |
+| I04 鲁棒性 | 延迟、编码器噪声、质量扰动和仿真护栏记录 | [三种子延迟基线](evidence/i04/delay-three-seed-benchmark.json)在 0、1、2 步下末段保持为 32/72、0/72、0/72。[从头混合训练](evidence/i04/delay-training-seed1002-benchmark.json)在 1 步下恢复 2/24，0 步下降到 2/24。热启动配对待 GPU 验证 |
 | I05 部署验证 | ONNX 数值一致性、P99、MuJoCo 闭环对照 | 已规划 |
 | I06 交接 | 独立复跑记录、版本和失败复盘 | 已规划 |
 

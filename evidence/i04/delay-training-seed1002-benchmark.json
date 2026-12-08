@@ -1,0 +1,114 @@
+{
+  "source": "Reported server terminal results for the I04 from-scratch mixed-delay training and trajectory diagnostics",
+  "seed": 1002,
+  "isaaclab_revision": "37ddf626871758333d6ed89cf64ad702aef127d0",
+  "suite_sha256": "75753b4cc28cdc11177552b7995436efcda24bd2557df15ece144ae963893cdb",
+  "reference_checkpoint_sha256": "2bd6daae226c037843d8309da7f9310ae51fd8aa5a769e6f4fd12db451e83a98",
+  "baseline_archive": "evidence/i04/delay-seed1002-benchmark.json",
+  "training_manifest": "evidence/i04/delay-training-1002-0zzrjigh/delay-training.json",
+  "comparison_file": "evidence/i04/delay-training-1002-0zzrjigh/comparison-8zypnapk/delay-training-comparison.json",
+  "diagnostic_file": "evidence/i04/delay-training-1002-0zzrjigh/comparison-8zypnapk/delay-1/checkpoint-diagnostics-qqd05y2k/timeline.json",
+  "training": {
+    "initialization": "from_scratch",
+    "num_envs": 2048,
+    "ppo_updates": 600,
+    "rollout_steps_per_environment": 24,
+    "training_env_steps": 29491200,
+    "logged_training_time_s": 331.52,
+    "delay_probability": {
+      "0": 0.5,
+      "1": 0.5
+    },
+    "delay_granularity": "per_episode_per_environment",
+    "startup_zero_step_envs": 1026,
+    "startup_one_step_envs": 1022
+  },
+  "candidate_conditions": {
+    "0": {
+      "evaluated": 24,
+      "reached": 2,
+      "held_at_end": 2,
+      "ever_entered_20mm": 9,
+      "held_at_end_cases": [
+        "ind-023",
+        "ind-024"
+      ],
+      "final_1s_mean_position_error_mm": 38.387185051218516,
+      "mean_policy_action_delta_l2": 1.5503256299817407,
+      "joint_velocity_rms_rad_s": 1.4526375149404753
+    },
+    "1": {
+      "evaluated": 24,
+      "reached": 2,
+      "held_at_end": 2,
+      "ever_entered_20mm": 10,
+      "held_at_end_cases": [
+        "ind-023",
+        "ind-024"
+      ],
+      "final_1s_mean_position_error_mm": 35.51159167621313,
+      "mean_policy_action_delta_l2": 1.0745392364673738,
+      "joint_velocity_rms_rad_s": 1.430456967938311
+    },
+    "2": {
+      "evaluated": 24,
+      "reached": 0,
+      "held_at_end": 0,
+      "ever_entered_20mm": 11,
+      "held_at_end_cases": [],
+      "final_1s_mean_position_error_mm": 52.25977835372762,
+      "mean_policy_action_delta_l2": 1.2176565949091185,
+      "joint_velocity_rms_rad_s": 1.6258846309363264
+    }
+  },
+  "delay_1_diagnostics": {
+    "ind-007": {
+      "baseline": {
+        "closest_mm": 4.462523779116552,
+        "final_1s_mm": 26.447309051681007,
+        "longest_hold_steps": 4,
+        "final_1s_error_sd_mm": 12.23124049459253,
+        "final_1s_applied_action_delta_l2": 1.9476304520485834
+      },
+      "candidate": {
+        "closest_mm": 25.105174334631034,
+        "final_1s_mm": 49.40035445425738,
+        "longest_hold_steps": 0,
+        "final_1s_error_sd_mm": 2.6041121641347327,
+        "final_1s_applied_action_delta_l2": 1.0432144942206667
+      }
+    },
+    "ind-021": {
+      "baseline": {
+        "closest_mm": 2.926660771024148,
+        "final_1s_mm": 18.50597951967694,
+        "longest_hold_steps": 4,
+        "final_1s_error_sd_mm": 8.673355369273915,
+        "final_1s_applied_action_delta_l2": 1.5464284605052554
+      },
+      "candidate": {
+        "closest_mm": 5.231870309912936,
+        "final_1s_mm": 16.85279716506401,
+        "longest_hold_steps": 7,
+        "final_1s_error_sd_mm": 5.251922840942165,
+        "final_1s_applied_action_delta_l2": 1.3329834731838373
+      }
+    },
+    "ind-024": {
+      "baseline": {
+        "closest_mm": 1.273661158724395,
+        "final_1s_mm": 19.23548816617191,
+        "longest_hold_steps": 3,
+        "final_1s_error_sd_mm": 11.839896482047399,
+        "final_1s_applied_action_delta_l2": 1.444533986783795
+      },
+      "candidate": {
+        "closest_mm": 3.889846295851749,
+        "final_1s_mm": 15.227234913222054,
+        "longest_hold_steps": 25,
+        "final_1s_error_sd_mm": 3.088494663844812,
+        "final_1s_applied_action_delta_l2": 1.1794995290339378
+      }
+    }
+  }
+}

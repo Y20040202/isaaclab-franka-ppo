@@ -8,7 +8,7 @@ from isaaclab.envs import ManagerBasedRLEnv
 
 from evaluate_i02 import ARM_JOINTS
 
-from train_i04_delay import AUDIT_PREFIX, DELAY_PROBABILITY
+from train_i04_delay import AUDIT_PREFIX, RAMP_PREFIX, DelaySchedule
 
 
 class EpisodeActionDelay:
@@ -19,11 +19,11 @@ class EpisodeActionDelay:
         self.delayed = torch.zeros((env_count, 1), dtype=torch.bool, device=device)
         self.random = torch.Generator(device=device).manual_seed(seed)
 
-    def reset(self, env_ids, hold_action):
+    def reset(self, env_ids, hold_action, probability):
         self.previous[env_ids] = hold_action
         self.delayed[env_ids] = torch.rand(
             (len(env_ids), 1), device=self.previous.device, generator=self.random,
-        ) < DELAY_PROBABILITY
+        ) < probability
 
     def submit(self, current):
         applied = torch.where(self.delayed, self.previous, current)
@@ -32,7 +32,7 @@ class EpisodeActionDelay:
 
 
 class DelayTrainingEnv(ManagerBasedRLEnv):
-    def __init__(self, cfg, render_mode=None, **kwargs):
+    def __init__(self, cfg, render_mode=None, *, delay_schedule=DelaySchedule(), **kwargs):
         self.action_delay = None
         super().__init__(cfg, render_mode=render_mode, **kwargs)
         self.robot = self.scene["robot"]
@@ -52,12 +52,25 @@ class DelayTrainingEnv(ManagerBasedRLEnv):
             raise ValueError("The Franka action scale or offset is invalid.")
         self.action_delay = EpisodeActionDelay(self.num_envs, len(ARM_JOINTS), cfg.seed, self.device)
         self.audit_step = 0
+        self.delay_schedule = delay_schedule
+        self.logged_ramp_max = False
 
     def _reset_idx(self, env_ids):
         super()._reset_idx(env_ids)
         if self.action_delay is not None:
             joints = self.robot.data.joint_pos[env_ids][:, self.joint_ids]
-            self.action_delay.reset(env_ids, (joints - self.offset) / self.scale)
+            step = self.common_step_counter
+            probability = self.delay_schedule.probability(step)
+            self.action_delay.reset(env_ids, (joints - self.offset) / self.scale, probability)
+            if (
+                self.delay_schedule.ramp_steps
+                and probability == self.delay_schedule.max_probability
+                and not self.logged_ramp_max
+            ):
+                self.logged_ramp_max = True
+                print(RAMP_PREFIX + json.dumps({
+                    "control_step": step, "probability": probability,
+                }), flush=True)
 
     def step(self, action):
         action = action.to(self.device)
@@ -82,7 +95,7 @@ class DelayTrainingEnv(ManagerBasedRLEnv):
             print(AUDIT_PREFIX + json.dumps({
                 "step": self.audit_step,
                 "control_dt_s": self.step_dt,
-                "delay_probability": DELAY_PROBABILITY,
+                "delay_probability": self.delay_schedule.probability(self.common_step_counter),
                 "zero_step_envs": self.num_envs - count,
                 "one_step_envs": count,
                 "first_hold_checked": self.audit_step == 1,

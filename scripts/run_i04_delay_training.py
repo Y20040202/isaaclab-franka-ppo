@@ -23,7 +23,7 @@ TRAINER = ROOT / "scripts/train_i04_delay.py"
 MANIFEST = "delay-training.json"
 
 
-def train(seed, smoke, parent, reference, revision, suite_sha):
+def nominal_config(parent, seed):
     config = json.loads((parent / "training-config.json").read_text())
     baseline_env = yaml.compose((parent / "A/env.yaml").read_text())
     baseline_agent = yaml.compose((parent / "A/agent.yaml").read_text())
@@ -35,7 +35,11 @@ def train(seed, smoke, parent, reference, revision, suite_sha):
         or yaml_node(baseline_agent, "clip_actions").tag != "tag:yaml.org,2002:null"
     ):
         raise ValueError("Expected the 2048-environment nominal configuration with a 0.10 m fine reward.")
-    config["fine_position_std_m"] = std
+    return {**config, "fine_position_std_m": std}
+
+
+def train(seed, smoke, parent, reference, revision, suite_sha):
+    config = nominal_config(parent, seed)
     if smoke:
         config.update(num_envs=32, max_iterations=2)
     run = Path(tempfile.mkdtemp(prefix=f"delay-training-{'smoke-' if smoke else ''}{seed}-", dir=EVIDENCE))
