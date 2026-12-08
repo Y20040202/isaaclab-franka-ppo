@@ -559,6 +559,18 @@ python -u scripts/run_i04_warm_start_checkpoint_diagnostics.py --evaluate-model 
 
 输出 intermediate-curriculum-comparison.json，记录模型校验值、两档逐目标变化和目标是否满足。该保存点是通过已有评测目标回看选出的，若后续采用该权重，使用独立目标确认表现。
 
+现有目标集的 48 局回看中，第 201 轮策略在 0 步延迟下到达 24/24、末段保持 23/24，末秒平均位置误差为 10.94 mm。1 步到达 21/24、保持 20/24，末秒误差为 11.74 mm。两档达到原定门槛。 [第 201 轮复评](../evidence/i04/delay-warm-start-seed1002-model-200-benchmark.json)
+
+### 独立目标复测
+
+冻结一组此前未使用的 24 个目标。按 X 为 0.44、0.48、0.52、0.58 m 各设 6 个，使用与旧评测相同的初始关节姿态和目标朝向。24 个目标均通过 Panda 关节限位内的静态逆运动学检查。 [目标定义](../configs/i04-delay-confirmation-v1.json) · [静态可达性记录](../evidence/i04/delay-confirmation-v1-kinematic-check.json)
+
+```bash
+python -u scripts/run_i04_delay_confirmation.py
+```
+
+复用原始 model_599.pt 与预先选定的 model_200.pt，分别在 0 和 1 步下测试，共 96 局。继续以 0 步至少 20/24、1 步至少 12/24 的末段保持为目标，并分 X 位置报告配对结果。复测覆盖一个训练种子、固定起点与朝向下的新位置。输出 delay-confirmation.json，保存两份权重和目标集的校验值。
+
 | 顺序 | 实现与控制变量 | 指标与验收 |
 |---|---|---|
 | 1 控制延迟 | 在策略输出与执行器之间加 FIFO，独立测 0、1、2 个控制步。每局清空历史，用与初态相符的保持命令填充。记录原始动作与实际施加的动作 | 对输入序列做单测，逐步核对偏移。报告到达率、稳态误差、控制周期和换算后的延迟毫秒数 |

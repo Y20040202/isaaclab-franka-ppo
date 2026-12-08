@@ -1,0 +1,118 @@
+"""Confirm the selected I04 policy against its source checkpoint on fresh goals."""
+
+import argparse
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+
+from evaluate_i02_suite import load_cases
+from evaluate_i03_pair import evaluate
+from evaluate_i03_parallel import parallel_checkpoint
+from run_i03_budget_probe import reference_run
+from run_i03_pilot import LAB, ROOT, sha256, write_json
+from run_i04_delay_benchmark import compare, read_condition
+from run_i04_delay_warm_start import EVIDENCE, SEED, TARGET_HELD_COUNTS
+
+SUITE = ROOT / "configs/i04-delay-confirmation-v1.json"
+SUITE_SHA = "e488bb61e3ae7dc2bf4eb68c37fbd78f2390cf562faa15728a32d48fd8e91af4"
+ARCHIVE = EVIDENCE / "delay-warm-start-seed1002-model-200-benchmark.json"
+
+
+def source_checkpoints(archive):
+    selected_path = ROOT / archive["server_report"]
+    selected = json.loads(selected_path.read_text())
+    pair_path = ROOT / archive["comparison"]
+    pair = json.loads(pair_path.read_text())
+    manifest = json.loads((ROOT / pair["training_manifest"]).read_text())
+    candidate = ROOT / selected["checkpoint"]
+    candidate_sha = sha256(candidate)
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=LAB, text=True).strip()
+    reference_sha = pair["checkpoint_sha256"]["original"]
+    final = manifest["groups"]["curriculum"]
+    if (
+        selected["comparison"] != archive["comparison"]
+        or selected["completed_updates"] != archive["completed_updates"]
+        or selected["checkpoint_sha256"] != candidate_sha
+        or selected["final_curriculum_checkpoint_sha256"] != final["checkpoint_sha256"]
+        or pair["checkpoint_sha256"]["curriculum"] != final["checkpoint_sha256"]
+        or candidate.parent != (ROOT / final["checkpoint"]).parent
+        or candidate.name != f"model_{archive['model_index']}.pt"
+        or any(d["isaaclab_revision"] != revision for d in (archive, selected, pair, manifest))
+        or any(d["suite_sha256"] != archive["suite_sha256"] for d in (selected, pair, manifest))
+        or pair["seed"] != SEED or manifest["seed"] != SEED or manifest["smoke"]
+        or manifest["reference_checkpoint_sha256"] != reference_sha
+        or any(not selected["conditions"][delay]["target_met"] for delay in TARGET_HELD_COUNTS)
+    ):
+        raise ValueError("The selected model and the archived comparison have different provenance.")
+    _, original_run = reference_run(SEED)
+    _, original, original_sha = parallel_checkpoint(SEED, revision, original_run["groups"]["A"]["checkpoint_sha256"])
+    if reference_sha != original_sha:
+        raise ValueError("The original checkpoint does not match the I04 warm-start source.")
+    return revision, {"original": (original, original_sha), "model_200": (candidate, candidate_sha)}
+
+
+def evaluate_confirmation(models, cases, output):
+    case_ids = [case["case_id"] for case in cases]
+    x_coordinates = sorted({case["target_pos_base_m"][0] for case in cases})
+    conditions = {}
+    for delay, target in TARGET_HELD_COUNTS.items():
+        groups, records = {}, {}
+        reference_signatures = None
+        for label, (checkpoint, digest) in models.items():
+            folder = output / label / f"delay-{delay}"
+            evaluate(checkpoint, digest, SUITE, SUITE_SHA, folder, delay_steps=int(delay))
+            groups[label], records[label], signatures = read_condition(folder, int(delay), digest, SUITE_SHA, cases)
+            if reference_signatures is not None and signatures != reference_signatures:
+                raise ValueError(f"The two policies used different rollout settings: {folder}")
+            reference_signatures = signatures
+
+        by_x = {}
+        for x in x_coordinates:
+            subset = [case["case_id"] for case in cases if case["target_pos_base_m"][0] == x]
+            by_x[str(x)] = {
+                "evaluated": len(subset),
+                **{label: sum(rows[cid]["held_at_end"] for cid in subset) for label, rows in records.items()},
+            }
+        conditions[delay] = {
+            "groups": groups,
+            "model_200_vs_original": compare(case_ids, records["original"], records["model_200"]),
+            "held_at_end_by_x_m": by_x,
+            "held_at_end_target": target, "target_met": groups["model_200"]["held_at_end"] >= target,
+        }
+        print(json.dumps({
+            "delay_steps": int(delay), "held_at_end_target": target, "target_met": conditions[delay]["target_met"],
+            "groups": {
+                label: {key: score[key] for key in ("reached", "held_at_end", "final_1s_mean_position_error_mm")}
+                for label, score in groups.items()
+            },
+            "held_at_end_by_x_m": by_x,
+        }), flush=True)
+    return conditions
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.parse_args()
+    if sha256(SUITE) != SUITE_SHA:
+        raise ValueError("The frozen confirmation goal suite has changed.")
+    cases = load_cases(json.loads(SUITE.read_text()), [])
+    if len(cases) != 24:
+        raise ValueError("Expected 24 confirmation targets.")
+    archive = json.loads(ARCHIVE.read_text())
+    revision, models = source_checkpoints(archive)
+    output = Path(tempfile.mkdtemp(prefix="delay-confirmation-v1-", dir=EVIDENCE))
+    print(f"I04 delay confirmation: {output}", flush=True)
+    conditions = evaluate_confirmation(models, cases, output)
+    report = output / "delay-confirmation.json"
+    write_json(report, {
+        "seed": SEED, "suite_sha256": SUITE_SHA, "isaaclab_revision": revision,
+        "selection_source": archive["server_report"],
+        "checkpoint_sha256": {label: entry[1] for label, entry in models.items()},
+        "conditions": conditions, "both_targets_met": all(row["target_met"] for row in conditions.values()),
+    })
+    print(f"I04 delay confirmation completed: {report}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

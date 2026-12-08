@@ -1,0 +1,39 @@
+{
+  "source": "Reported server output for the retrospective I04 model_200.pt benchmark",
+  "seed": 1002,
+  "suite_sha256": "75753b4cc28cdc11177552b7995436efcda24bd2557df15ece144ae963893cdb",
+  "isaaclab_revision": "37ddf626871758333d6ed89cf64ad702aef127d0",
+  "model_index": 200,
+  "completed_updates": 201,
+  "new_rollouts": 48,
+  "comparison": "evidence/i04/delay-warm-start-1002-nasb4l25/comparison-jm57652b/warm-start-comparison.json",
+  "server_report": "evidence/i04/delay-warm-start-1002-nasb4l25/comparison-jm57652b/curriculum-model-200-_4jw5xr9/intermediate-curriculum-comparison.json",
+  "conditions": {
+    "0": {
+      "evaluated": 24,
+      "reached": 24,
+      "held_at_end": 23,
+      "ever_entered_20mm": 24,
+      "held_at_end_target": 20,
+      "target_met": true,
+      "final_1s_mean_position_error_mm": 10.944460401296128,
+      "mean_policy_action_delta_l2": 1.293416023497703,
+      "joint_velocity_rms_rad_s": 1.513396865946081,
+      "held_at_end_delta_vs_model_299": 5,
+      "final_1s_mean_position_error_mm_delta_vs_model_299": -3.582474273989323
+    },
+    "1": {
+      "evaluated": 24,
+      "reached": 21,
+      "held_at_end": 20,
+      "ever_entered_20mm": 24,
+      "held_at_end_target": 12,
+      "target_met": true,
+      "final_1s_mean_position_error_mm": 11.735385766107013,
+      "mean_policy_action_delta_l2": 0.8848218891792281,
+      "joint_velocity_rms_rad_s": 1.4343498053090322,
+      "held_at_end_delta_vs_model_299": 2,
+      "final_1s_mean_position_error_mm_delta_vs_model_299": -1.3402626274450586
+    }
+  }
+}
