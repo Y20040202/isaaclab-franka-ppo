@@ -6,7 +6,7 @@ import json
 import math
 import tempfile
 from pathlib import Path
-from statistics import fmean
+from statistics import fmean, pstdev
 
 from analyze_i03_pilot import JOINTS, read_trace, summarize_trace
 from run_i03_pilot import sha256, write_json
@@ -83,12 +83,16 @@ def analyze_case(root, case_id, models, suites=None):
         if angles:
             first_hold = next((window for window in windows if window["steps"] >= hold_steps), None)
             tail_steps = math.ceil(1 / dt)
+            tail = samples[-tail_steps:]
             metrics.update(
                 action_smoothing_alpha=summary.get("action_smoothing_alpha", 1.0),
                 first_hold_completed_s=summary["time_to_reach_s"],
                 first_hold_exit_s=first_hold["exit_s"] if first_hold else None,
                 orientation_at_closest_deg=angles[info["closest"]["step"] - 1],
                 final_1s_orientation_deg=fmean(angles[-tail_steps:]),
+                final_1s_threshold_entries=sum(window["entry_s"] >= tail[0].time_s for window in windows),
+                final_1s_inside_fraction=fmean(sample.error_mm <= limit for sample in tail),
+                final_1s_error_sd_mm=pstdev(sample.error_mm for sample in tail),
             )
             if "applied_action_1" in rows[0]:
                 applied = [[float(row[f"applied_action_{joint}"]) for joint in JOINTS] for row in rows[-tail_steps:]]
@@ -122,7 +126,7 @@ def plot_case(result, traces, destination):
     include_orientation = bool(traces[0][-1])
     fig, axes = plt.subplots(4 + include_orientation, len(traces), figsize=(4.5 * len(traces) + 1, 10),
                              sharex=True, sharey="row", squeeze=False, layout="constrained")
-    fig.suptitle(f"{result['case_id']} | I03 checkpoints")
+    fig.suptitle(f"{result['case_id']} | Rollout comparison")
     for column, (metrics, samples, targets, velocities, angles) in enumerate(traces):
         error, xyz, target, velocity = axes[:4, column]
         times = [sample.time_s for sample in samples]
@@ -163,24 +167,32 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--run", type=Path, help="Directory containing model-N/cases folders.")
-    mode.add_argument("--compare-suites", nargs=2, type=Path, metavar=("BASELINE", "CANDIDATE"),
-                      help="Two completed suite directories containing summary.json and cases.")
+    mode.add_argument("--compare-suites", nargs="+", type=Path, metavar="SUITE",
+                      help="At least two completed suite directories containing summary.json and cases.")
     parser.add_argument("--cases", nargs="+")
     parser.add_argument("--models", nargs="+", type=int)
     args = parser.parse_args()
     suites = None
     if args.compare_suites:
-        if not args.cases or args.models:
-            parser.error("--compare-suites requires --cases and accepts no --models.")
+        if len(args.compare_suites) < 2 or not args.cases or args.models:
+            parser.error("--compare-suites requires at least two suites and --cases, with no --models.")
         folders = [path.resolve(strict=True) for path in args.compare_suites]
         summaries = [json.loads((path / "summary.json").read_text()) for path in folders]
-        if summaries[0]["suite_sha256"] != summaries[1]["suite_sha256"]:
+        if len({summary["suite_sha256"] for summary in summaries}) != 1:
             raise ValueError("Saved suite hashes differ.")
+        delays = [summary.get("delay_steps", 0) for summary in summaries]
+        same_policy = len({summary["checkpoint_sha256"] for summary in summaries}) == 1
+        if same_policy and len(set(delays)) == len(delays):
+            labels = [f"delay-{delay}" for delay in delays]
+        elif len(folders) == 2:
+            labels = ["baseline", "candidate"]
+        else:
+            labels = ["baseline", *(f"candidate-{idx}" for idx in range(1, len(folders)))]
         suites = [
             (label, directory, summary["checkpoint_sha256"])
-            for label, directory, summary in zip(("baseline", "candidate"), folders, summaries, strict=True)
+            for label, directory, summary in zip(labels, folders, summaries, strict=True)
         ]
-        root = folders[1]
+        root = folders[-1]
     else:
         root = args.run.resolve(strict=True)
     analyses = [analyze_case(root, case, args.models or [300, 500, 599], suites)
@@ -197,7 +209,7 @@ def main():
             if suites is not None:
                 summary.update({key: checkpoint[key] for key in (
                     "first_hold_completed_s", "first_hold_exit_s", "orientation_at_closest_deg", "final_1s_orientation_deg",
-                    "action_smoothing_alpha",
+                    "action_smoothing_alpha", "final_1s_threshold_entries", "final_1s_inside_fraction", "final_1s_error_sd_mm",
                 )})
                 if "final_1s_applied_action_delta_l2" in checkpoint:
                     summary["final_1s_applied_action_delta_l2"] = checkpoint["final_1s_applied_action_delta_l2"]

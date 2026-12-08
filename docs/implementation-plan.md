@@ -472,6 +472,20 @@ python -u scripts/run_i04_delay_benchmark.py --seed 1002
 
 脚本读取 I03 的相同权重、相同 24 目标的 0 步轨迹，校验用例、权重、控制周期及动作，并新跑 1、2 步各 24 个回合。输出 `delay-comparison.json` 包含各档到达及保持结果、同用例误差差值、到达时间差、标称成功的保留率及丢失用例。首个种子通过后，用相同命令将种子切换为 1000 和 1001。全矩阵含 216 个回合，其中 72 个 0 步标称回合来自已验证的 I03 记录。
 
+[种子 1002 批量实测](../evidence/i04/delay-seed1002-benchmark.json)的 0、1、2 步末段保持分别为 24/24、0/24、0/24，末秒平均位置误差分别为 8.48、30.89、87.50 mm。1 步延迟下 24 个用例都曾进入 20 mm，但其最长连续保持均不足 10 步。2 步下有 14 个用例曾进入 20 mm。1、2 步相比 0 步的配对末秒误差平均增加 22.41、79.01 mm。
+
+可从本次服务器轨迹离线对齐 `ind-024` 和 `ind-018` 的三档时间轴。
+
+```bash
+nominal=evidence/i03/parallel-precision-seed1002-2ut8bz08/independent-precision-3eyxeli9/baseline
+delay_run=evidence/i04/delay-seed1002-64v8yvx7
+python -u scripts/analyze_i03_checkpoints.py \
+  --compare-suites "$nominal" "$delay_run/delay-1" "$delay_run/delay-2" \
+  --cases ind-024 ind-018
+```
+
+先看末秒进入阈值次数、区间内占比及误差标准差，再对照有符号 XYZ 误差和关节速度曲线，定位反复穿越阈值或持续偏离的时间窗。随后对种子 1000 和 1001 运行同样的批量配对评测。
+
 | 顺序 | 实现与控制变量 | 指标与验收 |
 |---|---|---|
 | 1 控制延迟 | 在策略输出与执行器之间加 FIFO，独立测 0、1、2 个控制步。每局清空历史，用与初态相符的保持命令填充。记录原始动作与实际施加的动作 | 对输入序列做单测，逐步核对偏移。报告到达率、稳态误差、控制周期和换算后的延迟毫秒数 |
