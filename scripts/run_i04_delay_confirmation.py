@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from analyze_i03_checkpoints import analyze_case
 from evaluate_i02_suite import load_cases
 from evaluate_i03_pair import evaluate
 from evaluate_i03_parallel import parallel_checkpoint
@@ -91,14 +92,78 @@ def evaluate_confirmation(models, cases, output):
     return conditions
 
 
+def zero_delay_failure(metrics):
+    if not metrics["threshold_windows"]:
+        return "never_entered"
+    if not metrics["reached"]:
+        return "never_held_long_enough"
+    if metrics["threshold_windows"][-1]["exit_s"] is None:
+        return "ended_inside_with_short_hold"
+    return "reached_but_ended_outside"
+
+
+def diagnose_zero_delay(run, cases):
+    report_file = run / "delay-confirmation.json"
+    report = json.loads(report_file.read_text())
+    if report["seed"] != SEED or report["suite_sha256"] != SUITE_SHA:
+        raise ValueError(f"Unexpected confirmation suite or seed: {report_file}")
+
+    suites, recorded, signatures = [], {}, {}
+    for label in ("original", "model_200"):
+        folder = run / label / "delay-0"
+        digest = report["checkpoint_sha256"][label]
+        score, recorded[label], signatures[label] = read_condition(folder, 0, digest, SUITE_SHA, cases)
+        if score != report["conditions"]["0"]["groups"][label]:
+            raise ValueError(f"Verified zero-delay scores differ from the confirmation report: {folder}")
+        suites.append((label, folder, digest))
+    if signatures["original"] != signatures["model_200"]:
+        raise ValueError("Zero-delay confirmation settings differ between policies.")
+
+    summaries = []
+    for case in cases:
+        case_id = case["case_id"]
+        if recorded["model_200"][case_id]["held_at_end"]:
+            continue
+        analysis, _ = analyze_case(run, case_id, (), suites=suites)
+        original, candidate = analysis["checkpoints"]
+        metrics = {
+            "case_id": case_id, "target_pos_base_m": case["target_pos_base_m"],
+            "original_held_at_end": original["held_at_end"],
+            "failure": zero_delay_failure(candidate),
+            "longest_hold_steps": candidate["longest_hold_steps"],
+            "final_1s_inside_fraction": candidate["final_1s_inside_fraction"],
+            "final_1s_mm": candidate["final_1s_mm"],
+            "last_xyz_error_mm": candidate["last_xyz_error_mm"],
+            "last_exit_s": candidate["last_exit_s"],
+        }
+        print(json.dumps(metrics, allow_nan=False), flush=True)
+        summaries.append({**metrics, "paired_trace_metrics": analysis["checkpoints"]})
+
+    output = Path(tempfile.mkdtemp(prefix="zero-delay-diagnostics-", dir=run))
+    output_file = output / "zero-delay-diagnostics.json"
+    write_json(output_file, {
+        "source": str(report_file.relative_to(ROOT)), "suite_sha256": SUITE_SHA, "delay_steps": 0,
+        "checkpoint_sha256": report["checkpoint_sha256"], "failed_cases": summaries,
+    })
+    print(f"I04 zero-delay diagnostics completed: {output_file}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args()
+    parser.add_argument("--diagnose-zero", type=Path, metavar="RUN",
+                        help="Analyze saved zero-delay failures in a completed confirmation run.")
+    args = parser.parse_args()
     if sha256(SUITE) != SUITE_SHA:
         raise ValueError("The frozen confirmation goal suite has changed.")
     cases = load_cases(json.loads(SUITE.read_text()), [])
     if len(cases) != 24:
         raise ValueError("Expected 24 confirmation targets.")
+    if args.diagnose_zero is not None:
+        run = args.diagnose_zero.resolve(strict=True)
+        if not run.is_relative_to(EVIDENCE):
+            parser.error("--diagnose-zero expects a confirmation run under evidence/i04.")
+        diagnose_zero_delay(run, cases)
+        return
     archive = json.loads(ARCHIVE.read_text())
     revision, models = source_checkpoints(archive)
     output = Path(tempfile.mkdtemp(prefix="delay-confirmation-v1-", dir=EVIDENCE))

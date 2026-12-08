@@ -1,0 +1,148 @@
+{
+  "source": "Reported server terminal output of the frozen-goal I04 confirmation",
+  "seed": 1002,
+  "isaaclab_revision": "37ddf626871758333d6ed89cf64ad702aef127d0",
+  "suite_sha256": "e488bb61e3ae7dc2bf4eb68c37fbd78f2390cf562faa15728a32d48fd8e91af4",
+  "selected_model": "model_200.pt",
+  "selected_completed_updates": 201,
+  "selection_source": "evidence/i04/delay-warm-start-1002-nasb4l25/comparison-jm57652b/curriculum-model-200-_4jw5xr9/intermediate-curriculum-comparison.json",
+  "server_report": "evidence/i04/delay-confirmation-v1-op7dhul2/delay-confirmation.json",
+  "rollouts": 96,
+  "conditions": {
+    "0": {
+      "held_at_end_target": 20,
+      "target_met": false,
+      "groups": {
+        "original": {
+          "evaluated": 24,
+          "reached": 23,
+          "held_at_end": 22,
+          "entered_20mm": 24,
+          "reached_without_holding_at_end": 1,
+          "unreached_case_ids": [
+            "conf-024"
+          ],
+          "final_1s_mean_position_error_mm": 9.913390984202772,
+          "mean_policy_action_delta_l2": 1.5829952363067237,
+          "joint_velocity_rms_rad_s": 1.371188188911134
+        },
+        "model_200": {
+          "evaluated": 24,
+          "reached": 21,
+          "held_at_end": 17,
+          "entered_20mm": 24,
+          "reached_without_holding_at_end": 4,
+          "unreached_case_ids": [
+            "conf-022",
+            "conf-023",
+            "conf-024"
+          ],
+          "final_1s_mean_position_error_mm": 12.01038475952464,
+          "mean_policy_action_delta_l2": 1.3062485152477108,
+          "joint_velocity_rms_rad_s": 1.530549228331316
+        }
+      },
+      "held_at_end_by_x_m": {
+        "0.44": {
+          "evaluated": 6,
+          "original": 6,
+          "model_200": 4
+        },
+        "0.48": {
+          "evaluated": 6,
+          "original": 6,
+          "model_200": 5
+        },
+        "0.52": {
+          "evaluated": 6,
+          "original": 5,
+          "model_200": 6
+        },
+        "0.58": {
+          "evaluated": 6,
+          "original": 5,
+          "model_200": 2
+        }
+      }
+    },
+    "1": {
+      "held_at_end_target": 12,
+      "target_met": true,
+      "groups": {
+        "original": {
+          "evaluated": 24,
+          "reached": 0,
+          "held_at_end": 0,
+          "entered_20mm": 24,
+          "reached_without_holding_at_end": 0,
+          "unreached_case_ids": [
+            "conf-001",
+            "conf-002",
+            "conf-003",
+            "conf-004",
+            "conf-005",
+            "conf-006",
+            "conf-007",
+            "conf-008",
+            "conf-009",
+            "conf-010",
+            "conf-011",
+            "conf-012",
+            "conf-013",
+            "conf-014",
+            "conf-015",
+            "conf-016",
+            "conf-017",
+            "conf-018",
+            "conf-019",
+            "conf-020",
+            "conf-021",
+            "conf-022",
+            "conf-023",
+            "conf-024"
+          ],
+          "final_1s_mean_position_error_mm": 29.324556525992445,
+          "mean_policy_action_delta_l2": 1.8558081316744632,
+          "joint_velocity_rms_rad_s": 1.5643790229480634
+        },
+        "model_200": {
+          "evaluated": 24,
+          "reached": 22,
+          "held_at_end": 20,
+          "entered_20mm": 24,
+          "reached_without_holding_at_end": 2,
+          "unreached_case_ids": [
+            "conf-023",
+            "conf-024"
+          ],
+          "final_1s_mean_position_error_mm": 11.95009494986619,
+          "mean_policy_action_delta_l2": 0.9093221605344578,
+          "joint_velocity_rms_rad_s": 1.455609233589011
+        }
+      },
+      "held_at_end_by_x_m": {
+        "0.44": {
+          "evaluated": 6,
+          "original": 0,
+          "model_200": 5
+        },
+        "0.48": {
+          "evaluated": 6,
+          "original": 0,
+          "model_200": 6
+        },
+        "0.52": {
+          "evaluated": 6,
+          "original": 0,
+          "model_200": 6
+        },
+        "0.58": {
+          "evaluated": 6,
+          "original": 0,
+          "model_200": 3
+        }
+      }
+    }
+  },
+  "both_targets_met": false
+}
