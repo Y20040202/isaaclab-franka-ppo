@@ -97,12 +97,12 @@ def check_training_config(evidence, config, weight):
         raise RuntimeError(f"Resolved training config differs from the pilot design. See {evidence}")
 
 
-def train_group(group, weight, config, evidence, work, *, pose_command_class=None):
+def train_group(group, weight, config, evidence, work, *, pose_command_class=None, training_entry=TRAIN):
     evidence.mkdir()
     work.mkdir(parents=True)
     run_name = f"i03_{group}"
     command = [
-        str(LAB / "isaaclab.sh"), "-p", str(TRAIN),
+        str(LAB / "isaaclab.sh"), "-p", str(training_entry),
         "--headless", "--task", "Isaac-Reach-Franka-v0",
         "--seed", str(config["seed"]), "--num_envs", str(config["num_envs"]),
         "--max_iterations", str(config["max_iterations"]), "--run_name", run_name,

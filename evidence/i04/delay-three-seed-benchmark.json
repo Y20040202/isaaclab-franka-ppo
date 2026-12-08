@@ -1,0 +1,145 @@
+{
+  "source": "I03 nominal archive and I04 server terminal results from the paired delay runs",
+  "suite_sha256": "75753b4cc28cdc11177552b7995436efcda24bd2557df15ece144ae963893cdb",
+  "isaaclab_revision": "37ddf626871758333d6ed89cf64ad702aef127d0",
+  "fine_position_std_m": 0.1,
+  "control_dt_s": 0.03333333333333333,
+  "position_limit_mm": 20,
+  "hold_steps_required": 10,
+  "conditions": {
+    "0": {
+      "evaluated": 72,
+      "reached": 36,
+      "held_at_end": 32,
+      "ever_entered_20mm": null,
+      "final_1s_mean_position_error_mm": 25.051737881219633,
+      "mean_policy_action_delta_l2": 1.6351957029215416,
+      "joint_velocity_rms_rad_s": 1.4422310288436104
+    },
+    "1": {
+      "evaluated": 72,
+      "reached": 0,
+      "held_at_end": 0,
+      "ever_entered_20mm": 54,
+      "final_1s_mean_position_error_mm": 39.827446860917284,
+      "mean_policy_action_delta_l2": 1.897163101231073,
+      "joint_velocity_rms_rad_s": 1.5706093985591882
+    },
+    "2": {
+      "evaluated": 72,
+      "reached": 0,
+      "held_at_end": 0,
+      "ever_entered_20mm": 28,
+      "final_1s_mean_position_error_mm": 91.17371818137933,
+      "mean_policy_action_delta_l2": 1.980150850703466,
+      "joint_velocity_rms_rad_s": 1.8010857617344662
+    }
+  },
+  "results": [
+    {
+      "seed": 1000,
+      "checkpoint_sha256": "5b886dd25a3c4159b82e3c772be7d1c8260fa6413468551446c16a6ecb1a2b4a",
+      "comparison_file": "evidence/i04/delay-seed1000-9ufw1eiz/delay-comparison.json",
+      "nominal_source": "evidence/i03/parallel-precision-seed1000-kqp4__8p/independent-precision-txeyxdbe/baseline",
+      "conditions": {
+        "0": {
+          "evaluated": 24,
+          "reached": 6,
+          "held_at_end": 2,
+          "final_1s_mean_position_error_mm": 34.38652669325129,
+          "mean_policy_action_delta_l2": 1.7415211898062866,
+          "joint_velocity_rms_rad_s": 1.4388104055938407,
+          "ever_entered_20mm": null
+        },
+        "1": {
+          "evaluated": 24,
+          "reached": 0,
+          "held_at_end": 0,
+          "final_1s_mean_position_error_mm": 44.34390023152907,
+          "mean_policy_action_delta_l2": 1.6382158627079042,
+          "joint_velocity_rms_rad_s": 1.4665998621835412,
+          "ever_entered_20mm": 16
+        },
+        "2": {
+          "evaluated": 24,
+          "reached": 0,
+          "held_at_end": 0,
+          "final_1s_mean_position_error_mm": 113.6278726903152,
+          "mean_policy_action_delta_l2": 2.0878620416923357,
+          "joint_velocity_rms_rad_s": 1.7957474887587406,
+          "ever_entered_20mm": 4
+        }
+      }
+    },
+    {
+      "seed": 1001,
+      "checkpoint_sha256": "ed9655888e9157918d34b113b15504cf32623f3b4af2385265f21f8d41622ba6",
+      "comparison_file": "evidence/i04/delay-seed1001-9in1off3/delay-comparison.json",
+      "nominal_source": "evidence/i03/parallel-precision-seed1001-kho2qei2/independent-precision-aupna481/baseline",
+      "conditions": {
+        "0": {
+          "evaluated": 24,
+          "reached": 6,
+          "held_at_end": 6,
+          "final_1s_mean_position_error_mm": 32.28468740299827,
+          "mean_policy_action_delta_l2": 1.6067154676894608,
+          "joint_velocity_rms_rad_s": 1.5331253933544522,
+          "ever_entered_20mm": null
+        },
+        "1": {
+          "evaluated": 24,
+          "reached": 0,
+          "held_at_end": 0,
+          "final_1s_mean_position_error_mm": 44.243786221526456,
+          "mean_policy_action_delta_l2": 2.1266974628333792,
+          "joint_velocity_rms_rad_s": 1.6668686240835386,
+          "ever_entered_20mm": 14
+        },
+        "2": {
+          "evaluated": 24,
+          "reached": 0,
+          "held_at_end": 0,
+          "final_1s_mean_position_error_mm": 72.39455792796001,
+          "mean_policy_action_delta_l2": 1.7482099391354626,
+          "joint_velocity_rms_rad_s": 1.8246828216746678,
+          "ever_entered_20mm": 10
+        }
+      }
+    },
+    {
+      "seed": 1002,
+      "checkpoint_sha256": "2bd6daae226c037843d8309da7f9310ae51fd8aa5a769e6f4fd12db451e83a98",
+      "comparison_file": "evidence/i04/delay-seed1002-64v8yvx7/delay-comparison.json",
+      "nominal_source": "evidence/i03/parallel-precision-seed1002-2ut8bz08/independent-precision-3eyxeli9/baseline",
+      "conditions": {
+        "0": {
+          "evaluated": 24,
+          "reached": 24,
+          "held_at_end": 24,
+          "final_1s_mean_position_error_mm": 8.48399954740934,
+          "mean_policy_action_delta_l2": 1.5573504512688772,
+          "joint_velocity_rms_rad_s": 1.3547572875825378,
+          "ever_entered_20mm": 24
+        },
+        "1": {
+          "evaluated": 24,
+          "reached": 0,
+          "held_at_end": 0,
+          "final_1s_mean_position_error_mm": 30.894654129696324,
+          "mean_policy_action_delta_l2": 1.9265759781519354,
+          "joint_velocity_rms_rad_s": 1.5783597094104846,
+          "ever_entered_20mm": 24
+        },
+        "2": {
+          "evaluated": 24,
+          "reached": 0,
+          "held_at_end": 0,
+          "final_1s_mean_position_error_mm": 87.49872392586273,
+          "mean_policy_action_delta_l2": 2.1043805712826,
+          "joint_velocity_rms_rad_s": 1.7828269747699907,
+          "ever_entered_20mm": 14
+        }
+      }
+    }
+  ]
+}
