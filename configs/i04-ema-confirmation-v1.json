@@ -1,0 +1,30 @@
+{
+  "suite_id": "franka-reach-i04-ema-confirmation-v1",
+  "common": {"seed": 1000, "initial_arm_joint_pos_rad": [0.0, -0.569, 0.0, -2.81, 0.0, 3.037, 0.741], "target_rpy_base_rad": [0.0, 3.141592653589793, 0.0]},
+  "goals": [
+    {"case_id": "ema-001", "target_pos_base_m": [0.45, -0.11, 0.31]},
+    {"case_id": "ema-002", "target_pos_base_m": [0.45, -0.11, 0.39]},
+    {"case_id": "ema-003", "target_pos_base_m": [0.45, 0.02, 0.31]},
+    {"case_id": "ema-004", "target_pos_base_m": [0.45, 0.02, 0.39]},
+    {"case_id": "ema-005", "target_pos_base_m": [0.45, 0.07, 0.31]},
+    {"case_id": "ema-006", "target_pos_base_m": [0.45, 0.07, 0.39]},
+    {"case_id": "ema-007", "target_pos_base_m": [0.49, -0.11, 0.31]},
+    {"case_id": "ema-008", "target_pos_base_m": [0.49, -0.11, 0.39]},
+    {"case_id": "ema-009", "target_pos_base_m": [0.49, 0.02, 0.31]},
+    {"case_id": "ema-010", "target_pos_base_m": [0.49, 0.02, 0.39]},
+    {"case_id": "ema-011", "target_pos_base_m": [0.49, 0.07, 0.31]},
+    {"case_id": "ema-012", "target_pos_base_m": [0.49, 0.07, 0.39]},
+    {"case_id": "ema-013", "target_pos_base_m": [0.53, -0.11, 0.31]},
+    {"case_id": "ema-014", "target_pos_base_m": [0.53, -0.11, 0.39]},
+    {"case_id": "ema-015", "target_pos_base_m": [0.53, 0.02, 0.31]},
+    {"case_id": "ema-016", "target_pos_base_m": [0.53, 0.02, 0.39]},
+    {"case_id": "ema-017", "target_pos_base_m": [0.53, 0.07, 0.31]},
+    {"case_id": "ema-018", "target_pos_base_m": [0.53, 0.07, 0.39]},
+    {"case_id": "ema-019", "target_pos_base_m": [0.58, -0.11, 0.31]},
+    {"case_id": "ema-020", "target_pos_base_m": [0.58, -0.11, 0.39]},
+    {"case_id": "ema-021", "target_pos_base_m": [0.58, 0.02, 0.31]},
+    {"case_id": "ema-022", "target_pos_base_m": [0.58, 0.02, 0.39]},
+    {"case_id": "ema-023", "target_pos_base_m": [0.58, 0.07, 0.31]},
+    {"case_id": "ema-024", "target_pos_base_m": [0.58, 0.07, 0.39]}
+  ]
+}

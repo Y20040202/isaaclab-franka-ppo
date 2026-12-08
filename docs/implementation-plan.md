@@ -589,6 +589,18 @@ python -u scripts/run_i04_delay_confirmation.py \
   --smoothing-probe evidence/i04/delay-confirmation-v1-op7dhul2
 ```
 
+EMA 开发对照的 48 个新增回合已完成。0 步末段保持从 17/24 增至 24/24，末秒位置误差从 12.01 降到 9.91 mm。1 步末段保持从 20/24 增至 24/24，末秒误差从 11.95 降到 9.97 mm。两档全窗关节速度 RMS 分别从 1.53 降到 0.67 rad/s、从 1.46 降到 0.76 rad/s。 [EMA 开发结果](../evidence/i04/delay-confirmation-v1-smoothing-probe.json)
+
+### EMA 冻结复测与 2 步压力档
+
+冻结 model_200.pt 和 EMA 的当前动作权重 0.75，复用固定的起始关节位姿、目标朝向和判定窗口。新目标按 X 为 0.45、0.49、0.53、0.58 m 各设 6 个，共 24 个。全部坐标与已有评测目标不同，并通过关节限位内的静态逆运动学检查。 [新目标](../configs/i04-ema-confirmation-v1.json) · [静态可达性](../evidence/i04/ema-confirmation-v1-kinematic-check.json)
+
+```bash
+python -u scripts/run_i04_smoothing_confirmation.py
+```
+
+在 0、1、2 步分别配对同权重的无滤波和 EMA 执行，共 144 局。EMA 在 0 步仍以 20/24、1 步以 12/24 为末段保持门槛。2 步记录为压力测试。结果报告 ema-confirmation.json 保存逐目标变化、各 X 区域保持数和权重校验值。复测范围为种子 1002、固定起点与朝向下的新位置。
+
 | 顺序 | 实现与控制变量 | 指标与验收 |
 |---|---|---|
 | 1 控制延迟 | 在策略输出与执行器之间加 FIFO，独立测 0、1、2 个控制步。每局清空历史，用与初态相符的保持命令填充。记录原始动作与实际施加的动作 | 对输入序列做单测，逐步核对偏移。报告到达率、稳态误差、控制周期和换算后的延迟毫秒数 |
