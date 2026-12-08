@@ -8,7 +8,7 @@ from isaaclab.envs import ManagerBasedRLEnv
 
 from evaluate_i02 import ARM_JOINTS
 
-from train_i04_delay import AUDIT_PREFIX, RAMP_PREFIX, DelaySchedule
+from train_i04_delay import AUDIT_PREFIX, PHASE_PREFIX, DelaySchedule
 
 
 class EpisodeActionDelay:
@@ -53,7 +53,9 @@ class DelayTrainingEnv(ManagerBasedRLEnv):
         self.action_delay = EpisodeActionDelay(self.num_envs, len(ARM_JOINTS), cfg.seed, self.device)
         self.audit_step = 0
         self.delay_schedule = delay_schedule
-        self.logged_ramp_max = False
+        self.second_phase = None
+        if delay_schedule.switch_step is not None:
+            self.second_phase = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
 
     def _reset_idx(self, env_ids):
         super()._reset_idx(env_ids)
@@ -62,17 +64,25 @@ class DelayTrainingEnv(ManagerBasedRLEnv):
             step = self.common_step_counter
             probability = self.delay_schedule.probability(step)
             self.action_delay.reset(env_ids, (joints - self.offset) / self.scale, probability)
-            if (
-                self.delay_schedule.ramp_steps
-                and probability == self.delay_schedule.max_probability
-                and not self.logged_ramp_max
-            ):
-                self.logged_ramp_max = True
-                print(RAMP_PREFIX + json.dumps({
-                    "control_step": step, "probability": probability,
-                }), flush=True)
+            if self.second_phase is not None:
+                self.second_phase[env_ids] = step >= self.delay_schedule.switch_step
 
     def step(self, action):
+        control_step = self.common_step_counter
+        switch_step = self.delay_schedule.switch_step
+        if switch_step is not None and control_step in (switch_step, switch_step + self.max_episode_length):
+            stage = "switch" if control_step == switch_step else "after_episode_window"
+            counts = int(self.action_delay.delayed.sum().item())
+            switched = int(self.second_phase.sum().item())
+            print(PHASE_PREFIX + json.dumps({
+                "stage": stage,
+                "control_step": control_step,
+                "max_episode_control_steps": self.max_episode_length,
+                "delay_probability": self.delay_schedule.probability(control_step),
+                "zero_step_envs": self.num_envs - counts,
+                "one_step_envs": counts,
+                "environments_reset_under_second_probability": switched,
+            }), flush=True)
         action = action.to(self.device)
         audit = self.audit_step < 2
         if audit:

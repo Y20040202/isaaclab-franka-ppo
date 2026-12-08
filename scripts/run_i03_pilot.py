@@ -79,6 +79,8 @@ def check_training_config(evidence, config, weight):
         "position_tracking_weight": float(yaml_node(env, "rewards", POSITION_TERM, "weight").value),
         "action_rate_weight": float(yaml_node(env, "rewards", "action_rate", "weight").value),
     }
+    if "episode_length_s" in config:
+        effective["episode_length_s"] = float(yaml_node(env, "episode_length_s").value)
     if "orientation_tracking_weight" in config:
         effective["orientation_tracking_weight"] = float(yaml_node(env, "rewards", ORIENTATION_TERM, "weight").value)
     if "fine_position_std_m" in config:
@@ -118,6 +120,8 @@ def train_group(
         command.append(f"env.rewards.{ORIENTATION_TERM}.weight={config['orientation_tracking_weight']}")
     if "fine_position_std_m" in config:
         command.append(f"env.rewards.{FINE_POSITION_TERM}.params.std={config['fine_position_std_m']}")
+    if "episode_length_s" in config:
+        command.append(f"env.episode_length_s={config['episode_length_s']}")
     if pose_command_class is not None:
         command.append(f"env.commands.ee_pose.class_type={pose_command_class}")
     write_json(evidence / "train-command.json", command)

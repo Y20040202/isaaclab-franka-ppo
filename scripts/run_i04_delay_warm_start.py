@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import subprocess
 import tempfile
 from dataclasses import asdict
@@ -15,18 +16,20 @@ from run_i03_budget_probe import reference_run
 from run_i03_pilot import LAB, ROOT, TRAIN, sha256, train_group, write_json
 from run_i04_delay_benchmark import compare, read_condition
 from run_i04_delay_training import EVIDENCE, INDEPENDENT_SUITE, TRAINER, nominal_config
-from train_i04_delay import AUDIT_PREFIX, RAMP_PREFIX, WARM_START_PREFIX, DelaySchedule
+from train_i04_delay import AUDIT_PREFIX, PHASE_PREFIX, WARM_START_PREFIX, DelaySchedule
 
 SEED = 1002
-UPDATES = 200
-RAMP_START_UPDATE = 25
-RAMP_UPDATES = 100
+UPDATES = 300
+PHASE_ONE_UPDATES = 150
+INITIAL_PROBABILITY = 0.25
+SECOND_PROBABILITY = 0.50
+TARGET_HELD_COUNTS = {"0": 20, "1": 12}
 GROUPS = ("control", "curriculum")
 MANIFEST = "warm-start.json"
 
 
 def verify_training(log, reference_sha, num_envs, schedule):
-    records = {prefix: [] for prefix in (WARM_START_PREFIX, AUDIT_PREFIX, RAMP_PREFIX)}
+    records = {prefix: [] for prefix in (WARM_START_PREFIX, AUDIT_PREFIX, PHASE_PREFIX)}
     with log.open() as stream:
         for line in stream:
             for prefix, rows in records.items():
@@ -34,29 +37,51 @@ def verify_training(log, reference_sha, num_envs, schedule):
                     rows.append(json.loads(line.removeprefix(prefix)))
     warm = records[WARM_START_PREFIX]
     startup = records[AUDIT_PREFIX]
-    ramp = records[RAMP_PREFIX]
-    if warm != [{
-        "checkpoint_sha256": reference_sha, "optimizer_restored": False, "start_iteration": 0,
-    }] or [row["step"] for row in startup] != [1, 2] or not startup[0]["first_hold_checked"]:
+    phases = records[PHASE_PREFIX]
+    if (
+        len(warm) != 1 or [row["step"] for row in startup] != [1, 2]
+        or not startup[0]["first_hold_checked"]
+    ):
         raise ValueError(f"Warm start or startup verification failed: {log}")
+    restored = warm[0]
+    if (
+        restored["checkpoint_sha256"] != reference_sha
+        or restored["optimizer_restored"] is not True
+        or restored["optimizer_parameter_states"] < 1
+        or restored["source_iteration"] != 599
+        or restored["start_iteration"] != 0
+        or restored["learning_rate_schedule"] != "adaptive"
+        or not 0 < restored["learning_rate"] < math.inf
+        or len(restored["exploration_std"]) != 7
+        or not all(0 < std < math.inf for std in restored["exploration_std"])
+    ):
+        raise ValueError(f"Restored PPO state differs from the warm-start design: {log}")
     for row in startup:
         zero, one = row["zero_step_envs"], row["one_step_envs"]
-        expected = schedule.probability(row["step"] - 1)
+        expected = schedule.initial_probability
         if (
             row["delay_probability"] != expected or zero + one != num_envs
             or (expected == 0 and one != 0)
             or (0 < expected < 1 and min(zero, one) < 1)
         ):
             raise ValueError(f"Startup delay assignment differs from the configured schedule: {log}")
-    if schedule.ramp_steps:
+    if schedule.switch_step is not None:
         if (
-            len(ramp) != 1 or ramp[0]["probability"] != schedule.max_probability
-            or ramp[0]["control_step"] < schedule.ramp_start_step + schedule.ramp_steps
+            [row["stage"] for row in phases] != ["switch", "after_episode_window"]
+            or phases[0]["control_step"] != schedule.switch_step
+            or phases[1]["control_step"] != schedule.switch_step + phases[0]["max_episode_control_steps"]
+            or phases[1]["environments_reset_under_second_probability"] != num_envs
+            or any(
+                row["delay_probability"] != schedule.second_probability
+                or row["zero_step_envs"] + row["one_step_envs"] != num_envs
+                for row in phases
+            )
+            or min(phases[1]["zero_step_envs"], phases[1]["one_step_envs"]) < 1
         ):
-            raise ValueError(f"No verified episode reset at the end of the delay ramp: {log}")
-    elif ramp:
-        raise ValueError(f"Unexpected ramp records: {log}")
-    return {"warm_start": warm[0], "startup_checks": startup, "first_reset_at_max": ramp[0] if ramp else None}
+            raise ValueError(f"The phase switch or post-reset delay assignments could not be verified: {log}")
+    elif phases:
+        raise ValueError(f"Unexpected probability switch: {log}")
+    return {"warm_start": restored, "startup_checks": startup, "phase_checks": phases}
 
 
 def train_pair(revision, suite_sha, archived, smoke):
@@ -65,11 +90,16 @@ def train_pair(revision, suite_sha, archived, smoke):
     if reference_sha != archived["checkpoint_sha256"]:
         raise ValueError("The warm-start checkpoint differs from the I04 reference.")
     config = nominal_config(parent, SEED)
-    config.update(num_envs=32 if smoke else config["num_envs"], max_iterations=2 if smoke else UPDATES)
+    config["max_iterations"] = UPDATES
+    phase_one_updates = PHASE_ONE_UPDATES
+    if smoke:
+        # Cover the probability switch and a full reset window in just two PPO updates.
+        config.update(num_envs=32, max_iterations=2, episode_length_s=0.5)
+        phase_one_updates = 1
     steps = config["num_steps_per_env"]
     schedules = {
-        "control": DelaySchedule(max_probability=0),
-        "curriculum": DelaySchedule() if smoke else DelaySchedule(0.5, RAMP_START_UPDATE * steps, RAMP_UPDATES * steps),
+        "control": DelaySchedule(initial_probability=0),
+        "curriculum": DelaySchedule(INITIAL_PROBABILITY, phase_one_updates * steps, SECOND_PROBABILITY),
     }
     run = Path(tempfile.mkdtemp(prefix=f"delay-warm-start-{'smoke-' if smoke else ''}{SEED}-", dir=EVIDENCE))
     print(f"I04 delay warm-start pair: {run}", flush=True)
@@ -78,25 +108,33 @@ def train_pair(revision, suite_sha, archived, smoke):
     groups = {}
     for group, schedule in schedules.items():
         print(f"I04 {group} schedule: {asdict(schedule)}", flush=True)
-        training_args = (
+        training_args = [
             "--i04-warm-start", str(initial), "--i04-reference-sha256", reference_sha,
-            "--i04-probability", str(schedule.max_probability),
-            "--i04-ramp-start-step", str(schedule.ramp_start_step),
-            "--i04-ramp-steps", str(schedule.ramp_steps),
-        )
+            "--i04-probability", str(schedule.initial_probability),
+        ]
+        if schedule.switch_step is not None:
+            training_args.extend((
+                "--i04-switch-step", str(schedule.switch_step),
+                "--i04-second-probability", str(schedule.second_probability),
+            ))
         checkpoint, digest, elapsed = train_group(
             group, config["action_rate_weights"]["A"], config, run / group, ROOT / "outputs" / run.name / group,
             training_entry=TRAINER, training_args=training_args,
         )
         verification = verify_training(run / group / "train.log", reference_sha, config["num_envs"], schedule)
+        print(json.dumps({"group": group, **verification}, allow_nan=False), flush=True)
         groups[group] = {
             "checkpoint": str(checkpoint.relative_to(ROOT)), "checkpoint_sha256": digest,
             "training_wall_time_s": elapsed, "schedule": asdict(schedule), **verification,
         }
+    if groups["control"]["warm_start"] != groups["curriculum"]["warm_start"]:
+        raise ValueError("Both training arms must restore the same model and optimizer state.")
     manifest = {
+        "design": "i04-warm-start-staged-300-v1",
         "seed": SEED, "smoke": smoke, "isaaclab_revision": revision, "suite_sha256": suite_sha,
         "reference_checkpoint_sha256": reference_sha,
         "environment_steps_per_group": config["num_envs"] * config["max_iterations"] * steps,
+        "candidate_min_held_at_end_targets": TARGET_HELD_COUNTS,
         "groups": groups,
     }
     write_json(run / MANIFEST, manifest)
@@ -153,12 +191,22 @@ def evaluate_pair(run, manifest, archived, revision, suite_sha):
             },
         }), flush=True)
     report = output / "warm-start-comparison.json"
-    write_json(report, {
+    summary = {
         "seed": SEED, "isaaclab_revision": revision, "suite_sha256": suite_sha,
         "checkpoint_sha256": {"original": reference_sha, **digests},
         "training_manifest": str((run / MANIFEST).relative_to(ROOT)),
         "baseline_source": archived["comparison_file"], "conditions": conditions,
-    })
+    }
+    if "candidate_min_held_at_end_targets" in manifest:
+        summary["candidate_targets"] = {
+            delay: {
+                "target": target,
+                "observed": conditions[delay]["scores"]["curriculum"]["held_at_end"],
+                "met": conditions[delay]["scores"]["curriculum"]["held_at_end"] >= target,
+            }
+            for delay, target in manifest["candidate_min_held_at_end_targets"].items()
+        }
+    write_json(report, summary)
     print(f"I04 warm-start comparison completed: {report}", flush=True)
 
 

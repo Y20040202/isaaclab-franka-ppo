@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import runpy
 import sys
 from dataclasses import dataclass
@@ -11,22 +12,21 @@ from run_i03_pilot import TRAIN, sha256
 
 DELAY_PROBABILITY = 0.5
 AUDIT_PREFIX = "I04 training delay: "
-RAMP_PREFIX = "I04 training ramp: "
+PHASE_PREFIX = "I04 training phase: "
 WARM_START_PREFIX = "I04 model warm start: "
 TASK = "Isaac-Reach-Franka-v0"
 
 
 @dataclass(frozen=True)
 class DelaySchedule:
-    max_probability: float = DELAY_PROBABILITY
-    ramp_start_step: int = 0
-    ramp_steps: int = 0
+    initial_probability: float = DELAY_PROBABILITY
+    switch_step: int | None = None
+    second_probability: float | None = None
 
     def probability(self, control_step):
-        if not self.ramp_steps:
-            return self.max_probability
-        fraction = (control_step - self.ramp_start_step) / self.ramp_steps
-        return self.max_probability * min(1.0, max(0.0, fraction))
+        if self.switch_step is not None and control_step >= self.switch_step:
+            return self.second_probability
+        return self.initial_probability
 
 
 def main():
@@ -34,14 +34,16 @@ def main():
     parser.add_argument("--i04-warm-start", type=Path)
     parser.add_argument("--i04-reference-sha256")
     parser.add_argument("--i04-probability", type=float, default=DELAY_PROBABILITY)
-    parser.add_argument("--i04-ramp-start-step", type=int, default=0)
-    parser.add_argument("--i04-ramp-steps", type=int, default=0)
+    parser.add_argument("--i04-switch-step", type=int)
+    parser.add_argument("--i04-second-probability", type=float)
     options, upstream_args = parser.parse_known_args()
-    schedule = DelaySchedule(options.i04_probability, options.i04_ramp_start_step, options.i04_ramp_steps)
+    schedule = DelaySchedule(options.i04_probability, options.i04_switch_step, options.i04_second_probability)
     if (
-        not 0 <= schedule.max_probability <= 1
-        or min(schedule.ramp_start_step, schedule.ramp_steps) < 0
-        or (schedule.ramp_start_step and not schedule.ramp_steps)
+        not 0 <= schedule.initial_probability <= 1
+        or (schedule.switch_step is None) != (schedule.second_probability is None)
+        or (schedule.switch_step is not None and (
+            schedule.switch_step < 1 or not 0 <= schedule.second_probability <= 1
+        ))
     ):
         parser.error("Invalid I04 delay schedule.")
     source = options.i04_warm_start
@@ -73,13 +75,36 @@ def main():
             class WarmStartRunner(train_globals["OnPolicyRunner"]):
                 def __init__(self, *args, **kwargs):
                     super().__init__(*args, **kwargs)
-                    self.load(str(source), load_optimizer=False, map_location=str(self.device))
+                    self.load(str(source), load_optimizer=True, map_location=str(self.device))
+                    source_iteration = self.current_learning_iteration
+                    optimizer = self.alg.optimizer
+                    rates = {float(group["lr"]) for group in optimizer.param_groups}
+                    if (
+                        source_iteration != 599 or not optimizer.state or len(rates) != 1
+                        or self.alg.schedule != "adaptive"
+                    ):
+                        raise ValueError("Expected the iteration-599 PPO model and its adaptive Adam state.")
+                    rate = rates.pop()
+                    if not math.isfinite(rate) or rate <= 0:
+                        raise ValueError("The restored optimizer learning rate is invalid.")
+                    # PPO updates this scalar before copying its adaptive rate to Adam.
+                    self.alg.learning_rate = rate
+                    std = getattr(self.alg.policy, "std", None)
+                    if std is None:
+                        std = self.alg.policy.log_std.exp()
+                    if not bool(std.isfinite().all() & (std > 0).all()):
+                        raise ValueError("The restored policy exploration standard deviation is invalid.")
                     self.current_learning_iteration = 0
                     print(WARM_START_PREFIX + json.dumps({
                         "checkpoint_sha256": reference,
-                        "optimizer_restored": False,
+                        "optimizer_restored": True,
+                        "optimizer_parameter_states": len(optimizer.state),
+                        "source_iteration": source_iteration,
                         "start_iteration": self.current_learning_iteration,
-                    }), flush=True)
+                        "learning_rate": self.alg.learning_rate,
+                        "learning_rate_schedule": self.alg.schedule,
+                        "exploration_std": std.detach().cpu().tolist(),
+                    }, allow_nan=False), flush=True)
 
             train_globals["OnPolicyRunner"] = WarmStartRunner
         main()
