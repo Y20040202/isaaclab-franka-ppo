@@ -685,6 +685,8 @@ python /path/to/bundle/verify_i05_onnx.py
 "$HOME/.venvs/franka-i05/bin/python" scripts/run_i05_mujoco_fk.py evidence/i05/onnx-v1-20261209-163219
 ```
 
+1,192 组配对状态全部通过。末端位置最大误差为 0.000589 mm，朝向最大误差为 0.000123°。零步与两步延迟各覆盖 596 组状态，两类误差最大值分别出现在 ema-024 第 7 和第 6 个控制步。 [正运动学实测](../evidence/i05/mujoco-fk-v1-benchmark.json)
+
 #### MuJoCo 窗口回放
 
 从有图形会话的终端运行。窗口将记录的七关节角按仿真时间戳回放，绿色球标记目标。用 `--speed 0.5` 慢放，用 `--once` 停留在最后一帧。可以把 `ema-024` 换成两步延迟压力回合 `ema-003`。
@@ -697,6 +699,18 @@ git -C external/mujoco_menagerie checkout --detach 526cc497b73413ecd990200b926be
 "$HOME/.venvs/franka-i05/bin/python" scripts/replay_i05_mujoco.py \
   evidence/i05/onnx-v1-20261209-163219/cases/ema-024 --speed 0.5
 ```
+
+### 跨引擎单关节阶跃
+
+沿用固定的 Franka 初始关节角和 30 Hz 控制周期。两套引擎各用原生关节驱动器，前 0.50 s 保持初始关节目标，再将关节 1 的目标增加 0.10 rad 并保持 1.50 s。其余关节目标固定，夹指位置目标为 0.04 m。MuJoCo 使用同版本带网格的模型，并用整数子步对齐控制采样时间。
+
+在服务器的 `franka232` 环境中执行。先按窗口回放小节准备服务器上的固定版 Menagerie 模型，MuJoCo 运行沿用 ONNX 复验的独立 Python。
+
+```bash
+python -u scripts/run_i05_joint_step.py
+```
+
+输出两套逐步 CSV 与 `step-report.json`，记录原生驱动刚度、阻尼、采样周期，以及 10–90% 上升时间、超调、2% 稳定时间、末段误差和非阶跃关节偏移。先保留这组原生设置的对照，再评估是否需要对齐驱动参数。
 
 1. 从明确选定的 checkpoint 导出确定性 actor 的 ONNX。发布目录放 policy.onnx、manifest.json、真实观测样本和对应的参考动作。manifest 记录名称、形状、dtype、关节顺序、观察项排列、单位、四元数顺序、基坐标系、默认关节姿态、动作缩放、裁剪、控制周期与模型哈希。观测归一化以该 checkpoint 的实际设置为准，声明放在哪里以及是否启用。
 2. 在独立 Python 环境用 onnxruntime 和 numpy 加载。使用不同回合、含失败或边界状态的至少 1,000 条真实观测，批大小 1，对比 PyTorch 和 ONNX 原始动作及映射后的关节目标。FP32 可先约定最大绝对误差 1e−4 作项目验收线，报告最大和分位数误差；超限时逐层检查输入排列、归一化、确定性输出、裁剪和 dtype。

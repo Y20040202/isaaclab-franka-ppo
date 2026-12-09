@@ -1,0 +1,47 @@
+{
+  "source": "Reported server terminal output of the I05 cross-engine FK comparison.",
+  "server_report": "evidence/i05/onnx-v1-20261209-163219/mujoco-fk-9jvk2x92/fk-report.json",
+  "passed": true,
+  "pairs": 1192,
+  "pairs_by_delay": {
+    "0": 596,
+    "2": 596
+  },
+  "isaaclab_revision": "37ddf626871758333d6ed89cf64ad702aef127d0",
+  "isaac_body": "panda_hand",
+  "isaac_frame": "robot_base",
+  "mujoco": "3.3.0",
+  "menagerie_revision": "526cc497b73413ecd990200b926be9357c6e6b26",
+  "mjcf_sha256": "c047a49f3c770ff2393e2a74f7e0fbd9d99080a305407254f8ff53ac053cde3b",
+  "mujoco_body": "hand",
+  "mujoco_base": "link0",
+  "geometry": "kinematics without meshes or collisions",
+  "position_tolerance_mm": 1,
+  "orientation_tolerance_deg": 1,
+  "position_error_mm": {
+    "mean": 0.00022505205978971398,
+    "p95": 0.00039887039253329385,
+    "max": 0.0005890796483166374,
+    "outside_tolerance": 0,
+    "worst_case": "ema-024",
+    "worst_step": 7
+  },
+  "orientation_error_deg": {
+    "mean": 0.0000565274305974703,
+    "p95": 0.00008374099163149458,
+    "max": 0.00012313264972604976,
+    "outside_tolerance": 0,
+    "worst_case": "ema-024",
+    "worst_step": 6
+  },
+  "trace_sha256": {
+    "ema-001": "17737b148fb583d09962a23574fa960af7e4798fe5c9ef17113af9eb0df6387d",
+    "ema-009": "6a0c3cf8ba4d48ff6ece8be976ae5a50effc971fe0dfff4633a21023c53a6233",
+    "ema-016": "59df78b26577b3bc92bed0bf60cd1ebb9808635d2a2802703e26bf4c41babe9b",
+    "ema-024": "ad1f28cd450d420643ab6c796d28ea4ad183eb16c477f565fc71aa3232fb9c17",
+    "ema-003": "6d1ff36704d324fb2549eb9995a5e5d2073fc75d24b8f5d98cda8d713b4fcb3a",
+    "ema-010": "137fe60c592979e563a8eb9ed1683a4655fb67e4a31767bf46cdc8fccd60b8b8",
+    "ema-015": "cce91a7874edab74e6a9722d6ae393b142333690889a0e2c579479e7801a8a67",
+    "ema-022": "520bb6db486554d6016cd985b60ea8b5bf4b322953809c8ba160c4d74fbcf0ab"
+  }
+}
