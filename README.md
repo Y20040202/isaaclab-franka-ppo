@@ -31,6 +31,21 @@ bash scripts/run_i01.sh
 
 已生成的交付 ZIP 包含 ONNX 模型、观测与动作契约、验证样本、依赖版本和验收报告。从报告中取得服务器上的 ZIP 和 `.zip.sha256` 文件后，在下载目录运行 `sha256sum -c franka-reach-onnx.zip.sha256`。解包后按 `GETTING-STARTED.md` 复跑。 [I06 交付说明](docs/implementation-plan.md#独立复跑与交付包)
 
+### 发布完整项目归档
+
+在保留 I01–I06 实验产物的服务器仓库根目录运行。使用已登录的 GitHub CLI，将源码和 `evidence/`、`outputs/`、`logs/` 中的产物归档到 GitHub Release。验收通过的 ONNX ZIP 同时作为独立附件提供。 [GitHub Releases](https://github.com/Y20040202/isaaclab-franka-ppo/releases)
+
+```bash
+bash scripts/publish_i06_release.sh
+```
+
+下载全部附件到同一个目录后，先校验哈希，再解包项目归档。
+
+```bash
+sha256sum -c SHA256SUMS &&
+cat franka-project.tar.gz.part-* | tar -xzf -
+```
+
 ## 提交实验结果
 
 每次运行在对应的 `evidence/i01/` 至 `evidence/i06/` 下使用独立运行目录，保存实际命令、有效配置、精简日志、指标与模型哈希。更新上表时附上对应记录的相对链接。大型权重可作为 Release 附件，结果目录保留下载位置和校验值。
