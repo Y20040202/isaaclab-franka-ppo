@@ -9,6 +9,8 @@ import os
 import subprocess
 import sys
 import tempfile
+import traceback
+from contextlib import ExitStack
 from pathlib import Path
 from statistics import fmean
 
@@ -42,18 +44,22 @@ def sample(tick, targets, pos, vel):
     return fields
 
 
-def run_physx(initial, seed, log_dir):
+def run_physx(initial, seed, output):
     from isaaclab.app import AppLauncher
 
     os.environ.update(ENABLE_CAMERAS="0", LIVESTREAM="0")
     app = AppLauncher(headless=True, experience="isaaclab.python.headless.kit").app
-    try:
-        return measure_physx(initial, seed, log_dir)
-    finally:
-        app.close()
+    with ExitStack() as shutdown:
+        shutdown.callback(app.close)
+        try:
+            measure_physx(initial, seed, output, shutdown)
+        except Exception:
+            # Kit shutdown can exit before Python prints an unhandled exception.
+            traceback.print_exc()
+            raise
 
 
-def measure_physx(initial, seed, log_dir):
+def measure_physx(initial, seed, output, shutdown):
     import gymnasium as gym
     import torch
     import isaaclab_tasks  # noqa: F401
@@ -62,58 +68,56 @@ def measure_physx(initial, seed, log_dir):
 
     cfg = parse_env_cfg(TASK, device="cuda:0", num_envs=1)
     cfg.seed = seed
-    cfg.log_dir = str(log_dir)
+    cfg.log_dir = str(output)
     cfg.observations.policy.enable_corruption = False
     cfg.events.reset_robot_joints.func = reset_case_joints
     cfg.events.reset_robot_joints.params = {"arm_positions_rad": initial}
     cfg.commands.ee_pose.debug_vis = False
     agent = load_cfg_from_registry(TASK, "rsl_rl_cfg_entry_point")
     env = gym.make(TASK, cfg=cfg)
-    try:
-        wrapped = RslRlVecEnvWrapper(env, clip_actions=agent.clip_actions)
-        lab = wrapped.unwrapped
-        if not math.isclose(lab.step_dt, CONTROL_DT, abs_tol=1e-12):
-            raise ValueError("PhysX control period differs from the step design.")
-        robot = lab.scene["robot"]
-        ids, _ = robot.find_joints(ARM_JOINTS, preserve_order=True)
-        finger_ids, _ = robot.find_joints(["panda_finger_joint1", "panda_finger_joint2"], preserve_order=True)
-        actuator = lab.action_manager.get_term("arm_action")
-        io = actuator.IO_descriptor
-        order = [ARM_JOINTS.index(name) for name in io.joint_names]
-        device = robot.data.joint_pos.device
-        scale = torch.as_tensor(io.scale, device=device, dtype=torch.float32)
-        offset = torch.as_tensor(io.offset, device=device, dtype=torch.float32)
-        if not torch.allclose(robot.data.joint_pos[0, ids], offset.new_tensor(initial), atol=1e-6, rtol=0):
-            raise ValueError("PhysX initial arm positions differ.")
-        if len(finger_ids) != 2 or not torch.allclose(
-            robot.data.joint_pos[0, finger_ids], offset.new_full((2,), FINGER_OPEN_M), atol=1e-6, rtol=0,
+    shutdown.callback(env.close)
+    wrapped = RslRlVecEnvWrapper(env, clip_actions=agent.clip_actions)
+    lab = wrapped.unwrapped
+    if not math.isclose(lab.step_dt, CONTROL_DT, abs_tol=1e-12):
+        raise ValueError("PhysX control period differs from the step design.")
+    robot = lab.scene["robot"]
+    ids, _ = robot.find_joints(ARM_JOINTS, preserve_order=True)
+    finger_ids, _ = robot.find_joints(["panda_finger_joint1", "panda_finger_joint2"], preserve_order=True)
+    actuator = lab.action_manager.get_term("arm_action")
+    io = actuator.IO_descriptor
+    order = [ARM_JOINTS.index(name) for name in io.joint_names]
+    device = robot.data.joint_pos.device
+    scale = torch.as_tensor(io.scale, device=device, dtype=torch.float32)
+    offset = torch.as_tensor(io.offset, device=device, dtype=torch.float32)
+    if not torch.allclose(robot.data.joint_pos[0, ids], offset.new_tensor(initial), atol=1e-6, rtol=0):
+        raise ValueError("PhysX initial arm positions differ.")
+    if len(finger_ids) != 2 or not torch.allclose(
+        robot.data.joint_pos[0, finger_ids], offset.new_full((2,), FINGER_OPEN_M), atol=1e-6, rtol=0,
+    ):
+        raise ValueError("PhysX initial finger positions differ.")
+    if not torch.allclose(robot.data.joint_vel[0, ids + finger_ids],
+                          offset.new_zeros(9), atol=1e-6, rtol=0):
+        raise ValueError("PhysX must start at rest.")
+    robot.set_joint_position_target(offset.new_full((1, 2), FINGER_OPEN_M), joint_ids=finger_ids)
+    rows = [sample(0, initial, robot.data.joint_pos[0, ids].tolist(), robot.data.joint_vel[0, ids].tolist())]
+    for tick, targets in enumerate(commands(initial), start=1):
+        desired = offset.new_tensor(targets)
+        action = (desired[order][None, :] - offset) / scale
+        _, _, done, _ = wrapped.step(action)
+        if done[0].item() or not torch.allclose(
+            robot.data.joint_pos_target[0, ids], desired, atol=1e-6, rtol=0,
         ):
-            raise ValueError("PhysX initial finger positions differ.")
-        if not torch.allclose(robot.data.joint_vel[0, ids + finger_ids],
-                              offset.new_zeros(9), atol=1e-6, rtol=0):
-            raise ValueError("PhysX must start at rest.")
-        robot.set_joint_position_target(offset.new_full((1, 2), FINGER_OPEN_M), joint_ids=finger_ids)
-        rows = [sample(0, initial, robot.data.joint_pos[0, ids].tolist(), robot.data.joint_vel[0, ids].tolist())]
-        for tick, targets in enumerate(commands(initial), start=1):
-            desired = offset.new_tensor(targets)
-            action = (desired[order][None, :] - offset) / scale
-            _, _, done, _ = wrapped.step(action)
-            if done[0].item() or not torch.allclose(
-                robot.data.joint_pos_target[0, ids], desired, atol=1e-6, rtol=0,
-            ):
-                raise RuntimeError(f"PhysX reset or applied an unexpected target at tick {tick}.")
-            rows.append(sample(tick, targets, robot.data.joint_pos[0, ids].tolist(), robot.data.joint_vel[0, ids].tolist()))
-        view = robot.root_physx_view
-        config = {
-            "physics_dt_s": lab.physics_dt, "substeps": lab.cfg.decimation, "gravity_m_s2": list(lab.cfg.sim.gravity),
-            "drive_stiffness": view.get_dof_stiffnesses()[0, ids].tolist(),
-            "drive_damping": view.get_dof_dampings()[0, ids].tolist(),
-            "dof_max_force_nm": view.get_dof_max_forces()[0, ids].tolist(),
-            "armature": view.get_dof_armatures()[0, ids].tolist(),
-        }
-        return rows, config
-    finally:
-        env.close()
+            raise RuntimeError(f"PhysX reset or applied an unexpected target at tick {tick}.")
+        rows.append(sample(tick, targets, robot.data.joint_pos[0, ids].tolist(), robot.data.joint_vel[0, ids].tolist()))
+    view = robot.root_physx_view
+    config = {
+        "physics_dt_s": lab.physics_dt, "substeps": lab.cfg.decimation, "gravity_m_s2": list(lab.cfg.sim.gravity),
+        "drive_stiffness": view.get_dof_stiffnesses()[0, ids].tolist(),
+        "drive_damping": view.get_dof_dampings()[0, ids].tolist(),
+        "dof_max_force_nm": view.get_dof_max_forces()[0, ids].tolist(),
+        "armature": view.get_dof_armatures()[0, ids].tolist(),
+    }
+    write_worker_result(output, "physx", rows, config)
 
 
 def measure_mujoco(initial, model_file):
@@ -195,6 +199,12 @@ def write_trace(path, rows):
         writer.writerows(rows)
 
 
+def write_worker_result(output, engine, rows, settings):
+    write_trace(output / f"{engine}.csv", rows)
+    (output / f"{engine}.json").write_text(json.dumps(settings, indent=2, allow_nan=False) + "\n")
+    print(f"I05 {engine} step saved {len(rows)} samples.", flush=True)
+
+
 def read_trace(path):
     with path.open(newline="") as stream:
         rows = [{key: float(value) for key, value in row.items()} for row in csv.DictReader(stream)]
@@ -216,11 +226,10 @@ def main():
         if args.output is None:
             parser.error("Missing worker output directory.")
         if args.engine == "physx":
-            rows, settings = run_physx(initial, case["seed"], args.output)
+            run_physx(initial, case["seed"], args.output)
         else:
             rows, settings = measure_mujoco(initial, args.mujoco_model)
-        write_trace(args.output / f"{args.engine}.csv", rows)
-        (args.output / f"{args.engine}.json").write_text(json.dumps(settings, indent=2, allow_nan=False) + "\n")
+            write_worker_result(args.output, args.engine, rows, settings)
         return
 
     fk = json.loads(FK_REPORT.read_text())
@@ -244,10 +253,14 @@ def main():
         with log.open("wb") as stream:
             finished = subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT)
         if finished.returncode:
-            raise RuntimeError(f"{engine} step failed. See {log}")
+            raise RuntimeError(f"{engine} step failed with exit code {finished.returncode}. See {log}")
+        settings_path = output / f"{engine}.json"
+        trace_path = output / f"{engine}.csv"
+        if not settings_path.is_file() or not trace_path.is_file():
+            raise RuntimeError(f"{engine} exited before saving the step results. See {log}")
         measured[engine] = {
-            "settings": json.loads((output / f"{engine}.json").read_text()),
-            "rows": read_trace(output / f"{engine}.csv"),
+            "settings": json.loads(settings_path.read_text()),
+            "rows": read_trace(trace_path),
         }
     physx, mujoco = (measured[engine]["rows"] for engine in ("physx", "mujoco"))
     target_keys = [f"target_rad_{i}" for i in range(1, 8)]
