@@ -1,0 +1,67 @@
+{
+  "source": "Reported server terminal output for I04 fixed Panda hand mass and inertia sensitivity.",
+  "seed": 1002,
+  "suite_sha256": "b7831c53d02d3f3dc8fdb6a61113d62d9b01ac44eb7eff6b5f21a149977d29ce",
+  "isaaclab_revision": "37ddf626871758333d6ed89cf64ad702aef127d0",
+  "checkpoint": "model_200.pt",
+  "action_smoothing_alpha": 0.75,
+  "delay_steps": 0,
+  "encoder_noise_std_rad": 0,
+  "body": "panda_hand",
+  "inertia_update": "scale hand inertia and mass by the same factor",
+  "nominal_control": "evidence/i04/ema-confirmation-v1-benchmark.json",
+  "new_rollouts": 48,
+  "server_report": "evidence/i04/mass-sensitivity-v1-_e7ryveh/mass-sensitivity.json",
+  "smoke": {
+    "case_id": "ema-020",
+    "server_report": "evidence/i04/mass-sensitivity-smoke-xkuk8nuk/mass-sensitivity.json",
+    "mass-075": {
+      "reached": true,
+      "held_at_end": true,
+      "final_1s_mean_position_error_mm": 13.334095753772154
+    },
+    "mass-125": {
+      "reached": true,
+      "held_at_end": true,
+      "final_1s_mean_position_error_mm": 13.489576706982298
+    }
+  },
+  "conditions": {
+    "nominal": {
+      "scale": 1,
+      "mass_kg": 0.6804429888725281,
+      "evaluated": 24,
+      "reached": 24,
+      "held_at_end": 24,
+      "final_1s_mean_position_error_mm": 9.598285336450514,
+      "mean_policy_action_delta_l2": 0.07732275847521557,
+      "joint_velocity_rms_rad_s": 0.6719444809796636
+    },
+    "mass-075": {
+      "scale": 0.75,
+      "mass_kg": 0.5103322267532349,
+      "evaluated": 24,
+      "reached": 24,
+      "held_at_end": 24,
+      "final_1s_mean_position_error_mm": 10.97947294193895,
+      "mean_policy_action_delta_l2": 0.07734827133715398,
+      "joint_velocity_rms_rad_s": 0.6717776298812367,
+      "held_at_end_retained": 24,
+      "held_at_end_retention_rate": 1,
+      "final_1s_delta_vs_nominal_mm": 1.381187605488435
+    },
+    "mass-125": {
+      "scale": 1.25,
+      "mass_kg": 0.8505538105964661,
+      "evaluated": 24,
+      "reached": 24,
+      "held_at_end": 24,
+      "final_1s_mean_position_error_mm": 8.937152014931856,
+      "mean_policy_action_delta_l2": 0.07732989651455076,
+      "joint_velocity_rms_rad_s": 0.6720910735075107,
+      "held_at_end_retained": 24,
+      "held_at_end_retention_rate": 1,
+      "final_1s_delta_vs_nominal_mm": -0.6611333215186583
+    }
+  }
+}

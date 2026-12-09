@@ -8,6 +8,7 @@ import math
 import os
 import tempfile
 from collections import deque
+from contextlib import nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
 from statistics import fmean
@@ -15,9 +16,11 @@ from statistics import fmean
 if __package__:
     from . import i04_encoder_noise as encoder
     from . import i04_mass_perturbation as mass
+    from .i04_sim_guard import GUARD_MODES, guard_rollout
 else:
     import i04_encoder_noise as encoder
     import i04_mass_perturbation as mass
+    from i04_sim_guard import GUARD_MODES, guard_rollout
 
 ROOT = Path(__file__).resolve().parents[1]
 TASK = "Isaac-Reach-Franka-Play-v0"
@@ -115,6 +118,8 @@ def recover_result(run_dir, case):
     encoder_noise_std_rad = 0.0
     with trace.open(newline="") as stream:
         for step, row in enumerate(csv.DictReader(stream), start=1):
+            if row.get("guard_mode"):
+                raise ValueError("Guard monitoring requires the original physics-step summary.")
             time_s = float(row["sim_time_s"])
             target = [float(row[f"target_{key}_base_m"]) for key in "xyz"]
             target += [float(row[f"target_{key}_base"]) for key in ("qw", "qx", "qy", "qz")]
@@ -194,7 +199,7 @@ def reset_case_joints(env, env_ids, arm_positions_rad):
 
 
 def evaluate(case, checkpoint, run_dir, provenance, delay_steps=0, action_smoothing_alpha=1.0, *,
-             encoder_noise_std_rad=0.0, hand_mass_scale=1.0):
+             encoder_noise_std_rad=0.0, hand_mass_scale=1.0, guard_mode=None):
     # Initialize Omniverse before importing extensions that need a running app.
     from isaaclab.app import AppLauncher
 
@@ -202,13 +207,13 @@ def evaluate(case, checkpoint, run_dir, provenance, delay_steps=0, action_smooth
     app = AppLauncher(headless=True, experience="isaaclab.python.headless.kit").app
     try:
         rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing_alpha,
-                encoder_noise_std_rad=encoder_noise_std_rad, hand_mass_scale=hand_mass_scale)
+                encoder_noise_std_rad=encoder_noise_std_rad, hand_mass_scale=hand_mass_scale, guard_mode=guard_mode)
     finally:
         app.close()
 
 
 def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing_alpha=1.0, *,
-            encoder_noise_std_rad=0.0, hand_mass_scale=1.0):
+            encoder_noise_std_rad=0.0, hand_mass_scale=1.0, guard_mode=None):
     import gymnasium as gym
     import torch
     from rsl_rl.runners import OnPolicyRunner
@@ -313,7 +318,13 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing
             fields.extend(("encoder_noise_std_rad", *encoder.ENCODER_NOISE_FIELDS))
         rows = []
         terminated_step = None
-        with torch.inference_mode():
+        guard_context = nullcontext()
+        if guard_mode:
+            fields.append("guard_mode")
+            guard_context = guard_rollout(
+                sim, arm_action, robot, action_joint_names, hand, target[0, :3], guard_mode, subtract_frame_transforms,
+            )
+        with torch.inference_mode(), guard_context as guard:
             obs = wrapped.get_observations()
             if encoder_noise_std_rad:
                 clean_position = robot.data.joint_pos[:, arm_ids] - robot.data.default_joint_pos[:, arm_ids]
@@ -363,6 +374,8 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing
                     values.extend((encoder_noise_std_rad, *observed_noise))
                 if not all(map(math.isfinite, values)):
                     raise RuntimeError(f"Non-finite state or command at step {step}.")
+                if guard_mode:
+                    values.append(guard_mode)
                 rows.append(dict(zip(fields, values, strict=True)))
 
         if hand_properties is not None:
@@ -381,6 +394,7 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing
             "action_clip": agent_cfg.clip_actions,
             "hand_mass_scale": hand_mass_scale,
             **({"hand_mass_properties": hand_properties} if hand_properties is not None else {}),
+            **({"sim_guard": guard} if guard is not None else {}),
             "encoder_noise_std_rad": encoder_noise_std_rad,
             **({"encoder_noise_sequence": encoder.ENCODER_NOISE_SEQUENCE} if encoder_noise_std_rad else {}),
             "terminated_early_at_step": terminated_step,
@@ -405,6 +419,7 @@ def main():
                         help="Gaussian noise standard deviation in the observed arm joint positions.")
     parser.add_argument("--hand-mass-scale", type=float, default=1.0,
                         help="Scale panda_hand mass and inertia by this positive factor.")
+    parser.add_argument("--guard-mode", choices=GUARD_MODES, help="Enable the simulation joint and workspace guard.")
     outputs = parser.add_mutually_exclusive_group()
     outputs.add_argument("--recover-run", type=Path, help="Rebuild a missing summary from a complete trajectory.")
     outputs.add_argument("--output-dir", type=Path, help="Write a new evaluation to this directory.")
@@ -415,7 +430,7 @@ def main():
         parser.error("--hand-mass-scale must be finite and positive.")
     if args.recover_run is not None and (
         args.delay_steps is not None or args.action_smoothing_alpha is not None
-        or args.encoder_noise_std_rad or args.hand_mass_scale != 1.0
+        or args.encoder_noise_std_rad or args.hand_mass_scale != 1.0 or args.guard_mode
     ):
         parser.error("--recover-run reads the intervention settings from the trajectory.")
     alpha = 1.0 if args.action_smoothing_alpha is None else args.action_smoothing_alpha
@@ -451,7 +466,8 @@ def main():
         run = Path(tempfile.mkdtemp(prefix=f"fixed-{stamp}-", dir=evidence))
     print(f"I02 run: {run}", flush=True)
     evaluate(case, checkpoint, run, provenance, args.delay_steps or 0, alpha,
-             encoder_noise_std_rad=args.encoder_noise_std_rad, hand_mass_scale=args.hand_mass_scale)
+             encoder_noise_std_rad=args.encoder_noise_std_rad, hand_mass_scale=args.hand_mass_scale,
+             guard_mode=args.guard_mode)
 
 
 if __name__ == "__main__":
