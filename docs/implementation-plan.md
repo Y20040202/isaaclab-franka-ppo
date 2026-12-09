@@ -743,6 +743,10 @@ python -u scripts/run_i05_joint_step.py
 "$HOME/.venvs/franka-i05/bin/python" scripts/run_i05_mujoco_open_loop.py
 ```
 
+正式记录中的四个开环回合均未触发目标限幅。相同关节指令下，末端轨迹 RMSE 为 17.06–38.33 mm，最大关节误差均出现在关节 7，RMSE 为 0.344–0.414 rad。
+
+失败复盘以 ema-001 为例。对齐驱动闭环末秒误差为 33.38 mm，重放 PhysX 指令后的同一指标为 7.64 mm，开环对 PhysX 轨迹的末端 RMSE 为 17.06 mm。暂将剩余差异归于动力学残差和反馈后的命令差异。另用本机已校验的 ema-024 轨迹测试关节 7 等效惯量假设，只将其从 0.1 改为 0 kg·m²，关节 7 RMSE 由 0.344 升至 0.365 rad。交接配置沿用已验证的对齐驱动。 [开环与本地复盘数据](../evidence/i05/mujoco-open-loop-v1-benchmark.json)
+
 1. 从明确选定的 checkpoint 导出确定性 actor 的 ONNX。发布目录放 policy.onnx、manifest.json、真实观测样本和对应的参考动作。manifest 记录名称、形状、dtype、关节顺序、观察项排列、单位、四元数顺序、基坐标系、默认关节姿态、动作缩放、裁剪、控制周期与模型哈希。观测归一化以该 checkpoint 的实际设置为准，声明放在哪里以及是否启用。
 2. 在独立 Python 环境用 onnxruntime 和 numpy 加载。使用不同回合、含失败或边界状态的至少 1,000 条真实观测，批大小 1，对比 PyTorch 和 ONNX 原始动作及映射后的关节目标。FP32 可先约定最大绝对误差 1e−4 作项目验收线，报告最大和分位数误差；超限时逐层检查输入排列、归一化、确定性输出、裁剪和 dtype。
 3. 固定硬件、运行后端、线程、batch=1。预热后计时，例如 100 次预热加 10,000 次正式测量；异步后端需等待输出完成。分别报告纯模型推理和“观测组装到关节命令输出”的 P50/P95/P99、超周期次数。与实测控制周期比较，记录版本和测试负载。
@@ -765,6 +769,15 @@ python -u scripts/run_i05_joint_step.py
 顶层 README 用一页回答“运行哪个任务、如何重跑、结果差多少、在哪些条件退化、如何回滚”。重跑时每次生成独立 run 目录；重复调度前校验已完成产物的哈希，避免覆盖原实验。区分 CI 中的纯 Python 测试与 GPU 上实际通过的端到端验收。发布前从新的 shell 或工作目录，用 README 复现一个指定 case 和 ONNX 样例，对比数值。大型资产按原许可获取，记录来源和版本。
 
 复盘至少选一个失败：记录模型与 case_id，定位第一处偏差，列出假设，设计最小验证，最后记录结论和剩余不确定性。即使增强策略退化，这份复盘也属于项目交付物。
+
+### 独立复跑与交付包
+
+入口复制已验证的 I05 正式 ONNX 包，在新目录中调用独立 CPU Python 复验 1,200 条样本。指定 `--verify-physx` 时还会用当前 Isaac Lab 环境重跑冻结用例 ema-024，要求到达并保持，且末秒误差与归档基线相差不超过 1 mm。运行命令、CPU 日志和固定用例轨迹保存在新建的 I06 目录。复验通过后生成包含 ONNX、输入输出契约、样本、独立复跑说明、依赖版本与验收报告的 ZIP，并写出校验和。
+
+```bash
+python -u scripts/run_i06_acceptance.py --verify-physx \
+  --cpu-python "$HOME/.venvs/franka-i05/bin/python"
+```
 
 ## 官方入口
 

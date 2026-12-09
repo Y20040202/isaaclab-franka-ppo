@@ -1,0 +1,73 @@
+{
+  "source": "Reported server terminal output for the I05 matched-drive open-loop comparison.",
+  "server_report": "evidence/i05/mujoco-open-loop-mmft66zh/open-loop-report.json",
+  "closed_loop_report": "evidence/i05/mujoco-closed-loop-jps614hi/closed-loop-report.json",
+  "control_dt_s": 0.03333333333333333,
+  "step_commands_per_case": 150,
+  "cases": [
+    {
+      "case_id": "ema-001",
+      "open_loop_final_1s_mm": 7.636688530716157,
+      "closed_loop_final_1s_mm": 33.38165145080966,
+      "clipped_control_steps": 0,
+      "hand_gap_rmse_mm": 17.05713988654995,
+      "worst_joint": {
+        "name": "panda_joint7",
+        "rmse_rad": 0.4135496141483454
+      }
+    },
+    {
+      "case_id": "ema-009",
+      "open_loop_final_1s_mm": 2.414139691140857,
+      "closed_loop_final_1s_mm": 24.3907711841573,
+      "clipped_control_steps": 0,
+      "hand_gap_rmse_mm": 22.25663760734715,
+      "worst_joint": {
+        "name": "panda_joint7",
+        "rmse_rad": 0.3698790886572726
+      }
+    },
+    {
+      "case_id": "ema-016",
+      "open_loop_final_1s_mm": 14.703079732780468,
+      "closed_loop_final_1s_mm": 17.02681873095583,
+      "clipped_control_steps": 0,
+      "hand_gap_rmse_mm": 18.295433433168682,
+      "worst_joint": {
+        "name": "panda_joint7",
+        "rmse_rad": 0.35964361457687094
+      }
+    },
+    {
+      "case_id": "ema-024",
+      "open_loop_final_1s_mm": 23.408486105815452,
+      "closed_loop_final_1s_mm": 11.269163197038152,
+      "clipped_control_steps": 0,
+      "hand_gap_rmse_mm": 38.33374383824227,
+      "worst_joint": {
+        "name": "panda_joint7",
+        "rmse_rad": 0.34369783660556785
+      }
+    }
+  ],
+  "local_follow_up": {
+    "source": "Local MuJoCo rerun of the verified ema-024 PhysX commands with the pinned full Panda scene, 0.04 m finger initial positions, and matched PD.",
+    "case_id": "ema-024",
+    "trace_sha256": "ad1f28cd450d420643ab6c796d28ea4ad183eb16c477f565fc71aa3232fb9c17",
+    "intervention": "Only change joint7 dof_armature from 0.1 to 0.0 kg m^2, matching the PhysX reference value.",
+    "baseline": {
+      "joint7_armature_kg_m2": 0.1,
+      "joint7_rmse_rad": 0.34369783642843366,
+      "hand_gap_rmse_mm": 38.33374253414169,
+      "final_1s_mm": 23.4084860971387,
+      "clipped_control_steps": 0
+    },
+    "trial": {
+      "joint7_armature_kg_m2": 0,
+      "joint7_rmse_rad": 0.36538768307164604,
+      "hand_gap_rmse_mm": 38.562927158681056,
+      "final_1s_mm": 23.417355435936404,
+      "clipped_control_steps": 0
+    }
+  }
+}
