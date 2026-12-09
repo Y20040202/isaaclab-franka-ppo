@@ -26,7 +26,7 @@ bash scripts/run_i01.sh
 | I03 准确率优化 | 同种子、同训练预算的精度奖励对照 | [30 目标回归](evidence/i03/parallel-precision-benchmark.json)的末段保持为 44/90→45/90，[24 目标复测](evidence/i03/parallel-precision-independent-benchmark.json)为 32/72→35/72。两个目标集都观察到种子 1002 的退化 |
 | I03 执行动作平滑 | 固定权重，比较直接执行与低通滤波 | [30 目标](evidence/i03/action-smoothing-seed1001-benchmark.json)的末段保持由 12/30 增至 15/30。[24 个新目标](evidence/i03/action-smoothing-seed1001-independent.json)的末段保持两组均为 8/24，关节速度 RMS 由 1.285 降至 0.638 rad/s |
 | I04 鲁棒性 | 延迟、编码器噪声、质量扰动和仿真护栏记录 | [三种子延迟基线](evidence/i04/delay-three-seed-benchmark.json)在 0、1、2 步下末段保持为 32/72、0/72、0/72。[从头混合训练](evidence/i04/delay-training-seed1002-benchmark.json)在 1 步下恢复 2/24，0 步下降到 2/24。[300 轮热启动](evidence/i04/delay-warm-start-seed1002-benchmark.json)在 1 步下保持 18/24，同预算无延迟续训为 0/24。两组在 0 步均为 18/24。[第 201 轮复评](evidence/i04/delay-warm-start-seed1002-model-200-benchmark.json)在 0、1 步下分别保持 23/24、20/24，[独立目标复测](evidence/i04/delay-confirmation-v1-benchmark.json)为 17/24、20/24，0 步低于门槛。[EMA 开发对照](evidence/i04/delay-confirmation-v1-smoothing-probe.json)在 0、1 步均保持 24/24，[新目标复测](evidence/i04/ema-confirmation-v1-benchmark.json)在 0、1 步均为 24/24，2 步压力档为 0/24。[编码器噪声](evidence/i04/encoder-noise-v1-benchmark.json)两档均保持 24/24，[手部质量扰动](evidence/i04/mass-sensitivity-v1-benchmark.json)两档均保持 24/24，[仿真护栏](evidence/i04/sim-guard-v1-benchmark.json)已拦截故意越界请求，0、1 步正式评测共保持 48/48，14,400 个物理步未观测到越界 |
-| I05 部署验证 | ONNX 数值一致性、P99、MuJoCo 闭环对照 | [导出与独立 CPU 验证入口](docs/implementation-plan.md#独立推理复验)已就绪，等待服务器采样与复验 |
+| I05 部署验证 | ONNX 数值一致性、P99、MuJoCo 闭环对照 | [独立 CPU 实测](evidence/i05/onnx-v1-benchmark.json)1,200 条动作对齐全通过，模型和关节目标路径 P99 为 18.40、28.99 µs，[MuJoCo 正运动学对照](docs/implementation-plan.md#mujoco-正运动学对照)待服务器复验 |
 | I06 交接 | 独立复跑记录、版本和失败复盘 | 已规划 |
 
 ## 提交实验结果

@@ -1,0 +1,140 @@
+{
+  "source": "Reported server terminal output of the full I05 ONNX verification.",
+  "server_report": "evidence/i05/onnx-v1-20261209-163219/bundle/onnx-verification-cx7knm9b.json",
+  "passed": true,
+  "smoke": false,
+  "samples": 1200,
+  "episodes": [
+    {
+      "case_id": "ema-001",
+      "delay_steps": 0,
+      "start": 0,
+      "stop": 150,
+      "reached": true,
+      "min_position_error_mm": 12.448380783036729,
+      "final_1s_mean_position_error_mm": 16.33038993502299
+    },
+    {
+      "case_id": "ema-009",
+      "delay_steps": 0,
+      "start": 150,
+      "stop": 300,
+      "reached": true,
+      "min_position_error_mm": 7.319617787559179,
+      "final_1s_mean_position_error_mm": 7.927733850561818
+    },
+    {
+      "case_id": "ema-016",
+      "delay_steps": 0,
+      "start": 300,
+      "stop": 450,
+      "reached": true,
+      "min_position_error_mm": 3.375815756554118,
+      "final_1s_mean_position_error_mm": 3.960581569389262
+    },
+    {
+      "case_id": "ema-024",
+      "delay_steps": 0,
+      "start": 450,
+      "stop": 600,
+      "reached": true,
+      "min_position_error_mm": 11.584975725625528,
+      "final_1s_mean_position_error_mm": 12.003975224200344
+    },
+    {
+      "case_id": "ema-003",
+      "delay_steps": 2,
+      "start": 600,
+      "stop": 750,
+      "reached": false,
+      "min_position_error_mm": 21.719799596907016,
+      "final_1s_mean_position_error_mm": 88.61233522725267
+    },
+    {
+      "case_id": "ema-010",
+      "delay_steps": 2,
+      "start": 750,
+      "stop": 900,
+      "reached": false,
+      "min_position_error_mm": 29.93362803509492,
+      "final_1s_mean_position_error_mm": 83.9552239758145
+    },
+    {
+      "case_id": "ema-015",
+      "delay_steps": 2,
+      "start": 900,
+      "stop": 1050,
+      "reached": false,
+      "min_position_error_mm": 28.647573817354278,
+      "final_1s_mean_position_error_mm": 64.07039300538402
+    },
+    {
+      "case_id": "ema-022",
+      "delay_steps": 2,
+      "start": 1050,
+      "stop": 1200,
+      "reached": false,
+      "min_position_error_mm": 27.0294306117338,
+      "final_1s_mean_position_error_mm": 48.04948534454851
+    }
+  ],
+  "model_sha256": "6fbf816cb8e1a698f7cb543dd257dc5c2ce9103a7f670d2c2600f33f77aa3653",
+  "checkpoint_sha256": "3df1cd648b79c2f33d723b2726a5088f9c712ea6ac24c0dd0681865f50fe87f1",
+  "max_absolute_error_tolerance": 0.0001,
+  "errors": {
+    "actions": {
+      "max_abs_error": 0.000002384185791015625,
+      "p95_absolute_component_error": 9.5367431640625e-7,
+      "p99_absolute_component_error": 0.000001430511474609375,
+      "samples_outside_tolerance": 0
+    },
+    "ema_actions": {
+      "max_abs_error": 0.0000019073486328125,
+      "p95_absolute_component_error": 8.791685104370117e-7,
+      "p99_absolute_component_error": 0.0000010730326494012843,
+      "samples_outside_tolerance": 0
+    },
+    "applied_actions": {
+      "max_abs_error": 0.0000019073486328125,
+      "p95_absolute_component_error": 8.642673492431641e-7,
+      "p99_absolute_component_error": 0.0000010730326494012843,
+      "samples_outside_tolerance": 0
+    },
+    "joint_targets_rad": {
+      "max_abs_error": 9.5367431640625e-7,
+      "p95_absolute_component_error": 4.76837158203125e-7,
+      "p99_absolute_component_error": 5.365163247006421e-7,
+      "samples_outside_tolerance": 0
+    }
+  },
+  "warmup_calls": 100,
+  "timed_calls": 10000,
+  "control_period_ms": 33.333333333333336,
+  "latency_ms": {
+    "model": {
+      "p50_ms": 0.011096,
+      "p95_ms": 0.01281005,
+      "p99_ms": 0.01840302,
+      "max_ms": 0.060678,
+      "over_control_period": 0
+    },
+    "observation_terms_to_joint_target_delay_0": {
+      "p50_ms": 0.018092,
+      "p95_ms": 0.0262751,
+      "p99_ms": 0.02899003,
+      "max_ms": 0.082638,
+      "over_control_period": 0
+    }
+  },
+  "runtime": {
+    "provider": "CPUExecutionProvider",
+    "threads": 1,
+    "batch": 1,
+    "onnxruntime": "1.32.0",
+    "numpy": "2.4.6",
+    "python": "3.11.18",
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "processor": "Intel(R) Xeon(R) Platinum 8352V CPU @ 2.10GHz",
+    "logical_cpus": 16
+  }
+}
