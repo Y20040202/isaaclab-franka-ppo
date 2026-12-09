@@ -70,7 +70,8 @@ def repeat_physx(output, manifest, archive):
     revision, checkpoint, digest = frozen_checkpoint(json.loads(DEVELOPMENT.read_text()))
     if digest != manifest["checkpoint_sha256"] or revision != manifest["isaaclab_revision"]:
         raise ValueError("Local checkpoint or Isaac Lab revision differs from the accepted bundle.")
-    if PROBE_ALPHA != manifest["action_smoothing_alpha"]:
+    alpha = manifest.get("action_ema_alpha")
+    if alpha != PROBE_ALPHA:
         raise ValueError("Smoothing coefficient differs from the accepted bundle.")
 
     case, = load_cases(json.loads(SUITE.read_text()), [CASE_ID])
@@ -80,7 +81,7 @@ def repeat_physx(output, manifest, archive):
     for child in ("inputs", "cases", "logs"):
         (output / child).mkdir()
     print(f"I06 rerunning PhysX {CASE_ID}", flush=True)
-    result = evaluate_case(case, checkpoint, digest, output, PROBE_ALPHA)
+    result = evaluate_case(case, checkpoint, digest, output, alpha)
     trace = (output / result["summary_path"]).with_name("trajectory.csv")
     with trace.open(newline="") as stream:
         errors = [float(row["position_error_m"]) for row in csv.DictReader(stream)]
