@@ -120,11 +120,9 @@ def measure_physx(initial, seed, output, shutdown):
     write_worker_result(output, "physx", rows, config)
 
 
-def measure_mujoco(initial, model_file, *, drive_profile=None):
+def mujoco_arm_drives(model, drive_profile):
     import mujoco
 
-    model = mujoco.MjModel.from_xml_path(str(model_file))
-    data = mujoco.MjData(model)
     joints = [model.joint(f"joint{i}") for i in range(1, 8)]
     drives = [model.actuator(f"actuator{i}").id for i in range(1, 8)]
     if [int(model.actuator_trnid[drive, 0]) for drive in drives] != [joint.id for joint in joints]:
@@ -147,6 +145,15 @@ def measure_mujoco(initial, model_file, *, drive_profile=None):
             # Force = kp * target + (0 - kp * position - kd * velocity).
             model.actuator_gainprm[drive, 0] = kp
             model.actuator_biasprm[drive, 1:3] = [-kp, -kd]
+    return joints, drives
+
+
+def measure_mujoco(initial, model_file, *, drive_profile=None):
+    import mujoco
+
+    model = mujoco.MjModel.from_xml_path(str(model_file))
+    data = mujoco.MjData(model)
+    joints, drives = mujoco_arm_drives(model, drive_profile)
     qpos = [joint.qposadr.item() for joint in joints]
     qvel = [joint.dofadr.item() for joint in joints]
     finger_qpos = [model.joint(f"finger_joint{i}").qposadr.item() for i in (1, 2)]

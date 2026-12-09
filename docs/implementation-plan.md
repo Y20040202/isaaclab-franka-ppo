@@ -720,6 +720,19 @@ python -u scripts/run_i05_joint_step.py
 "$HOME/.venvs/franka-i05/bin/python" scripts/run_i05_match_drive.py
 ```
 
+在同一批 46 个阶跃后样本上，关节 1 的轨迹 RMSE 从 0.00873 降到 0.00387 rad，下降 55.7%。其余六个关节的合并 RMSE 从 0.09646 降到 0.01156 rad，下降 88.0%。 [驱动对齐实测](../evidence/i05/joint-step-matched-pd-v1-benchmark.json)
+
+### MuJoCo 闭环对照
+
+复用 ONNX 正式版的四个零延迟目标，比较同样初始关节状态下的原生与对齐驱动。每个目标先从记录的关节状态、目标和上一拍动作重建策略观测，逐条对齐 ONNX 原始输出。手臂状态和上一拍动作取自 PhysX CSV，夹指状态取自已保存的策略观测。预检通过后，才在 MuJoCo 中按 30 Hz 闭环运行，每局 150 步，沿用 20 mm 连续 10 步的到达口径。
+
+```bash
+"$HOME/.venvs/franka-i05/bin/python" scripts/run_i05_mujoco_closed_loop.py --smoke
+"$HOME/.venvs/franka-i05/bin/python" scripts/run_i05_mujoco_closed_loop.py
+```
+
+报告给出每局及汇总的到达、末段保持和末秒误差，同时记录 MuJoCo 原生关节目标限幅触发的步数。闭环轨迹可在 MuJoCo 窗口中按原始时间戳回放。
+
 1. 从明确选定的 checkpoint 导出确定性 actor 的 ONNX。发布目录放 policy.onnx、manifest.json、真实观测样本和对应的参考动作。manifest 记录名称、形状、dtype、关节顺序、观察项排列、单位、四元数顺序、基坐标系、默认关节姿态、动作缩放、裁剪、控制周期与模型哈希。观测归一化以该 checkpoint 的实际设置为准，声明放在哪里以及是否启用。
 2. 在独立 Python 环境用 onnxruntime 和 numpy 加载。使用不同回合、含失败或边界状态的至少 1,000 条真实观测，批大小 1，对比 PyTorch 和 ONNX 原始动作及映射后的关节目标。FP32 可先约定最大绝对误差 1e−4 作项目验收线，报告最大和分位数误差；超限时逐层检查输入排列、归一化、确定性输出、裁剪和 dtype。
 3. 固定硬件、运行后端、线程、batch=1。预热后计时，例如 100 次预热加 10,000 次正式测量；异步后端需等待输出完成。分别报告纯模型推理和“观测组装到关节命令输出”的 P50/P95/P99、超周期次数。与实测控制周期比较，记录版本和测试负载。

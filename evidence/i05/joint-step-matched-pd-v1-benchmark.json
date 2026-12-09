@@ -1,0 +1,49 @@
+{
+  "source": "Reported server terminal output of the matched PD drive comparison.",
+  "server_report": "evidence/i05/joint-step-w9qm7b08/matched-drive-p1r4hya1/drive-match-report.json",
+  "native_step_report": "evidence/i05/joint-step-w9qm7b08/step-report.json",
+  "mjcf_sha256": "c047a49f3c770ff2393e2a74f7e0fbd9d99080a305407254f8ff53ac053cde3b",
+  "post_step_samples": 46,
+  "drive_stiffness": [
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80
+  ],
+  "drive_damping": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+  ],
+  "native_mujoco_vs_physx": {
+    "q1_rmse_rad": 0.008732334756023672,
+    "q1_max_abs_error_rad": 0.023108826338116353,
+    "other_joints_rmse_rad": 0.09645761245019331,
+    "other_joints_max_abs_error_rad": 0.21873438799413503
+  },
+  "matched_pd_mujoco_vs_physx": {
+    "q1_rmse_rad": 0.003866589861837483,
+    "q1_max_abs_error_rad": 0.010948838101441018,
+    "other_joints_rmse_rad": 0.011555991220127425,
+    "other_joints_max_abs_error_rad": 0.04968491656147006
+  },
+  "matched_pd_minus_native_rad": {
+    "q1_rmse_rad": -0.004865744894186189,
+    "q1_max_abs_error_rad": -0.012159988236675336,
+    "other_joints_rmse_rad": -0.0849016212300659,
+    "other_joints_max_abs_error_rad": -0.16904947143266497
+  },
+  "relative_reduction_percent": {
+    "q1_rmse_rad": 55.72100738384701,
+    "q1_max_abs_error_rad": 52.62053580202084,
+    "other_joints_rmse_rad": 88.01961719082104,
+    "other_joints_max_abs_error_rad": 77.28527415506233
+  }
+}
