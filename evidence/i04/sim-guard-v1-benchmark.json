@@ -1,0 +1,102 @@
+{
+  "source": "Reported server terminal output of the I04 simulation guard smoke and benchmark.",
+  "seed": 1002,
+  "checkpoint_file": "model_200.pt",
+  "isaaclab_revision": "37ddf626871758333d6ed89cf64ad702aef127d0",
+  "suite_sha256": "b7831c53d02d3f3dc8fdb6a61113d62d9b01ac44eb7eff6b5f21a149977d29ce",
+  "action_ema_alpha": 0.75,
+  "control_dt_s": 0.03333333333333333,
+  "physics_dt_s": 0.016666666666666666,
+  "workspace": {
+    "frame": "robot_base",
+    "body": "panda_hand",
+    "min_m": [
+      0.2,
+      -0.35,
+      0.15
+    ],
+    "max_m": [
+      0.8,
+      0.35,
+      0.8
+    ]
+  },
+  "server_report": "evidence/i04/sim-guard-v1-z3egkcxl/sim-guard.json",
+  "unguarded_control": "evidence/i04/ema-confirmation-v1-benchmark.json",
+  "smoke": {
+    "server_report": "evidence/i04/sim-guard-smoke-9c7nwr25/sim-guard.json",
+    "case_id": "ema-020",
+    "delay_steps": 0,
+    "evaluated": 1,
+    "reached": 1,
+    "held_at_end": 1,
+    "control_steps": 150,
+    "physics_samples": 300,
+    "request_outside_control_steps": 1,
+    "intervened_control_steps": 1,
+    "commanded_joint_outside_physics_samples": 0,
+    "measured_joint_outside_physics_samples": 0,
+    "measured_workspace_outside_physics_samples": 0,
+    "min_commanded_joint_margin_rad": 0.4205315113067627,
+    "min_measured_joint_margin_rad": 0.27658820152282715,
+    "min_measured_workspace_margin_m": 0.19319768249988556,
+    "final_1s_mean_position_error_mm": 12.907293345043392,
+    "injection": {
+      "control_step": 1,
+      "joint": "panda_joint1",
+      "requested_rad": 2.997299909591675,
+      "measured_before_rad": 0,
+      "guarded_rad": 0
+    }
+  },
+  "conditions": {
+    "0": {
+      "evaluated": 24,
+      "reached": 24,
+      "held_at_end": 24,
+      "hold_target_met": true,
+      "control_steps": 3600,
+      "physics_samples": 7200,
+      "request_outside_control_steps": 0,
+      "request_outside_joint_values": 0,
+      "intervened_control_steps": 0,
+      "intervened_joint_values": 0,
+      "commanded_joint_outside_physics_samples": 0,
+      "measured_joint_outside_physics_samples": 0,
+      "measured_workspace_outside_physics_samples": 0,
+      "measured_outside_cases": [],
+      "delay_steps": 0,
+      "held_at_end_target": 20,
+      "min_commanded_joint_margin_rad": 0.17494869232177734,
+      "min_measured_joint_margin_rad": 0.26349401473999023,
+      "min_measured_workspace_margin_m": 0.1300370991230011,
+      "final_1s_mean_position_error_mm": 9.598285336450514,
+      "final_1s_delta_vs_unguarded_mm": 0,
+      "held_at_end_delta_vs_unguarded": 0
+    },
+    "1": {
+      "evaluated": 24,
+      "reached": 24,
+      "held_at_end": 24,
+      "hold_target_met": true,
+      "control_steps": 3600,
+      "physics_samples": 7200,
+      "request_outside_control_steps": 0,
+      "request_outside_joint_values": 0,
+      "intervened_control_steps": 0,
+      "intervened_joint_values": 0,
+      "commanded_joint_outside_physics_samples": 0,
+      "measured_joint_outside_physics_samples": 0,
+      "measured_workspace_outside_physics_samples": 0,
+      "measured_outside_cases": [],
+      "delay_steps": 1,
+      "held_at_end_target": 12,
+      "min_commanded_joint_margin_rad": 0.15513372421264648,
+      "min_measured_joint_margin_rad": 0.20730280876159668,
+      "min_measured_workspace_margin_m": 0.1124652624130249,
+      "final_1s_mean_position_error_mm": 9.57985820888613,
+      "final_1s_delta_vs_unguarded_mm": 0,
+      "held_at_end_delta_vs_unguarded": 0
+    }
+  }
+}

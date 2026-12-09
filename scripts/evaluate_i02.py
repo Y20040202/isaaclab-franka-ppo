@@ -199,7 +199,7 @@ def reset_case_joints(env, env_ids, arm_positions_rad):
 
 
 def evaluate(case, checkpoint, run_dir, provenance, delay_steps=0, action_smoothing_alpha=1.0, *,
-             encoder_noise_std_rad=0.0, hand_mass_scale=1.0, guard_mode=None):
+             encoder_noise_std_rad=0.0, hand_mass_scale=1.0, guard_mode=None, policy_capture=None):
     # Initialize Omniverse before importing extensions that need a running app.
     from isaaclab.app import AppLauncher
 
@@ -207,13 +207,14 @@ def evaluate(case, checkpoint, run_dir, provenance, delay_steps=0, action_smooth
     app = AppLauncher(headless=True, experience="isaaclab.python.headless.kit").app
     try:
         rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing_alpha,
-                encoder_noise_std_rad=encoder_noise_std_rad, hand_mass_scale=hand_mass_scale, guard_mode=guard_mode)
+                encoder_noise_std_rad=encoder_noise_std_rad, hand_mass_scale=hand_mass_scale, guard_mode=guard_mode,
+                policy_capture=policy_capture)
     finally:
         app.close()
 
 
 def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing_alpha=1.0, *,
-            encoder_noise_std_rad=0.0, hand_mass_scale=1.0, guard_mode=None):
+            encoder_noise_std_rad=0.0, hand_mass_scale=1.0, guard_mode=None, policy_capture=None):
     import gymnasium as gym
     import torch
     from rsl_rl.runners import OnPolicyRunner
@@ -326,6 +327,15 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing
             )
         with torch.inference_mode(), guard_context as guard:
             obs = wrapped.get_observations()
+            capture = None
+            if policy_capture:
+                if __package__:
+                    from .i05_policy_capture import PolicyCapture
+                else:
+                    from i05_policy_capture import PolicyCapture
+
+                capture = PolicyCapture(sim, robot, arm_action, runner, obs["policy"],
+                                        agent_cfg.clip_actions, action_smoothing_alpha)
             if encoder_noise_std_rad:
                 clean_position = robot.data.joint_pos[:, arm_ids] - robot.data.default_joint_pos[:, arm_ids]
                 if not torch.allclose(obs["policy"][:, columns], clean_position, atol=1e-6, rtol=0):
@@ -337,8 +347,11 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing
                 if encoder_noise_std_rad:
                     policy_obs = encoder.perturb_encoder_observation(obs, columns, encoder_noise[step - 1])
                     observed_noise = (policy_obs["policy"][:, columns] - obs["policy"][:, columns])[0].tolist()
+                if capture is not None:
+                    captured_obs = policy_obs["policy"].clone()
                 actions = policy(policy_obs)
-                submitted = action_delay.submit(action_smoother.submit(actions))
+                filtered = action_smoother.submit(actions)
+                submitted = action_delay.submit(filtered)
                 obs, _, dones, _ = wrapped.step(submitted)
                 if dones[0].item():
                     # Isaac Lab auto-resets on done. Exclude that step's reset state.
@@ -347,6 +360,8 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing
                 if not torch.equal(target, sim.command_manager.get_command("ee_pose")):
                     raise RuntimeError(f"Target changed during evaluation at step {step}.")
                 joint_targets = arm_action.processed_actions[0, action_order].tolist()
+                if capture is not None:
+                    capture.record(captured_obs, actions, filtered, arm_action.raw_actions, arm_action.processed_actions)
                 if action_smoothing_alpha < 1:
                     expected = submitted if agent_cfg.clip_actions is None else submitted.clamp(
                         -agent_cfg.clip_actions, agent_cfg.clip_actions,
@@ -378,6 +393,12 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing
                     values.append(guard_mode)
                 rows.append(dict(zip(fields, values, strict=True)))
 
+        if capture is not None:
+            if len(rows) != planned_steps:
+                raise RuntimeError("Policy capture requires a complete rollout.")
+            capture.save(run_dir)
+            if policy_capture == "export":
+                capture.export(run_dir)
         if hand_properties is not None:
             mass.verify_hand_mass(robot, hand, hand_mass_scale, nominal_mass_properties)
         with (run_dir / "trajectory.csv").open("w", newline="") as stream:
@@ -420,6 +441,8 @@ def main():
     parser.add_argument("--hand-mass-scale", type=float, default=1.0,
                         help="Scale panda_hand mass and inertia by this positive factor.")
     parser.add_argument("--guard-mode", choices=GUARD_MODES, help="Enable the simulation joint and workspace guard.")
+    parser.add_argument("--policy-capture", choices=("record", "export"),
+                        help="Record real actor I/O, optionally exporting a batch-1 ONNX graph.")
     outputs = parser.add_mutually_exclusive_group()
     outputs.add_argument("--recover-run", type=Path, help="Rebuild a missing summary from a complete trajectory.")
     outputs.add_argument("--output-dir", type=Path, help="Write a new evaluation to this directory.")
@@ -430,9 +453,11 @@ def main():
         parser.error("--hand-mass-scale must be finite and positive.")
     if args.recover_run is not None and (
         args.delay_steps is not None or args.action_smoothing_alpha is not None
-        or args.encoder_noise_std_rad or args.hand_mass_scale != 1.0 or args.guard_mode
+        or args.encoder_noise_std_rad or args.hand_mass_scale != 1.0 or args.guard_mode or args.policy_capture
     ):
         parser.error("--recover-run reads the intervention settings from the trajectory.")
+    if args.policy_capture and args.guard_mode:
+        parser.error("The I05 capture uses the unguarded action mapping.")
     alpha = 1.0 if args.action_smoothing_alpha is None else args.action_smoothing_alpha
     if not 0 < alpha <= 1:
         parser.error("--action-smoothing-alpha must be in (0, 1].")
@@ -467,7 +492,7 @@ def main():
     print(f"I02 run: {run}", flush=True)
     evaluate(case, checkpoint, run, provenance, args.delay_steps or 0, alpha,
              encoder_noise_std_rad=args.encoder_noise_std_rad, hand_mass_scale=args.hand_mass_scale,
-             guard_mode=args.guard_mode)
+             guard_mode=args.guard_mode, policy_capture=args.policy_capture)
 
 
 if __name__ == "__main__":

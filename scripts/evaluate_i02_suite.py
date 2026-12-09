@@ -36,7 +36,8 @@ def load_cases(suite, selected_ids):
 
 
 def evaluate_case(case, checkpoint, checksum, run, action_smoothing_alpha=1.0, *,
-                  delay_steps=0, encoder_noise_std_rad=0.0, hand_mass_scale=1.0, guard_mode=None):
+                  delay_steps=0, encoder_noise_std_rad=0.0, hand_mass_scale=1.0, guard_mode=None,
+                  policy_capture=None):
     cid = case["case_id"]
     config = run / "inputs" / f"{cid}.json"
     config_bytes = (json.dumps(case, indent=2, allow_nan=False) + "\n").encode("utf-8")
@@ -57,6 +58,8 @@ def evaluate_case(case, checkpoint, checksum, run, action_smoothing_alpha=1.0, *
         command.extend(("--hand-mass-scale", str(hand_mass_scale)))
     if guard_mode:
         command.extend(("--guard-mode", guard_mode))
+    if policy_capture:
+        command.extend(("--policy-capture", policy_capture))
     with log_path.open("wb") as log:
         process = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
     result_path = output / "summary.json"

@@ -651,9 +651,28 @@ python -u scripts/run_i04_sim_guard.py
 
 试跑在 ema-020 的首个控制步将 panda_joint1 的请求置于软上限外 0.10 rad，检查保持命令与物理步覆盖。正式评测使用正常策略请求，分别运行 0、1 步动作延迟，各 24 个目标。报告记录请求超限、护栏干预、实际关节或工作空间越界、最小余量及相对未启用护栏时的保持变化。
 
+服务器上注入的 2.9973 rad 请求被替换为当前角度 0 rad，试跑达到并保持目标。正式评测在 0、1 步延迟各保持 24/24，合计 14,400 个物理步，观测到 0 条超限请求、0 次干预、0 个关节或工作空间越界采样。两档末秒平均误差与未启用护栏的对照一致，分别为 9.60、9.58 mm。两步延迟的压力测试另见 EMA 复测。 [GPU 验证记录](../evidence/i04/sim-guard-v1-benchmark.json)
+
 ## I05　把策略交给独立推理程序，再做跨引擎闭环
 
 I05 从服务器的 model_200.pt 开始。先用新目标复测报告里的 checkpoint_sha256 核对本地权重。导出确定性 actor 及其实际使用的观测归一化。EMA 0.75 在部署动作链中按回合复位，执行顺序与 I04 一致。ONNX 原始动作对齐与 EMA 后的动作序列对齐分别记录。 [所选配置](../evidence/i04/ema-confirmation-v1-benchmark.json)
+
+### 独立推理复验
+
+在 `franka232` 中运行下列入口，从服务器的冻结权重导出 FP32 ONNX，并从 Isaac Lab 记录真实观测、PyTorch 原始动作、EMA 动作、延迟后送入环境的动作和关节目标。试跑包含 2 局，正式版本包含 0 步标称和 2 步压力各 4 局，预计 1,200 条观测。压力回合用于覆盖失败状态。
+
+```bash
+python -u scripts/run_i05_onnx_export.py --smoke
+python -u scripts/run_i05_onnx_export.py
+```
+
+将打印出的 bundle 路径交给任何安装了 NumPy 与 ONNX Runtime 的独立 Python 环境。发布目录包含 policy.onnx、manifest.json、samples.npz 和验证脚本。
+
+```bash
+python /path/to/bundle/verify_i05_onnx.py
+```
+
+验证器按回合复位 EMA 和动作队列，逐样本核对动作各阶段与关节目标，绝对误差门槛为 1e−4。固定 CPU 单线程和 batch=1，预热 100 次并计时 10,000 次，输出纯模型和内存中的观测分量拼接至关节目标的 P50/P95/P99。物理仿真和传感器采集时间另计。
 
 1. 从明确选定的 checkpoint 导出确定性 actor 的 ONNX。发布目录放 policy.onnx、manifest.json、真实观测样本和对应的参考动作。manifest 记录名称、形状、dtype、关节顺序、观察项排列、单位、四元数顺序、基坐标系、默认关节姿态、动作缩放、裁剪、控制周期与模型哈希。观测归一化以该 checkpoint 的实际设置为准，声明放在哪里以及是否启用。
 2. 在独立 Python 环境用 onnxruntime 和 numpy 加载。使用不同回合、含失败或边界状态的至少 1,000 条真实观测，批大小 1，对比 PyTorch 和 ONNX 原始动作及映射后的关节目标。FP32 可先约定最大绝对误差 1e−4 作项目验收线，报告最大和分位数误差；超限时逐层检查输入排列、归一化、确定性输出、裁剪和 dtype。
