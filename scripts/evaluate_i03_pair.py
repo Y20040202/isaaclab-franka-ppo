@@ -52,7 +52,7 @@ def check_checkpoint(reference, group, seed, design, isaaclab_revision):
 
 def evaluate(
     checkpoint, checksum, suite, suite_checksum, output, *, action_smoothing_alpha=1.0, delay_steps=0,
-    case_ids=(), encoder_noise_std_rad=0.0,
+    case_ids=(), encoder_noise_std_rad=0.0, hand_mass_scale=1.0,
 ):
     command = [
         sys.executable, "-u", str(ROOT / "scripts/evaluate_i02_suite.py"),
@@ -66,6 +66,8 @@ def evaluate(
         command.extend(("--case-id", *case_ids))
     if encoder_noise_std_rad:
         command.extend(("--encoder-noise-std-rad", str(encoder_noise_std_rad)))
+    if hand_mass_scale != 1.0:
+        command.extend(("--hand-mass-scale", str(hand_mass_scale)))
     subprocess.run(command, cwd=ROOT, check=True)
     summary = json.loads((output / "summary.json").read_text())
     if summary["suite_sha256"] != suite_checksum or summary["checkpoint_sha256"] != checksum:
@@ -76,6 +78,8 @@ def evaluate(
         raise RuntimeError(f"Unexpected delay setting: {output}")
     if summary.get("encoder_noise_std_rad", 0.0) != encoder_noise_std_rad:
         raise RuntimeError(f"Unexpected encoder noise setting: {output}")
+    if summary.get("hand_mass_scale", 1.0) != hand_mass_scale:
+        raise RuntimeError(f"Unexpected hand mass scale: {output}")
     return summary
 
 

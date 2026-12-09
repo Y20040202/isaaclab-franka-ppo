@@ -6,11 +6,14 @@ import math
 
 if __package__:
     from . import i04_encoder_noise as encoder
+    from . import i04_mass_perturbation as mass
 else:
     import i04_encoder_noise as encoder
+    import i04_mass_perturbation as mass
 
 
-def verify_rollout(folder, delay, checkpoint_sha, *, action_smoothing_alpha=1.0, encoder_noise_std_rad=0.0):
+def verify_rollout(folder, delay, checkpoint_sha, *, action_smoothing_alpha=1.0, encoder_noise_std_rad=0.0,
+                   hand_mass_scale=1.0):
     summary = json.loads((folder / "summary.json").read_text())
     if summary["checkpoint_sha256"] != checkpoint_sha:
         raise ValueError(f"Unexpected checkpoint hash: {folder}")
@@ -24,6 +27,10 @@ def verify_rollout(folder, delay, checkpoint_sha, *, action_smoothing_alpha=1.0,
         encoder_noise_std_rad and summary.get("encoder_noise_sequence") != encoder.ENCODER_NOISE_SEQUENCE
     ):
         raise ValueError(f"Unexpected encoder noise settings: {folder}")
+    if summary.get("hand_mass_scale", 1.0) != hand_mass_scale:
+        raise ValueError(f"Unexpected hand mass scale: {folder}")
+    if hand_mass_scale != 1.0:
+        mass.check_hand_mass_record(summary["hand_mass_properties"], hand_mass_scale)
     dt = summary["control_dt_s"]
     if not math.isclose(summary["delay_ms"], 1000 * delay * dt, rel_tol=0, abs_tol=1e-9):
         raise ValueError(f"Delay duration does not match the control period: {folder}")

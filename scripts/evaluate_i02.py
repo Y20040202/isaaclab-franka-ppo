@@ -14,8 +14,10 @@ from statistics import fmean
 
 if __package__:
     from . import i04_encoder_noise as encoder
+    from . import i04_mass_perturbation as mass
 else:
     import i04_encoder_noise as encoder
+    import i04_mass_perturbation as mass
 
 ROOT = Path(__file__).resolve().parents[1]
 TASK = "Isaac-Reach-Franka-Play-v0"
@@ -122,6 +124,8 @@ def recover_result(run_dir, case):
             recorded_delay = int(row.get("delay_steps", 0))
             recorded_alpha = float(row.get("action_smoothing_alpha", 1.0))
             recorded_noise = float(row.get("encoder_noise_std_rad", 0.0))
+            if float(row.get("hand_mass_scale", 1.0)) != 1.0:
+                raise ValueError("The hand-mass intervention requires the original physics summary.")
             if step == 1:
                 control_dt = time_s
                 saved_target = target
@@ -190,7 +194,7 @@ def reset_case_joints(env, env_ids, arm_positions_rad):
 
 
 def evaluate(case, checkpoint, run_dir, provenance, delay_steps=0, action_smoothing_alpha=1.0, *,
-             encoder_noise_std_rad=0.0):
+             encoder_noise_std_rad=0.0, hand_mass_scale=1.0):
     # Initialize Omniverse before importing extensions that need a running app.
     from isaaclab.app import AppLauncher
 
@@ -198,13 +202,13 @@ def evaluate(case, checkpoint, run_dir, provenance, delay_steps=0, action_smooth
     app = AppLauncher(headless=True, experience="isaaclab.python.headless.kit").app
     try:
         rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing_alpha,
-                encoder_noise_std_rad=encoder_noise_std_rad)
+                encoder_noise_std_rad=encoder_noise_std_rad, hand_mass_scale=hand_mass_scale)
     finally:
         app.close()
 
 
 def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing_alpha=1.0, *,
-            encoder_noise_std_rad=0.0):
+            encoder_noise_std_rad=0.0, hand_mass_scale=1.0):
     import gymnasium as gym
     import torch
     from rsl_rl.runners import OnPolicyRunner
@@ -238,7 +242,11 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing
         wrapped = RslRlVecEnvWrapper(env, clip_actions=agent_cfg.clip_actions)
         sim = wrapped.unwrapped
         robot = sim.scene["robot"]
-        (hand,), _ = robot.find_bodies("panda_hand")
+        (hand,), _ = robot.find_bodies(mass.HAND_BODY)
+        hand_properties = None
+        if hand_mass_scale != 1.0:
+            nominal_mass_properties = mass.scale_hand_mass(robot, hand, hand_mass_scale)
+            hand_properties = mass.verify_hand_mass(robot, hand, hand_mass_scale, nominal_mass_properties)
         arm_ids, _ = robot.find_joints(ARM_JOINTS, preserve_order=True)
         arm_action = sim.action_manager.get_term("arm_action")
         action_io = arm_action.IO_descriptor
@@ -289,6 +297,8 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing
                 "joint_pos_rad", "joint_vel_rad_s", "policy_action", "applied_action", "joint_target_rad",
             ) for i in range(1, 8)),
         ]
+        if hand_properties is not None:
+            fields.append("hand_mass_scale")
         if encoder_noise_std_rad:
             term = getattr(env_cfg.observations.policy, encoder.JOINT_POSITION_TERM)
             if (
@@ -347,12 +357,16 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing
                     *actions[0, action_order].tolist(), *arm_action.raw_actions[0, action_order].tolist(),
                     *joint_targets,
                 ]
+                if hand_properties is not None:
+                    values.append(hand_mass_scale)
                 if encoder_noise_std_rad:
                     values.extend((encoder_noise_std_rad, *observed_noise))
                 if not all(map(math.isfinite, values)):
                     raise RuntimeError(f"Non-finite state or command at step {step}.")
                 rows.append(dict(zip(fields, values, strict=True)))
 
+        if hand_properties is not None:
+            mass.verify_hand_mass(robot, hand, hand_mass_scale, nominal_mass_properties)
         with (run_dir / "trajectory.csv").open("w", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=fields)
             writer.writeheader()
@@ -365,6 +379,8 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing
             "delay_ms": 1000 * delay_steps * dt,
             "action_smoothing_alpha": action_smoothing_alpha,
             "action_clip": agent_cfg.clip_actions,
+            "hand_mass_scale": hand_mass_scale,
+            **({"hand_mass_properties": hand_properties} if hand_properties is not None else {}),
             "encoder_noise_std_rad": encoder_noise_std_rad,
             **({"encoder_noise_sequence": encoder.ENCODER_NOISE_SEQUENCE} if encoder_noise_std_rad else {}),
             "terminated_early_at_step": terminated_step,
@@ -387,14 +403,19 @@ def main():
                               help="Weight of the current policy action in the EMA (default: 1.0).")
     parser.add_argument("--encoder-noise-std-rad", type=float, default=0.0,
                         help="Gaussian noise standard deviation in the observed arm joint positions.")
+    parser.add_argument("--hand-mass-scale", type=float, default=1.0,
+                        help="Scale panda_hand mass and inertia by this positive factor.")
     outputs = parser.add_mutually_exclusive_group()
     outputs.add_argument("--recover-run", type=Path, help="Rebuild a missing summary from a complete trajectory.")
     outputs.add_argument("--output-dir", type=Path, help="Write a new evaluation to this directory.")
     args = parser.parse_args()
     if not math.isfinite(args.encoder_noise_std_rad) or args.encoder_noise_std_rad < 0:
         parser.error("--encoder-noise-std-rad must be finite and nonnegative.")
+    if not math.isfinite(args.hand_mass_scale) or args.hand_mass_scale <= 0:
+        parser.error("--hand-mass-scale must be finite and positive.")
     if args.recover_run is not None and (
-        args.delay_steps is not None or args.action_smoothing_alpha is not None or args.encoder_noise_std_rad
+        args.delay_steps is not None or args.action_smoothing_alpha is not None
+        or args.encoder_noise_std_rad or args.hand_mass_scale != 1.0
     ):
         parser.error("--recover-run reads the intervention settings from the trajectory.")
     alpha = 1.0 if args.action_smoothing_alpha is None else args.action_smoothing_alpha
@@ -430,7 +451,7 @@ def main():
         run = Path(tempfile.mkdtemp(prefix=f"fixed-{stamp}-", dir=evidence))
     print(f"I02 run: {run}", flush=True)
     evaluate(case, checkpoint, run, provenance, args.delay_steps or 0, alpha,
-             encoder_noise_std_rad=args.encoder_noise_std_rad)
+             encoder_noise_std_rad=args.encoder_noise_std_rad, hand_mass_scale=args.hand_mass_scale)
 
 
 if __name__ == "__main__":

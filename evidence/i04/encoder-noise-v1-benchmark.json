@@ -1,0 +1,58 @@
+{
+  "source": "Reported server output from I04 encoder position sensitivity.",
+  "seed": 1002,
+  "suite_sha256": "b7831c53d02d3f3dc8fdb6a61113d62d9b01ac44eb7eff6b5f21a149977d29ce",
+  "isaaclab_revision": "37ddf626871758333d6ed89cf64ad702aef127d0",
+  "checkpoint": "model_200.pt",
+  "action_smoothing_alpha": 0.75,
+  "delay_steps": 0,
+  "encoder_noise_sequence": "i04-encoder-v1",
+  "nominal_control": "evidence/i04/ema-confirmation-v1-benchmark.json",
+  "new_rollouts": 48,
+  "server_report": "evidence/i04/encoder-noise-v1-e9qao75c/encoder-noise.json",
+  "smoke": {
+    "case_id": "ema-020",
+    "server_report": "evidence/i04/encoder-noise-smoke-txb0pkrz/encoder-noise.json",
+    "sigma-005": {
+      "held_at_end": true,
+      "final_1s_mean_position_error_mm": 12.189125571925388
+    },
+    "sigma-010": {
+      "held_at_end": true,
+      "final_1s_mean_position_error_mm": 11.538945802117832
+    }
+  },
+  "conditions": {
+    "clean": {
+      "std_rad": 0.0,
+      "evaluated": 24,
+      "reached": 24,
+      "held_at_end": 24,
+      "final_1s_mean_position_error_mm": 9.598285336450514,
+      "mean_policy_action_delta_l2": 0.07732275847521557,
+      "joint_velocity_rms_rad_s": 0.6719444809796636
+    },
+    "sigma-005": {
+      "std_rad": 0.005,
+      "evaluated": 24,
+      "reached": 24,
+      "held_at_end": 24,
+      "held_at_end_retained": 24,
+      "final_1s_mean_position_error_mm": 9.662193588098607,
+      "mean_policy_action_delta_l2": 0.165034377645667,
+      "joint_velocity_rms_rad_s": 0.6750843281269288,
+      "final_1s_delta_vs_clean_mm": 0.06390825164809222
+    },
+    "sigma-010": {
+      "std_rad": 0.01,
+      "evaluated": 24,
+      "reached": 24,
+      "held_at_end": 24,
+      "held_at_end_retained": 24,
+      "final_1s_mean_position_error_mm": 9.905333432524069,
+      "mean_policy_action_delta_l2": 0.2614276823000305,
+      "joint_velocity_rms_rad_s": 0.6842091606420285,
+      "final_1s_delta_vs_clean_mm": 0.30704809607355443
+    }
+  }
+}

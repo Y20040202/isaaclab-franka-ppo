@@ -21,13 +21,14 @@ EVIDENCE = ROOT / "evidence"
 
 
 def read_condition(folder, delay, checkpoint_sha, suite_sha, cases, *, action_smoothing_alpha=1.0,
-                   encoder_noise_std_rad=0.0):
+                   encoder_noise_std_rad=0.0, hand_mass_scale=1.0):
     ids = [case["case_id"] for case in cases]
     suite_summary = validated_summary(folder, checkpoint_sha, suite_sha, ids)
     if (
         suite_summary.get("delay_steps", 0) != delay
         or suite_summary.get("action_smoothing_alpha", 1.0) != action_smoothing_alpha
         or suite_summary.get("encoder_noise_std_rad", 0.0) != encoder_noise_std_rad
+        or suite_summary.get("hand_mass_scale", 1.0) != hand_mass_scale
     ):
         raise ValueError(f"Unexpected intervention: {folder}")
     groups = score(folder, suite_summary)
@@ -37,7 +38,7 @@ def read_condition(folder, delay, checkpoint_sha, suite_sha, cases, *, action_sm
         source = folder / "cases" / cid
         summary, result = verify_rollout(
             source, delay, checkpoint_sha, action_smoothing_alpha=action_smoothing_alpha,
-            encoder_noise_std_rad=encoder_noise_std_rad,
+            encoder_noise_std_rad=encoder_noise_std_rad, hand_mass_scale=hand_mass_scale,
         )
         case_bytes = (json.dumps(case, indent=2, allow_nan=False) + "\n").encode()
         if summary["case_sha256"] != hashlib.sha256(case_bytes).hexdigest() or summary["case"] != case:
