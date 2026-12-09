@@ -12,6 +12,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from statistics import fmean
 
+if __package__:
+    from . import i04_encoder_noise as encoder
+else:
+    import i04_encoder_noise as encoder
+
 ROOT = Path(__file__).resolve().parents[1]
 TASK = "Isaac-Reach-Franka-Play-v0"
 ARM_JOINTS = [f"panda_joint{i}" for i in range(1, 8)]
@@ -105,6 +110,7 @@ def recover_result(run_dir, case):
     saved_target = None
     delay_steps = 0
     action_smoothing_alpha = 1.0
+    encoder_noise_std_rad = 0.0
     with trace.open(newline="") as stream:
         for step, row in enumerate(csv.DictReader(stream), start=1):
             time_s = float(row["sim_time_s"])
@@ -115,11 +121,13 @@ def recover_result(run_dir, case):
             logged_error = float(row["position_error_m"])
             recorded_delay = int(row.get("delay_steps", 0))
             recorded_alpha = float(row.get("action_smoothing_alpha", 1.0))
+            recorded_noise = float(row.get("encoder_noise_std_rad", 0.0))
             if step == 1:
                 control_dt = time_s
                 saved_target = target
                 delay_steps = recorded_delay
                 action_smoothing_alpha = recorded_alpha
+                encoder_noise_std_rad = recorded_noise
                 if math.dist(target[:3], case["target_pos_base_m"]) > 1e-6:
                     raise ValueError("Recorded target does not match the selected case.")
             if not (
@@ -132,6 +140,7 @@ def recover_result(run_dir, case):
                 and delay_steps in DELAY_STEPS
                 and recorded_alpha == action_smoothing_alpha
                 and 0 < action_smoothing_alpha <= 1
+                and math.isfinite(recorded_noise) and recorded_noise == encoder_noise_std_rad >= 0
                 and math.isclose(error, logged_error, abs_tol=1e-9)
             ):
                 raise ValueError(f"Inconsistent trajectory at step {step}.")
@@ -148,6 +157,8 @@ def recover_result(run_dir, case):
         "delay_steps": delay_steps,
         "delay_ms": 1000 * delay_steps * control_dt,
         "action_smoothing_alpha": action_smoothing_alpha,
+        "encoder_noise_std_rad": encoder_noise_std_rad,
+        **({"encoder_noise_sequence": encoder.ENCODER_NOISE_SEQUENCE} if encoder_noise_std_rad else {}),
         "result_source": "trajectory_recovery",
         "trajectory_file": trace.name,
         "terminated_early_at_step": None,
@@ -178,24 +189,28 @@ def reset_case_joints(env, env_ids, arm_positions_rad):
     robot.write_joint_state_to_sim(positions, positions.new_zeros(positions.shape), env_ids=env_ids)
 
 
-def evaluate(case, checkpoint, run_dir, provenance, delay_steps=0, action_smoothing_alpha=1.0):
+def evaluate(case, checkpoint, run_dir, provenance, delay_steps=0, action_smoothing_alpha=1.0, *,
+             encoder_noise_std_rad=0.0):
     # Initialize Omniverse before importing extensions that need a running app.
     from isaaclab.app import AppLauncher
 
     os.environ.update(ENABLE_CAMERAS="0", LIVESTREAM="0")
     app = AppLauncher(headless=True, experience="isaaclab.python.headless.kit").app
     try:
-        rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing_alpha)
+        rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing_alpha,
+                encoder_noise_std_rad=encoder_noise_std_rad)
     finally:
         app.close()
 
 
-def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing_alpha=1.0):
+def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing_alpha=1.0, *,
+            encoder_noise_std_rad=0.0):
     import gymnasium as gym
     import torch
     from rsl_rl.runners import OnPolicyRunner
 
     import isaaclab_tasks  # noqa: F401
+    from isaaclab.envs.mdp.observations import joint_pos_rel
     from isaaclab.utils.math import quat_error_magnitude, quat_from_euler_xyz, subtract_frame_transforms
     from isaaclab_rl.rsl_rl import RslRlVecEnvWrapper
     from isaaclab_tasks.utils.parse_cfg import load_cfg_from_registry, parse_env_cfg
@@ -274,12 +289,34 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing
                 "joint_pos_rad", "joint_vel_rad_s", "policy_action", "applied_action", "joint_target_rad",
             ) for i in range(1, 8)),
         ]
+        if encoder_noise_std_rad:
+            term = getattr(env_cfg.observations.policy, encoder.JOINT_POSITION_TERM)
+            if (
+                term.func is not joint_pos_rel or term.params or term.scale is not None
+                or term.clip is not None or term.modifiers or term.history_length
+            ):
+                raise RuntimeError("Encoder noise expects an unscaled, unmodified relative joint position term.")
+            manager = sim.observation_manager
+            columns = encoder.encoder_observation_columns(
+                manager.active_terms["policy"], manager.group_obs_term_dim["policy"], robot.joint_names,
+            )
+            fields.extend(("encoder_noise_std_rad", *encoder.ENCODER_NOISE_FIELDS))
         rows = []
         terminated_step = None
         with torch.inference_mode():
             obs = wrapped.get_observations()
+            if encoder_noise_std_rad:
+                clean_position = robot.data.joint_pos[:, arm_ids] - robot.data.default_joint_pos[:, arm_ids]
+                if not torch.allclose(obs["policy"][:, columns], clean_position, atol=1e-6, rtol=0):
+                    raise RuntimeError("Policy joint position columns differ from the simulator's relative joint positions.")
+                encoder_noise = obs["policy"].new_tensor(encoder.standard_encoder_noise(case["case_id"], planned_steps))
+                encoder_noise *= encoder_noise_std_rad
             for step in range(1, planned_steps + 1):
-                actions = policy(obs)
+                policy_obs = obs
+                if encoder_noise_std_rad:
+                    policy_obs = encoder.perturb_encoder_observation(obs, columns, encoder_noise[step - 1])
+                    observed_noise = (policy_obs["policy"][:, columns] - obs["policy"][:, columns])[0].tolist()
+                actions = policy(policy_obs)
                 submitted = action_delay.submit(action_smoother.submit(actions))
                 obs, _, dones, _ = wrapped.step(submitted)
                 if dones[0].item():
@@ -310,6 +347,8 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing
                     *actions[0, action_order].tolist(), *arm_action.raw_actions[0, action_order].tolist(),
                     *joint_targets,
                 ]
+                if encoder_noise_std_rad:
+                    values.extend((encoder_noise_std_rad, *observed_noise))
                 if not all(map(math.isfinite, values)):
                     raise RuntimeError(f"Non-finite state or command at step {step}.")
                 rows.append(dict(zip(fields, values, strict=True)))
@@ -326,6 +365,8 @@ def rollout(case, checkpoint, run_dir, provenance, delay_steps, action_smoothing
             "delay_ms": 1000 * delay_steps * dt,
             "action_smoothing_alpha": action_smoothing_alpha,
             "action_clip": agent_cfg.clip_actions,
+            "encoder_noise_std_rad": encoder_noise_std_rad,
+            **({"encoder_noise_sequence": encoder.ENCODER_NOISE_SEQUENCE} if encoder_noise_std_rad else {}),
             "terminated_early_at_step": terminated_step,
             "initial_joint_pos_rad": start_pos,
             "initial_joint_vel_rad_s": start_vel,
@@ -344,11 +385,17 @@ def main():
                               help="Delay arm commands by this many control steps (default: 0).")
     parser.add_argument("--action-smoothing-alpha", type=float,
                               help="Weight of the current policy action in the EMA (default: 1.0).")
+    parser.add_argument("--encoder-noise-std-rad", type=float, default=0.0,
+                        help="Gaussian noise standard deviation in the observed arm joint positions.")
     outputs = parser.add_mutually_exclusive_group()
     outputs.add_argument("--recover-run", type=Path, help="Rebuild a missing summary from a complete trajectory.")
     outputs.add_argument("--output-dir", type=Path, help="Write a new evaluation to this directory.")
     args = parser.parse_args()
-    if args.recover_run is not None and (args.delay_steps is not None or args.action_smoothing_alpha is not None):
+    if not math.isfinite(args.encoder_noise_std_rad) or args.encoder_noise_std_rad < 0:
+        parser.error("--encoder-noise-std-rad must be finite and nonnegative.")
+    if args.recover_run is not None and (
+        args.delay_steps is not None or args.action_smoothing_alpha is not None or args.encoder_noise_std_rad
+    ):
         parser.error("--recover-run reads the intervention settings from the trajectory.")
     alpha = 1.0 if args.action_smoothing_alpha is None else args.action_smoothing_alpha
     if not 0 < alpha <= 1:
@@ -382,7 +429,8 @@ def main():
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         run = Path(tempfile.mkdtemp(prefix=f"fixed-{stamp}-", dir=evidence))
     print(f"I02 run: {run}", flush=True)
-    evaluate(case, checkpoint, run, provenance, args.delay_steps or 0, alpha)
+    evaluate(case, checkpoint, run, provenance, args.delay_steps or 0, alpha,
+             encoder_noise_std_rad=args.encoder_noise_std_rad)
 
 
 if __name__ == "__main__":

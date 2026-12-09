@@ -4,6 +4,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import re
 import subprocess
 import sys
@@ -34,7 +35,8 @@ def load_cases(suite, selected_ids):
     return [case for case in cases if not selected_ids or case["case_id"] in selected_ids]
 
 
-def evaluate_case(case, checkpoint, checksum, run, action_smoothing_alpha=1.0, *, delay_steps=0):
+def evaluate_case(case, checkpoint, checksum, run, action_smoothing_alpha=1.0, *,
+                  delay_steps=0, encoder_noise_std_rad=0.0):
     cid = case["case_id"]
     config = run / "inputs" / f"{cid}.json"
     config_bytes = (json.dumps(case, indent=2, allow_nan=False) + "\n").encode("utf-8")
@@ -49,6 +51,8 @@ def evaluate_case(case, checkpoint, checksum, run, action_smoothing_alpha=1.0, *
         command.extend(("--action-smoothing-alpha", str(action_smoothing_alpha)))
     if delay_steps:
         command.extend(("--delay-steps", str(delay_steps)))
+    if encoder_noise_std_rad:
+        command.extend(("--encoder-noise-std-rad", str(encoder_noise_std_rad)))
     with log_path.open("wb") as log:
         process = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
     result_path = output / "summary.json"
@@ -61,6 +65,8 @@ def evaluate_case(case, checkpoint, checksum, run, action_smoothing_alpha=1.0, *
         raise RuntimeError(f"Unexpected action smoothing setting. See {result_path}")
     if result.get("delay_steps", 0) != delay_steps:
         raise RuntimeError(f"Unexpected delay setting. See {result_path}")
+    if result.get("encoder_noise_std_rad", 0.0) != encoder_noise_std_rad:
+        raise RuntimeError(f"Unexpected encoder noise setting. See {result_path}")
     x, y, z = case["target_pos_base_m"]
     return {
         "case_id": cid, "target_x_m": x, "target_y_m": y, "target_z_m": z,
@@ -79,7 +85,10 @@ def main():
                               help="Weight of the current policy action in the EMA (default: 1.0).")
     parser.add_argument("--delay-steps", type=int, choices=DELAY_STEPS, default=0,
                               help="Delay arm commands by this many control steps.")
+    parser.add_argument("--encoder-noise-std-rad", type=float, default=0.0)
     args = parser.parse_args()
+    if not math.isfinite(args.encoder_noise_std_rad) or args.encoder_noise_std_rad < 0:
+        parser.error("--encoder-noise-std-rad must be finite and nonnegative.")
     if not 0 < args.action_smoothing_alpha <= 1:
         parser.error("--action-smoothing-alpha must be in (0, 1].")
 
@@ -111,7 +120,7 @@ def main():
         for index, case in enumerate(cases, start=1):
             print(f"[{index}/{len(cases)}] {case['case_id']} target={case['target_pos_base_m']}", flush=True)
             row = evaluate_case(case, checkpoint, checksum, run, args.action_smoothing_alpha,
-                                delay_steps=args.delay_steps)
+                                delay_steps=args.delay_steps, encoder_noise_std_rad=args.encoder_noise_std_rad)
             rows.append(row)
             table.writerow(row)
             output.flush()
@@ -129,6 +138,7 @@ def main():
         "checkpoint_sha256": checksum,
         "action_smoothing_alpha": args.action_smoothing_alpha,
         "delay_steps": args.delay_steps,
+        "encoder_noise_std_rad": args.encoder_noise_std_rad,
         "case_ids": [row["case_id"] for row in rows],
         "evaluated": len(rows),
         "full_windows": len(complete),

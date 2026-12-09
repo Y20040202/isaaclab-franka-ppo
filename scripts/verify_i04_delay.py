@@ -4,8 +4,13 @@ import csv
 import json
 import math
 
+if __package__:
+    from . import i04_encoder_noise as encoder
+else:
+    import i04_encoder_noise as encoder
 
-def verify_rollout(folder, delay, checkpoint_sha, *, action_smoothing_alpha=1.0):
+
+def verify_rollout(folder, delay, checkpoint_sha, *, action_smoothing_alpha=1.0, encoder_noise_std_rad=0.0):
     summary = json.loads((folder / "summary.json").read_text())
     if summary["checkpoint_sha256"] != checkpoint_sha:
         raise ValueError(f"Unexpected checkpoint hash: {folder}")
@@ -15,6 +20,10 @@ def verify_rollout(folder, delay, checkpoint_sha, *, action_smoothing_alpha=1.0)
         or not 0 < action_smoothing_alpha <= 1
     ):
         raise ValueError(f"Unexpected action intervention: {folder}")
+    if summary.get("encoder_noise_std_rad", 0.0) != encoder_noise_std_rad or (
+        encoder_noise_std_rad and summary.get("encoder_noise_sequence") != encoder.ENCODER_NOISE_SEQUENCE
+    ):
+        raise ValueError(f"Unexpected encoder noise settings: {folder}")
     dt = summary["control_dt_s"]
     if not math.isclose(summary["delay_ms"], 1000 * delay * dt, rel_tol=0, abs_tol=1e-9):
         raise ValueError(f"Delay duration does not match the control period: {folder}")
@@ -25,6 +34,14 @@ def verify_rollout(folder, delay, checkpoint_sha, *, action_smoothing_alpha=1.0)
             and len(rows) == summary["planned_steps"] == summary["recorded_steps"]):
         raise ValueError(f"Incomplete evaluation: {folder}")
 
+    if encoder_noise_std_rad:
+        expected_noise = encoder.standard_encoder_noise(summary["case"]["case_id"], len(rows))
+        for row, sample in zip(rows, expected_noise, strict=True):
+            if float(row["encoder_noise_std_rad"]) != encoder_noise_std_rad or any(
+                not math.isclose(float(row[key]), std_draw * encoder_noise_std_rad, abs_tol=1e-6, rel_tol=0)
+                for key, std_draw in zip(encoder.ENCODER_NOISE_FIELDS, sample, strict=True)
+            ):
+                raise ValueError(f"Injected encoder noise differs from the fixed sequence: {folder}")
     clip = summary["action_clip"]
     filtered = None
     for i, row in enumerate(rows):
