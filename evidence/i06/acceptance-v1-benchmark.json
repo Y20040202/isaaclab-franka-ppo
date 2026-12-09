@@ -1,0 +1,25 @@
+{
+  "source": "Server terminal output from the independent I06 CPU and PhysX acceptance run.",
+  "server_report": "evidence/i06/acceptance-kbwdq2us/acceptance.json",
+  "verified_code_commit": "9e77151fd40a31302f59bd712d170460a4740f54",
+  "passed": true,
+  "cpu_samples": 1200,
+  "physx": {
+    "passed": true,
+    "case_id": "ema-024",
+    "samples": 150,
+    "reached": true,
+    "held_at_end": true,
+    "final_1s_mm": 12.003975224200344,
+    "reference_final_1s_mm": 12.003975224200344,
+    "absolute_delta_mm": 0.0,
+    "tolerance_mm": 1.0,
+    "trajectory_sha256": "ad1f28cd450d420643ab6c796d28ea4ad183eb16c477f565fc71aa3232fb9c17",
+    "isaaclab_revision": "37ddf626871758333d6ed89cf64ad702aef127d0"
+  },
+  "package": {
+    "server_path": "evidence/i06/acceptance-kbwdq2us/franka-reach-onnx.zip",
+    "sha256_file": "evidence/i06/acceptance-kbwdq2us/franka-reach-onnx.zip.sha256",
+    "sha256": "cd976eb8b7bb9ff00fc3289c9315971a263b5fc30c033fe23ad8250563f35e2c"
+  }
+}

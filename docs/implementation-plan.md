@@ -779,6 +779,10 @@ python -u scripts/run_i06_acceptance.py --verify-physx \
   --cpu-python "$HOME/.venvs/franka-i05/bin/python"
 ```
 
+正式验收通过。独立 CPU Python 完成 1,200 条观测校验。PhysX 从同一检查点复跑 ema-024，完整记录 150 个控制步，到达并保持到回合结束。末秒平均位置误差为 12.003975 mm，与归档值相差 0.0 mm，轨迹 SHA256 也完全一致。交付 ZIP 与校验文件已在服务器生成。 [I06 实测及交付文件索引](../evidence/i06/acceptance-v1-benchmark.json)
+
+仓库的 CPU 工作流运行指标、EMA、延迟队列、I06 合同字段和独立 ONNX 验证测试。独立 ONNX 测试使用小型固定图，分别校验零步和两步延迟。正式策略和 PhysX 的实测由服务器验收记录提供。
+
 ## 官方入口
 
 - [Isaac Lab v2.3.2 固定版本安装、训练与项目结构](https://isaac-sim.github.io/IsaacLab/v2.3.2/source/setup/quickstart.html)
