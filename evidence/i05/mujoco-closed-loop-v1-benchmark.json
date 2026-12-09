@@ -1,0 +1,123 @@
+{
+  "source": "Reported server terminal output of the I05 formal MuJoCo closed-loop benchmark.",
+  "server_report": "evidence/i05/mujoco-closed-loop-jps614hi/closed-loop-report.json",
+  "smoke_report": "evidence/i05/mujoco-closed-loop-rrxkylfk/closed-loop-report.json",
+  "model_sha256": "6fbf816cb8e1a698f7cb543dd257dc5c2ce9103a7f670d2c2600f33f77aa3653",
+  "checkpoint_sha256": "3df1cd648b79c2f33d723b2726a5088f9c712ea6ac24c0dd0681865f50fe87f1",
+  "delay_steps": 0,
+  "control_dt_s": 0.03333333333333333,
+  "matched_drive": {
+    "stiffness": [
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80
+    ],
+    "damping": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "ema-001",
+      "preflight": {
+        "samples": 150,
+        "max_obs_error": 0,
+        "max_raw_action_error": 0.0000019371509552001953
+      },
+      "reached": {
+        "physx": true,
+        "mujoco_native": false,
+        "mujoco_matched_pd": false
+      },
+      "final_1s_mm": {
+        "physx": 16.33038993502299,
+        "mujoco_native": 92.95845443354118,
+        "mujoco_matched_pd": 33.38165145080966
+      }
+    },
+    {
+      "case_id": "ema-009",
+      "preflight": {
+        "samples": 150,
+        "max_obs_error": 0,
+        "max_raw_action_error": 0.0000019073486328125
+      },
+      "reached": {
+        "physx": true,
+        "mujoco_native": false,
+        "mujoco_matched_pd": true
+      },
+      "final_1s_mm": {
+        "physx": 7.927733850561818,
+        "mujoco_native": 82.94009283065688,
+        "mujoco_matched_pd": 24.3907711841573
+      }
+    },
+    {
+      "case_id": "ema-016",
+      "preflight": {
+        "samples": 150,
+        "max_obs_error": 0,
+        "max_raw_action_error": 0.0000019073486328125
+      },
+      "reached": {
+        "physx": true,
+        "mujoco_native": false,
+        "mujoco_matched_pd": true
+      },
+      "final_1s_mm": {
+        "physx": 3.960581569389262,
+        "mujoco_native": 84.66105305023758,
+        "mujoco_matched_pd": 17.02681873095583
+      }
+    },
+    {
+      "case_id": "ema-024",
+      "preflight": {
+        "samples": 150,
+        "max_obs_error": 0,
+        "max_raw_action_error": 0.0000019073486328125
+      },
+      "reached": {
+        "physx": true,
+        "mujoco_native": false,
+        "mujoco_matched_pd": true
+      },
+      "final_1s_mm": {
+        "physx": 12.003975224200344,
+        "mujoco_native": 89.62735897969569,
+        "mujoco_matched_pd": 11.269163197038152
+      }
+    }
+  ],
+  "aggregate": {
+    "physx": {
+      "episodes": 4,
+      "reached": 4,
+      "held_at_end": 4,
+      "final_1s_mean_position_error_mm": 10.055670144793604
+    },
+    "mujoco_native": {
+      "episodes": 4,
+      "reached": 0,
+      "held_at_end": 0,
+      "final_1s_mean_position_error_mm": 87.54673982353283
+    },
+    "mujoco_matched_pd": {
+      "episodes": 4,
+      "reached": 3,
+      "held_at_end": 2,
+      "final_1s_mean_position_error_mm": 21.517101140740237
+    }
+  }
+}

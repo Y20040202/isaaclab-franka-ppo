@@ -63,6 +63,21 @@ class Panda:
         self.data.qpos[self.qpos] = q
         self.data.qvel[self.qvel] = qd
 
+    def reset(self, q, qd):
+        mujoco.mj_resetData(self.model, self.data)
+        self.set_state(q, qd)
+        self.data.ctrl[self.finger] = self.model.actuator_ctrlrange[self.finger, 1]
+        self.data.ctrl[self.drives] = q[self.arm_obs][self.actions]
+        mujoco.mj_forward(self.model, self.data)
+
+    def advance(self, requested, index):
+        command = np.clip(requested, self.lower, self.upper)
+        self.data.ctrl[self.drives] = command
+        mujoco.mj_step(self.model, self.data, nstep=self.substeps)
+        if not math.isclose(self.data.time, CONTROL_DT * index, rel_tol=0, abs_tol=1e-10):
+            raise RuntimeError(f"MuJoCo advanced to an unexpected time at control step {index}.")
+        return command
+
     def observe(self, target, previous):
         q = self.data.qpos[self.qpos].astype(np.float32) - self.default_q
         qd = self.data.qvel[self.qvel].astype(np.float32) - self.default_qd
@@ -101,22 +116,31 @@ def load_case(run, episode, trace_sha, dataset):
     return summary, rows, observations, actions
 
 
+def initial_arm_state(summary):
+    return {
+        **{f"joint_pos_rad_{i}": value for i, value in enumerate(summary["initial_joint_pos_rad"], 1)},
+        **{f"joint_vel_rad_s_{i}": value for i, value in enumerate(summary["initial_joint_vel_rad_s"], 1)},
+    }
+
+
+def simulator_state(plant, reference, arm_state):
+    # The arm uses independent CSV state. Finger state is recovered from the captured input.
+    q = reference[plant.obs_terms["joint_pos"]].astype(np.float64) + plant.default_q
+    qd = reference[plant.obs_terms["joint_vel"]].astype(np.float64) + plant.default_qd
+    q[plant.arm_obs] = [float(arm_state[f"joint_pos_rad_{i}"]) for i in range(1, 8)]
+    qd[plant.arm_obs] = [float(arm_state[f"joint_vel_rad_s_{i}"]) for i in range(1, 8)]
+    return q, qd
+
+
 def preflight(plant, infer, case):
     summary, rows, observations, actions = case
     target = np.asarray(summary["observed_target_base_xyz_wxyz"], dtype=np.float32)
     last = np.zeros(7, dtype=np.float32)
-    previous_state = {
-        **{f"joint_pos_rad_{i}": value for i, value in enumerate(summary["initial_joint_pos_rad"], 1)},
-        **{f"joint_vel_rad_s_{i}": value for i, value in enumerate(summary["initial_joint_vel_rad_s"], 1)},
-    }
+    previous_state = initial_arm_state(summary)
     obs_error = action_error = 0.0
     initial = None
     for index, (row, reference, raw_reference) in enumerate(zip(rows, observations, actions, strict=True)):
-        # The arm uses independent CSV state. Finger state is recovered from the captured input.
-        q = reference[plant.obs_terms["joint_pos"]].astype(np.float64) + plant.default_q
-        qd = reference[plant.obs_terms["joint_vel"]].astype(np.float64) + plant.default_qd
-        q[plant.arm_obs] = [float(previous_state[f"joint_pos_rad_{i}"]) for i in range(1, 8)]
-        qd[plant.arm_obs] = [float(previous_state[f"joint_vel_rad_s_{i}"]) for i in range(1, 8)]
+        q, qd = simulator_state(plant, reference, previous_state)
         if index == 0:
             initial = (q.copy(), qd.copy(), target)
         plant.set_state(q, qd)
@@ -139,11 +163,7 @@ def result(rows, steps):
 
 def replay_policy(plant, infer, manifest, initial, steps):
     q, qd, target = initial
-    mujoco.mj_resetData(plant.model, plant.data)
-    plant.set_state(q, qd)
-    plant.data.ctrl[plant.finger] = plant.model.actuator_ctrlrange[plant.finger, 1]
-    plant.data.ctrl[plant.drives] = q[plant.arm_obs][plant.actions]
-    mujoco.mj_forward(plant.model, plant.data)
+    plant.reset(q, qd)
     last = np.zeros(7, dtype=np.float32)
     pipeline = CommandPipeline(manifest, 0, last)
     rows = []
@@ -152,12 +172,8 @@ def replay_policy(plant, infer, manifest, initial, steps):
     for index in range(1, steps + 1):
         raw = infer(plant.observe(target, last))
         _, last, requested = pipeline.step(raw)
-        command = np.clip(requested, plant.lower, plant.upper)
+        command = plant.advance(requested, index)
         clipped_steps += int(np.any(command != requested))
-        plant.data.ctrl[plant.drives] = command
-        mujoco.mj_step(plant.model, plant.data, nstep=plant.substeps)
-        if not math.isclose(plant.data.time, CONTROL_DT * index, rel_tol=0, abs_tol=1e-10):
-            raise RuntimeError(f"MuJoCo advanced to an unexpected time at control step {index}.")
         hand, quat = plant.hand_pose()
         fields = {
             "step": index, "sim_time_s": CONTROL_DT * index, **target_fields,
