@@ -685,6 +685,19 @@ python /path/to/bundle/verify_i05_onnx.py
 "$HOME/.venvs/franka-i05/bin/python" scripts/run_i05_mujoco_fk.py evidence/i05/onnx-v1-20261209-163219
 ```
 
+#### MuJoCo 窗口回放
+
+从有图形会话的终端运行。窗口将记录的七关节角按仿真时间戳回放，绿色球标记目标。用 `--speed 0.5` 慢放，用 `--once` 停留在最后一帧。可以把 `ema-024` 换成两步延迟压力回合 `ema-003`。
+
+```bash
+mkdir -p external
+git clone --filter=blob:none --sparse https://github.com/google-deepmind/mujoco_menagerie.git external/mujoco_menagerie
+git -C external/mujoco_menagerie sparse-checkout set franka_emika_panda
+git -C external/mujoco_menagerie checkout --detach 526cc497b73413ecd990200b926be9357c6e6b26
+"$HOME/.venvs/franka-i05/bin/python" scripts/replay_i05_mujoco.py \
+  evidence/i05/onnx-v1-20261209-163219/cases/ema-024 --speed 0.5
+```
+
 1. 从明确选定的 checkpoint 导出确定性 actor 的 ONNX。发布目录放 policy.onnx、manifest.json、真实观测样本和对应的参考动作。manifest 记录名称、形状、dtype、关节顺序、观察项排列、单位、四元数顺序、基坐标系、默认关节姿态、动作缩放、裁剪、控制周期与模型哈希。观测归一化以该 checkpoint 的实际设置为准，声明放在哪里以及是否启用。
 2. 在独立 Python 环境用 onnxruntime 和 numpy 加载。使用不同回合、含失败或边界状态的至少 1,000 条真实观测，批大小 1，对比 PyTorch 和 ONNX 原始动作及映射后的关节目标。FP32 可先约定最大绝对误差 1e−4 作项目验收线，报告最大和分位数误差；超限时逐层检查输入排列、归一化、确定性输出、裁剪和 dtype。
 3. 固定硬件、运行后端、线程、batch=1。预热后计时，例如 100 次预热加 10,000 次正式测量；异步后端需等待输出完成。分别报告纯模型推理和“观测组装到关节命令输出”的 P50/P95/P99、超周期次数。与实测控制周期比较，记录版本和测试负载。
