@@ -1,0 +1,158 @@
+{
+  "source": "Reported server terminal output of the native I05 joint step comparison.",
+  "server_report": "evidence/i05/joint-step-w9qm7b08/step-report.json",
+  "description": "Open-loop input, native engine actuators, step in panda_joint1 only.",
+  "control_dt_s": 0.03333333333333333,
+  "step_time_s": 0.5,
+  "duration_s": 2,
+  "step_amplitude_rad": 0.1,
+  "initial_arm_q_rad": [
+    0,
+    -0.569,
+    0,
+    -2.81,
+    0,
+    3.037,
+    0.741
+  ],
+  "initial_finger_pos_m": 0.04,
+  "isaaclab_revision": "37ddf626871758333d6ed89cf64ad702aef127d0",
+  "menagerie_revision": "526cc497b73413ecd990200b926be9357c6e6b26",
+  "mjcf_sha256": "c047a49f3c770ff2393e2a74f7e0fbd9d99080a305407254f8ff53ac053cde3b",
+  "responses": {
+    "mujoco": {
+      "settings": {
+        "mujoco_version": "3.3.0",
+        "native_physics_dt_s": 0.002,
+        "physics_dt_s": 0.00196078431372549,
+        "substeps": 17,
+        "gravity_m_s2": [
+          0,
+          0,
+          -9.81
+        ],
+        "drive_stiffness": [
+          4500,
+          4500,
+          3500,
+          3500,
+          2000,
+          2000,
+          2000
+        ],
+        "drive_damping": [
+          450,
+          450,
+          350,
+          350,
+          200,
+          200,
+          200
+        ],
+        "force_limits_nm": [
+          [
+            -87,
+            87
+          ],
+          [
+            -87,
+            87
+          ],
+          [
+            -87,
+            87
+          ],
+          [
+            -87,
+            87
+          ],
+          [
+            -12,
+            12
+          ],
+          [
+            -12,
+            12
+          ],
+          [
+            -12,
+            12
+          ]
+        ],
+        "armature": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      },
+      "pre_step_q1_rad": 7.696178086852231e-8,
+      "t10_s": 0.014531312679013066,
+      "t90_s": 0.23274324551215378,
+      "rise_10_90_s": 0.21821193283314072,
+      "overshoot_rad": 0,
+      "settling_2_pct_s": 0.4,
+      "last_0_3s_mean_abs_q1_error_rad": 1.311044693548998e-7,
+      "max_other_joint_excursion_rad": 0.0061944427993907425
+    },
+    "physx": {
+      "settings": {
+        "physics_dt_s": 0.016666666666666666,
+        "substeps": 2,
+        "gravity_m_s2": [
+          0,
+          0,
+          -9.81
+        ],
+        "drive_stiffness": [
+          80,
+          80,
+          80,
+          80,
+          80,
+          80,
+          80
+        ],
+        "drive_damping": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "dof_max_force_nm": [
+          87,
+          87,
+          87,
+          87,
+          12,
+          12,
+          12
+        ],
+        "armature": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pre_step_q1_rad": 0.0009250760776922107,
+      "t10_s": 0.014458469272254004,
+      "t90_s": 0.16867085622861244,
+      "rise_10_90_s": 0.15421238695635844,
+      "overshoot_rad": 0.019486048817634577,
+      "settling_2_pct_s": 1.1333333333333333,
+      "last_0_3s_mean_abs_q1_error_rad": 0.00031558755371305987,
+      "max_other_joint_excursion_rad": 0.22492879867553706
+    }
+  },
+  "max_abs_between_engine_q1_rad": 0.023108826338116353
+}
